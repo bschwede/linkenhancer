@@ -135,6 +135,8 @@ class LinkEnhancerUtils { // misc helper functions
                     'Link destination' => /*I18N: JS MDE */ I18N::translate('Link destination'),
                     'Insert table'     => /*I18N: JS MDE */ I18N::translate('Insert table'),
                     'queryTableCnR'    => /*I18N: JS MDE */ I18N::translate('How many columns and rows should the table have (input: [number] [number])?'),
+                    'paste flat'       => /*I18N: JS MDE */ I18N::translate('Paste (flatten lines)'),
+                    'paste markdown'   => /*I18N: JS MDE */ I18N::translate('Paste as Markdown'),
                 ],
 
             'le' => [

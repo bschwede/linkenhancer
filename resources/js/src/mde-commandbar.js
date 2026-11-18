@@ -1,4 +1,28 @@
 import TinyMDE from "tiny-markdown-editor"
+import TurndownService from "turndown"
+
+const turndownService = new TurndownService({
+    headingStyle: 'atx',
+    codeBlockStyle: 'indented',
+    bulletListMarker: '-',
+    emphasisDelimiter: '*'
+});
+
+function normalizePlainMarkdown(text) {
+    return text
+        .replace(/\r\n/g, '\n')
+        .replace(/[\t]+/g, '  ')
+        .replace(/&nbsp;/g, ' ')
+        .replace(/&amp;/g, '&')
+        .replace(/&lt;/g, '<')
+        .replace(/&gt;/g, '>')
+        .replace(/&quot;/g, '"')
+        .replace(/&#39;/g, "'")
+        .replace(/^[\s]*[•◦‣–—]\s+/gm, '- ')
+        .replace(/\n{3,}/g, '\n\n')
+        .replace(/[ \t]+$/gm, '')
+        .trim();
+}
 
 export function createCommandBar(editor, cfg, showHelp) {
 
@@ -84,6 +108,49 @@ export function createCommandBar(editor, cfg, showHelp) {
             innerHTML: '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"><path fill="currentColor" d="M3 21V3h18v18zm8-6H5v4h6zm2 0v4h6v-4zm-2-2V9H5v4zm2 0h6V9h-6zM5 7h14V5H5z"/></svg>'
         },
         { name: 'hr', title: cfg.i18n('hr') },
+        {
+            name: 'pasteFlat',
+            title: cfg.i18n('paste flat'),
+            hotkey: 'Ctrl-Shift-V',
+            action: async editor => {
+                try {
+                    const text = await navigator.clipboard.readText();
+                    if (!text) return;
+                    const flat = text.replace(/[\r\n]+/g, ' ').replace(/ +/g, ' ').trim();
+                    if (flat) editor.paste(flat);
+                } catch (e) {
+                    console.warn('LE: pasteFlat failed', e);
+                }
+            },
+            innerHTML: '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"><path fill="currentColor" d="M19 2h-4.18C14.4.84 13.3 0 12 0c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm2 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V6h10v2z"/></svg>'
+        },
+        {
+            name: 'pasteMd',
+            title: cfg.i18n('paste markdown'),
+            hotkey: 'Ctrl-Mod2-V',
+            action: async editor => {
+                try {
+                    const items = await navigator.clipboard.read();
+                    let md = '';
+                    for (const item of items) {
+                        if (item.types.includes('text/html')) {
+                            const blob = await item.getType('text/html');
+                            const html = await blob.text();
+                            md = turndownService.turndown(html);
+                        } else if (item.types.includes('text/plain')) {
+                            const blob = await item.getType('text/plain');
+                            const text = await blob.text();
+                            md = normalizePlainMarkdown(text);
+                        }
+                        if (md) break;
+                    }
+                    if (md) editor.paste(md);
+                } catch (e) {
+                    console.warn('LE: pasteMd failed', e);
+                }
+            },
+            innerHTML: '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"><path fill="currentColor" d="M19 2h-4.18C14.4.84 13.3 0 12 0c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zM7 12h10v2H7zm0 4h7v2H7z"/></svg>'
+        },
         '|',
         { name: 'undo', title: cfg.i18n('Undo') },
         { name: 'redo', title: cfg.i18n('Redo') },        
