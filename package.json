@@ -32,7 +32,8 @@
     "test:php": "bash -c 'fail=0; for f in tests/test-*.php; do echo \"--- $f\"; php \"$f\" || fail=1; done; exit $fail'"
   },
   "dependencies": {
-    "tiny-markdown-editor": "^0.2.35"
+    "tiny-markdown-editor": "^0.2.35",
+    "turndown": "^7.2.5"
   },
   "devDependencies": {
     "@rollup/plugin-babel": "^6.1.0",
