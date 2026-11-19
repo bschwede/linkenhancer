@@ -21,7 +21,7 @@ import { buildLinkMenu } from "./le-link-menu.js"
 import { getLETargetCfg } from "./le-config.js"
 import { getLErecTypes } from "./le-xref-parser.js"
 import {
-    buildWtValue, buildEnhancedHref, buildPlainHref,
+    buildWtValue, buildEnhancedHref, buildPlainHref, splitLinkDest,
     parseLinkSelection, parseEnhancedHref, parseWtValue,
     buildImageHref, parseImageSelection, parseImageHref, normalizeId
 } from "./mde-ref-builders.js"
@@ -69,11 +69,14 @@ function findRefAt(line, col) {
  */
 function buildLinkForm(document, i18n, container, cfg, existing) {
     const menu = buildLinkMenu(getLETargetCfg(cfg, getLErecTypes), getLErecTypes())
+    // shared "Reference" label, target-specific term substituted
+    const refLabel = i18n("Reference (%s)").replace("%s", "XREF / UID")
 
     const textInput = makeEl(document, "input", { type: "text", class: "form-control", placeholder: i18n("Link text") })
     const modeEnh = makeEl(document, "input", { type: "radio", name: "refmode", value: "enh", checked: true })
     const modePlain = makeEl(document, "input", { type: "radio", name: "refmode", value: "plain" })
     const urlInput = makeEl(document, "input", { type: "text", class: "form-control", placeholder: "https://…" })
+    const plainTitleInput = makeEl(document, "input", { type: "text", class: "form-control", placeholder: i18n("Title") })
     const rowsBox = makeEl(document, "div", { class: "wt-ref-rows" })
     const overflowInput = makeEl(document, "input", { type: "text", class: "form-control", placeholder: "key=value&key=value" })
 
@@ -92,13 +95,13 @@ function buildLinkForm(document, i18n, container, cfg, existing) {
             const typeSel = makeEl(document, "select", { class: "form-select" },
                 makeEl(document, "option", { value: "", text: i18n("Auto") }),
                 Object.entries(recTypes).map(([k, lbl]) => makeEl(document, "option", { value: k, text: lbl })))
-            const xrefInput = makeEl(document, "input", { type: "text", class: "form-control", placeholder: i18n("Reference (XREF / UID)") })
+            const xrefInput = makeEl(document, "input", { type: "text", class: "form-control", placeholder: refLabel })
             const treeInput = makeEl(document, "input", { type: "text", class: "form-control", placeholder: i18n("Tree") })
             const diaChk = makeEl(document, "input", { type: "checkbox", class: "form-check-input" })
             // most-edited values first (XREF, tree); the rarely-changed record
             // type (default "auto") and the optional diagram link go last
             rowEl.append(
-                label(document, i18n, "Reference (XREF / UID)", true), xrefInput,
+                label(document, i18n, refLabel, true), xrefInput,
                 makeEl(document, "label", { class: "form-label", text: i18n("Tree") }), treeInput,
                 makeEl(document, "label", { class: "form-label", text: i18n("Record type") }), typeSel,
                 makeEl(document, "label", { class: "form-check" }, diaChk, makeEl(document, "span", { text: i18n("Interactive tree") }))
@@ -153,7 +156,9 @@ function buildLinkForm(document, i18n, container, cfg, existing) {
     )
     const plainBox = makeEl(document, "div", { class: "wt-ref-plain", hidden: true },
         label(document, i18n, "Plain URL", true),
-        urlInput
+        urlInput,
+        label(document, i18n, "Title"),
+        plainTitleInput
     )
     const sync = () => {
         const isPlain = modePlain.checked
@@ -192,14 +197,17 @@ function buildLinkForm(document, i18n, container, cfg, existing) {
             modePlain.checked = true
             modeEnh.checked = false
             sync()
-            urlInput.value = existing.href
+            const { url, title } = splitLinkDest(existing.href)
+            urlInput.value = url
+            plainTitleInput.value = title
         }
     }
 
     return () => {
         if (modePlain.checked) {
             const url = urlInput.value.trim()
-            return url ? `[${textInput.value}](${buildPlainHref(url)})` : null
+            const title = plainTitleInput.value.trim()
+            return url ? `[${textInput.value}](${buildPlainHref(url, title)})` : null
         }
         const pairs = rows.map(r => r.toPair()).filter(Boolean)
         if (!pairs.length) return null
@@ -215,38 +223,53 @@ function buildLinkForm(document, i18n, container, cfg, existing) {
  * the Markdown to paste (or null if empty/invalid).
  */
 function buildImageForm(document, i18n, container, existing) {
+    // shared "Reference" label, target-specific term substituted (2b)
+    const refLabel = i18n("Reference (%s)").replace("%s", "Media XREF")
     const altInput = makeEl(document, "input", { type: "text", class: "form-control", placeholder: i18n("Alt text") })
     const kindMedia = makeEl(document, "input", { type: "radio", name: "imgkind", value: "media", checked: true })
     const kindPublic = makeEl(document, "input", { type: "radio", name: "imgkind", value: "public" })
-    const xrefInput = makeEl(document, "input", { type: "text", class: "form-control", placeholder: i18n("Reference (XREF / UID)") })
+    const kindStd = makeEl(document, "input", { type: "radio", name: "imgkind", value: "std" })
+    const xrefInput = makeEl(document, "input", { type: "text", class: "form-control", placeholder: refLabel })
     const relpathInput = makeEl(document, "input", { type: "text", class: "form-control", placeholder: i18n("Relative path") })
+    const stdInput = makeEl(document, "input", { type: "text", class: "form-control", placeholder: "https://…" })
     const wInput = makeEl(document, "input", { type: "text", class: "form-control", placeholder: i18n("Width") })
     const hInput = makeEl(document, "input", { type: "text", class: "form-control", placeholder: i18n("Height") })
     const cnameInput = makeEl(document, "input", { type: "text", class: "form-control", placeholder: i18n("CSS classes (space-separated)") })
     const titleInput = makeEl(document, "input", { type: "text", class: "form-control", placeholder: i18n("Title") })
 
-    // wrap each (label + input) so the WHOLE field hides on a type switch
+    const kind = () => (kindStd.checked ? "std" : kindPublic.checked ? "public" : "media")
+    // each (label + input) is wrapped so the WHOLE field hides on a type
+    // switch; width/height/classes only apply to the enhanced (media/public)
+    // <img> - the plain "std" <img> fallback (LeImageRenderer) ignores them
     const mediaField = makeEl(document, "div", {},
-        label(document, i18n, "Reference (XREF / UID)", true), xrefInput)
+        label(document, i18n, refLabel, true), xrefInput)
     const pubField = makeEl(document, "div", { hidden: true },
         label(document, i18n, "Relative path", true), relpathInput)
+    const stdField = makeEl(document, "div", { hidden: true },
+        label(document, i18n, "Plain URL", true), stdInput)
+    const dimFields = makeEl(document, "div", {},
+        label(document, i18n, "Width"), wInput,
+        label(document, i18n, "Height"), hInput,
+        label(document, i18n, "CSS classes (space-separated)"), cnameInput)
     const sync = () => {
-        mediaField.hidden = kindPublic.checked
-        pubField.hidden = kindMedia.checked
+        const k = kind()
+        mediaField.hidden = k !== "media"
+        pubField.hidden = k !== "public"
+        stdField.hidden = k !== "std"
+        dimFields.hidden = k === "std"
     }
-    kindMedia.addEventListener("change", sync)
-    kindPublic.addEventListener("change", sync)
+    for (const r of [kindMedia, kindPublic, kindStd]) r.addEventListener("change", sync)
     xrefInput.addEventListener("blur", () => { xrefInput.value = normalizeId(xrefInput.value) })
 
     container.append(
         label(document, i18n, "Alt text", true), altInput,
         makeEl(document, "label", { class: "form-check" }, kindMedia, makeEl(document, "span", { text: i18n("Media (XREF)") })),
         makeEl(document, "label", { class: "form-check" }, kindPublic, makeEl(document, "span", { text: i18n("Public file (relative path)") })),
+        makeEl(document, "label", { class: "form-check" }, kindStd, makeEl(document, "span", { text: i18n("Standard (URL)") })),
         mediaField,
         pubField,
-        label(document, i18n, "Width"), wInput,
-        label(document, i18n, "Height"), hInput,
-        label(document, i18n, "CSS classes (space-separated)"), cnameInput,
+        stdField,
+        dimFields,
         label(document, i18n, "Title"), titleInput,
         makeEl(document, "div", { class: "form-text", text: i18n("Fields marked with * are required") })
     )
@@ -257,25 +280,29 @@ function buildImageForm(document, i18n, container, existing) {
         const ih = parseImageHref(existing.url)
         if (ih) {
             if (ih.kind === "public") {
-                kindPublic.checked = true
-                kindMedia.checked = false
-                sync()
+                kindPublic.checked = true; kindMedia.checked = false; kindStd.checked = false
                 relpathInput.value = ih.relpath
+            } else if (ih.kind === "std") {
+                kindStd.checked = true; kindMedia.checked = false; kindPublic.checked = false
+                stdInput.value = ih.url
             } else {
                 xrefInput.value = ih.xref
             }
-            wInput.value = ih.w
-            hInput.value = ih.h
-            cnameInput.value = ih.cname
+            sync()
+            if (ih.kind !== "std") {
+                wInput.value = ih.w
+                hInput.value = ih.h
+                cnameInput.value = ih.cname
+            }
         }
     }
 
     return () => {
-        const kind = kindPublic.checked ? "public" : "media"
-        const id = kind === "public" ? relpathInput.value : xrefInput.value
+        const k = kind()
+        const id = k === "public" ? relpathInput.value : k === "std" ? stdInput.value : xrefInput.value
         if (!id || !id.trim()) return null
         const href = buildImageHref({
-            kind, xref: xrefInput.value, relpath: relpathInput.value,
+            kind: k, xref: xrefInput.value, relpath: relpathInput.value, url: stdInput.value,
             w: wInput.value.trim(), h: hInput.value.trim(), cname: cnameInput.value.trim()
         })
         const title = titleInput.value.trim()
@@ -306,10 +333,14 @@ export function openRefDialog({ document, editor, cfg, kind }) {
     let existing = null
     let repAnchor = anchor
     let repFocus = focus
+    let effectiveKind = kind
     if (anchor) {
         const at = findRefAt(line, anchor.col) || findRefAt(line, focus.col)
         if (at) {
-            const parsed = kind === "link" ? parseLinkSelection(at.full) : parseImageSelection(at.full)
+            // (1) auto-switch: the reference's own type wins over the clicked
+            // command (caret on an image + "insert link" -> edit the image)
+            effectiveKind = at.full.startsWith("!") ? "image" : "link"
+            const parsed = effectiveKind === "image" ? parseImageSelection(at.full) : parseLinkSelection(at.full)
             if (parsed) {
                 existing = parsed
                 repAnchor = { row: anchor.row, col: at.start }
@@ -324,11 +355,13 @@ export function openRefDialog({ document, editor, cfg, kind }) {
     }
 
     const body = makeEl(document, "div", { class: "wt-ref-dialog__body" })
-    const read = kind === "image"
+    const read = effectiveKind === "image"
         ? buildImageForm(document, i18n, body, existing)
         : buildLinkForm(document, i18n, body, cfg, existing)
 
-    const title = kind === "image" ? i18n("Insert image") : i18n("Insert link")
+    const title = effectiveKind === "image"
+        ? i18n(existing ? "Edit image reference" : "Insert image")
+        : i18n(existing ? "Edit link reference" : "Insert link")
     const okBtn = makeEl(document, "button", { type: "button", class: "btn btn-primary", text: i18n("Insert") })
     const cancelBtn = makeEl(document, "button", { type: "button", class: "btn btn-secondary", text: i18n("Cancel") })
     const backdrop = makeEl(document, "div", { class: "wt-ref-backdrop" })

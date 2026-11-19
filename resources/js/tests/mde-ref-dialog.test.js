@@ -3,7 +3,7 @@ import sinon from 'sinon'
 import { JSDOM } from 'jsdom'
 
 import {
-    normalizeId, buildWtValue, buildEnhancedHref, buildPlainHref, buildImageHref,
+    normalizeId, buildWtValue, buildEnhancedHref, buildPlainHref, splitLinkDest, buildImageHref,
     parseLinkSelection, parseEnhancedHref, parseWtValue, parseImageSelection, parseImageHref
 } from '../src/mde-ref-builders.js'
 import { openRefDialog } from '../src/mde-ref-dialog.js'
@@ -31,15 +31,24 @@ describe('mde-ref-builders', () => {
         expect(buildEnhancedHref([{ key: 'wt', value: 'i@A@' }, { key: 'gw', value: 'Page' }])).to.equal('#@wt=i@A@&gw=Page')
     })
 
-    it('buildPlainHref trims', () => {
+    it('buildPlainHref trims and appends a title', () => {
         expect(buildPlainHref('  https://example.org  ')).to.equal('https://example.org')
+        expect(buildPlainHref('https://example.org', 'My title')).to.equal('https://example.org "My title"')
     })
 
-    it('buildImageHref media + public + w/h/cname', () => {
+    it('splitLinkDest separates a trailing title', () => {
+        expect(splitLinkDest('https://x.org')).to.deep.equal({ url: 'https://x.org', title: '' })
+        expect(splitLinkDest('https://x.org "T"')).to.deep.equal({ url: 'https://x.org', title: 'T' })
+        expect(splitLinkDest("https://x.org 'T'")).to.deep.equal({ url: 'https://x.org', title: 'T' })
+        expect(splitLinkDest('https://x.org (T)')).to.deep.equal({ url: 'https://x.org', title: 'T' })
+    })
+
+    it('buildImageHref media + public + std + w/h/cname', () => {
         expect(buildImageHref({ kind: 'media', xref: 'M1' })).to.equal('#@id=@M1@')
         expect(buildImageHref({ kind: 'media', xref: '@M1@', w: '100', h: '50' })).to.equal('#@id=@M1@&w=100&h=50')
         expect(buildImageHref({ kind: 'media', xref: 'M1', cname: 'a b' })).to.equal('#@id=@M1@&cname=a%20b')
         expect(buildImageHref({ kind: 'public', relpath: 'img/x.jpg' })).to.equal('#@public=img/x.jpg')
+        expect(buildImageHref({ kind: 'std', url: 'https://x.org/a.jpg' })).to.equal('https://x.org/a.jpg')
     })
 
     it('parseLinkSelection + parseEnhancedHref round-trip', () => {
@@ -58,6 +67,8 @@ describe('mde-ref-builders', () => {
         const sel = parseImageSelection('![alt](#@id=@M1@&w=100 "title")')
         expect(sel).to.deep.equal({ alt: 'alt', url: '#@id=@M1@&w=100', title: 'title' })
         expect(parseImageHref(sel.url)).to.include({ kind: 'media', xref: 'M1', w: '100' })
+        expect(parseImageHref('#@id=@M1@')).to.include({ kind: 'media', xref: 'M1', url: '' })
+        expect(parseImageHref('https://x.org/a.jpg')).to.include({ kind: 'std', url: 'https://x.org/a.jpg' })
     })
 })
 
@@ -132,7 +143,7 @@ describe('openRefDialog', () => {
         openRefDialog({ document, editor, cfg: makeCfg(), kind: 'image' })
         const dialog = document.querySelector('.wt-ref-dialog')
         dialog.querySelector('input[placeholder="Alt text"]').value = 'Foto'
-        dialog.querySelector('input[placeholder="Reference (XREF / UID)"]').value = 'M1'
+        dialog.querySelector('input[placeholder="Reference (Media XREF)"]').value = 'M1'
         dialog.querySelector('.btn-primary').click()
         expect(editor.paste.firstCall.args[0]).to.equal('![Foto](#@id=@M1@)')
     })
@@ -180,7 +191,7 @@ describe('openRefDialog', () => {
     it('hides the whole media/public field (label + input) on a type switch', () => {
         openRefDialog({ document, editor: makeEditor(), cfg: makeCfg(), kind: 'image' })
         const dialog = document.querySelector('.wt-ref-dialog')
-        const mediaField = dialog.querySelector('input[placeholder="Reference (XREF / UID)"]').parentElement
+        const mediaField = dialog.querySelector('input[placeholder="Reference (Media XREF)"]').parentElement
         const pubField = dialog.querySelector('input[placeholder="Relative path"]').parentElement
         expect(mediaField.hidden).to.equal(false)
         expect(pubField.hidden).to.equal(true)
@@ -206,5 +217,67 @@ describe('openRefDialog', () => {
         expect(typeSel.value).to.equal('i')
         dialog.querySelector('.btn-primary').click()
         expect(editor.paste.firstCall.args[0]).to.equal('[P](#@wt=i@INDI1@+dia)')
+    })
+
+    it('image dialog: builds a standard (plain URL) image on OK', () => {
+        const editor = makeEditor()
+        openRefDialog({ document, editor, cfg: makeCfg(), kind: 'image' })
+        const dialog = document.querySelector('.wt-ref-dialog')
+        dialog.querySelector('input[placeholder="Alt text"]').value = 'Foto'
+        const stdRadio = dialog.querySelector('input[name="imgkind"][value="std"]')
+        stdRadio.checked = true
+        stdRadio.dispatchEvent(new window.Event('change'))
+        dialog.querySelector('input[placeholder="https://…"]').value = 'https://x.org/a.jpg'
+        dialog.querySelector('.btn-primary').click()
+        expect(editor.paste.firstCall.args[0]).to.equal('![Foto](https://x.org/a.jpg)')
+    })
+
+    it('link dialog: a plain URL carries a title', () => {
+        const editor = makeEditor()
+        openRefDialog({ document, editor, cfg: makeCfg(), kind: 'link' })
+        const dialog = document.querySelector('.wt-ref-dialog')
+        const plainRadio = dialog.querySelector('input[name="refmode"][value="plain"]')
+        plainRadio.checked = true
+        plainRadio.dispatchEvent(new window.Event('change'))
+        dialog.querySelector('input[placeholder="Link text"]').value = 'T'
+        dialog.querySelector('input[placeholder="https://…"]').value = 'https://x.org'
+        dialog.querySelector('.wt-ref-plain input[placeholder="Title"]').value = 'Mein Titel'
+        dialog.querySelector('.btn-primary').click()
+        expect(editor.paste.firstCall.args[0]).to.equal('[T](https://x.org "Mein Titel")')
+    })
+
+    it('auto-switches to the image dialog when the caret is on an image (command was insert-link)', () => {
+        const editor = {
+            e: document.getElementById('ed'),
+            lines: ['![Alt](#@id=@M1@)'],
+            getSelection: () => ({ row: 0, col: 6 }), // caret inside the image
+            paste: sinon.stub()
+        }
+        openRefDialog({ document, editor, cfg: makeCfg(), kind: 'link' })
+        const dialog = document.querySelector('.wt-ref-dialog')
+        expect(dialog.querySelector('input[name="imgkind"][value="media"]')).to.not.equal(null)
+        expect(dialog.querySelector('input[placeholder="Alt text"]').value).to.equal('Alt')
+        expect(dialog.querySelector('input[placeholder="Reference (Media XREF)"]').value).to.equal('M1')
+    })
+
+    it('auto-switches to the link dialog when the caret is on a link (command was insert-image)', () => {
+        const editor = {
+            e: document.getElementById('ed'),
+            lines: ['[Old](#@wt=i@X@)'],
+            getSelection: () => ({ row: 0, col: 4 }), // caret inside the link
+            paste: sinon.stub()
+        }
+        openRefDialog({ document, editor, cfg: makeCfg(), kind: 'image' })
+        const dialog = document.querySelector('.wt-ref-dialog')
+        expect(dialog.querySelector('input[name="refmode"][value="enh"]')).to.not.equal(null)
+        expect(dialog.querySelector('input[placeholder="Link text"]').value).to.equal('Old')
+        expect(dialog.querySelector('input[placeholder="Reference (XREF / UID)"]').value).to.equal('X')
+    })
+
+    it('image dialog: the media reference label reads "Reference (Media XREF)"', () => {
+        openRefDialog({ document, editor: makeEditor(), cfg: makeCfg(), kind: 'image' })
+        const dialog = document.querySelector('.wt-ref-dialog')
+        const lbl = dialog.querySelector('input[placeholder="Reference (Media XREF)"]').parentElement.querySelector('label')
+        expect(lbl.textContent).to.equal('Reference (Media XREF) *')
     })
 })

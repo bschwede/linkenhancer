@@ -58,13 +58,31 @@ export function buildEnhancedHref(pairs) {
 }
 
 /**
- * A plain (non-enhanced) URL href, used as-is.
+ * A plain (non-enhanced) URL href, optionally with a Markdown link title:
+ * "url" or 'url "title"'.
  *
  * @param {string} url
+ * @param {string} [title]
  * @returns {string}
  */
-export function buildPlainHref(url) {
-    return String(url).trim()
+export function buildPlainHref(url, title = "") {
+    const u = String(url).trim()
+    return u + (title ? ` "${title}"` : "")
+}
+
+/**
+ * Split a Markdown link/image destination that may carry a trailing title:
+ * 'url "title"' / "url 'title'" / 'url (title)' -> {url, title}. A bare URL
+ * yields an empty title.
+ *
+ * @param {string} destTitle
+ * @returns {{url: string, title: string}}
+ */
+export function splitLinkDest(destTitle) {
+    const s = String(destTitle ?? "").trim()
+    const m = s.match(/^(.*?)\s+(?:"([^"]*)"|'([^']*)'|\(([^()]*)\))\s*$/)
+    if (m) return { url: m[1].trim(), title: m[2] ?? m[3] ?? m[4] ?? "" }
+    return { url: s, title: "" }
 }
 
 /**
@@ -124,16 +142,20 @@ export function parseImageSelection(sel) {
 }
 
 /**
- * Parse an enhanced image href "#@id=@XREF@&w=..&h=..&cname=.." (or
- * "#@public=relpath&...") into fields for pre-filling.
+ * Parse an image href into fields for pre-filling. An enhanced href is
+ * "#@id=@XREF@&w=..&h=..&cname=.." (kind "media") or "#@public=relpath&..."
+ * (kind "public"); any other (plain) URL is kind "std" (a standard image URL,
+ * rendered as a plain <img> by LeImageRenderer).
  *
  * @param {string} url
- * @returns {{kind: string, xref: string, relpath: string, w: string, h: string, cname: string} | null}
+ * @returns {{kind: string, xref: string, relpath: string, url: string, w: string, h: string, cname: string} | null}
  */
 export function parseImageHref(url) {
-    if (typeof url !== "string" || !url.startsWith("#@")) return null
-    const params = new URLSearchParams(url.slice(2))
-    const out = { kind: "media", xref: "", relpath: "", w: "", h: "", cname: "" }
+    if (typeof url !== "string") return null
+    const u = url.trim()
+    if (!u.startsWith("#@")) return { kind: "std", xref: "", relpath: "", url: u, w: "", h: "", cname: "" }
+    const params = new URLSearchParams(u.slice(2))
+    const out = { kind: "media", xref: "", relpath: "", url: "", w: "", h: "", cname: "" }
     const id = params.get("id")
     if (id) out.xref = normalizeId(id)
     const pub = params.get("public")
@@ -148,12 +170,14 @@ export function parseImageHref(url) {
 }
 
 /**
- * Build an image href: "#@id=@XREF@&w=..&h=..&cname=.." or "#@public=relpath&...".
+ * Build an image href: "#@id=@XREF@&w=..&h=..&cname=..", "#@public=relpath&...",
+ * or a plain "url" (kind "std").
  *
- * @param {{kind?: string, xref?: string, relpath?: string, w?: string, h?: string, cname?: string}} v
+ * @param {{kind?: string, xref?: string, relpath?: string, url?: string, w?: string, h?: string, cname?: string}} v
  * @returns {string}
  */
-export function buildImageHref({ kind = "media", xref = "", relpath = "", w = "", h = "", cname = "" } = {}) {
+export function buildImageHref({ kind = "media", xref = "", relpath = "", url = "", w = "", h = "", cname = "" } = {}) {
+    if (kind === "std") return String(url).trim()
     const parts = []
     if (kind === "public") {
         parts.push(`public=${relpath.trim()}`)
