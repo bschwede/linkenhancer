@@ -146,7 +146,7 @@ class LinkEnhancerUtils { // misc helper functions
                     'Auto'             => /*I18N: JS MDE ref dialog */ I18N::translate('Auto'),
                     'Reference (XREF / UID)' => /*I18N: JS MDE ref dialog */ I18N::translate('Reference (XREF / UID)'),
                     'Tree'             => /*I18N: JS MDE ref dialog */ I18N::translate('Tree'),
-                    'Open record dialog' => /*I18N: JS MDE ref dialog */ I18N::translate('Open record dialog'),
+                    'Record type'      => /*I18N: JS MDE ref dialog */ I18N::translate('Record type'),
                     'Alt text'         => /*I18N: JS MDE ref dialog */ I18N::translate('Alt text'),
                     'Media (XREF)'     => /*I18N: JS MDE ref dialog */ I18N::translate('Media (XREF)'),
                     'Public file (relative path)' => /*I18N: JS MDE ref dialog */ I18N::translate('Public file (relative path)'),
@@ -157,6 +157,7 @@ class LinkEnhancerUtils { // misc helper functions
                     'Title'            => /*I18N: JS MDE ref dialog */ I18N::translate('Title'),
                     'Insert'           => /*I18N: JS MDE ref dialog */ I18N::translate('Insert'),
                     'Cancel'           => /*I18N: JS MDE ref dialog */ I18N::translate('Cancel'),
+                    'Fields marked with * are required' => /*I18N: JS MDE ref dialog */ I18N::translate('Fields marked with * are required'),
                 ],
 
             'le' => [

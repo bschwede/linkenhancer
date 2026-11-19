@@ -163,4 +163,48 @@ describe('openRefDialog', () => {
         openRefDialog({ document, editor, cfg: makeCfg(), kind: 'link' })
         expect(document.querySelector('.wt-ref-dialog').parentElement).to.equal(document.body)
     })
+
+    it('pre-fills when the caret is placed inside an existing link (no selection)', () => {
+        const editor = {
+            e: document.getElementById('ed'),
+            lines: ['foo [Old](#@wt=i@X@) bar'],
+            getSelection: () => ({ row: 0, col: 12 }), // caret inside "[Old](#@wt=i@X@)"
+            paste: sinon.stub()
+        }
+        openRefDialog({ document, editor, cfg: makeCfg(), kind: 'link' })
+        const dialog = document.querySelector('.wt-ref-dialog')
+        expect(dialog.querySelector('input[placeholder="Link text"]').value).to.equal('Old')
+        expect(dialog.querySelector('input[placeholder="Reference (XREF / UID)"]').value).to.equal('X')
+    })
+
+    it('hides the whole media/public field (label + input) on a type switch', () => {
+        openRefDialog({ document, editor: makeEditor(), cfg: makeCfg(), kind: 'image' })
+        const dialog = document.querySelector('.wt-ref-dialog')
+        const mediaField = dialog.querySelector('input[placeholder="Reference (XREF / UID)"]').parentElement
+        const pubField = dialog.querySelector('input[placeholder="Relative path"]').parentElement
+        expect(mediaField.hidden).to.equal(false)
+        expect(pubField.hidden).to.equal(true)
+        const pubRadio = dialog.querySelector('input[name="imgkind"][value="public"]')
+        pubRadio.checked = true
+        pubRadio.dispatchEvent(new window.Event('change'))
+        expect(mediaField.hidden).to.equal(true)
+        expect(pubField.hidden).to.equal(false)
+    })
+
+    it("checking the diagram link forces the record type to 'i' (individual)", () => {
+        const editor = makeEditor()
+        openRefDialog({ document, editor, cfg: makeCfg(), kind: 'link' })
+        const dialog = document.querySelector('.wt-ref-dialog')
+        const typeSel = dialog.querySelector('select') // wt record-type select
+        const diaChk = dialog.querySelector('input[type="checkbox"]')
+        dialog.querySelector('input[placeholder="Link text"]').value = 'P'
+        dialog.querySelector('input[placeholder="Reference (XREF / UID)"]').value = 'INDI1'
+        typeSel.value = 'f'
+        typeSel.dispatchEvent(new window.Event('change'))
+        diaChk.checked = true
+        diaChk.dispatchEvent(new window.Event('change'))
+        expect(typeSel.value).to.equal('i')
+        dialog.querySelector('.btn-primary').click()
+        expect(editor.paste.firstCall.args[0]).to.equal('[P](#@wt=i@INDI1@+dia)')
+    })
 })

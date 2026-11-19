@@ -42,8 +42,25 @@ function makeEl(document, tag, attrs = {}, ...children) {
     return node
 }
 
-function label(document, i18n, key) {
-    return makeEl(document, "label", { class: "form-label", text: i18n(key) })
+function label(document, i18n, key, req = false) {
+    return makeEl(document, "label", { class: "form-label", text: i18n(key) + (req ? " *" : "") })
+}
+
+/**
+ * Find a Markdown reference ("[text](href)" / "![alt](url \"title\")") on a line
+ * that spans the given column (the caret sits inside it). Returns
+ * {full, start, end} or null - used to pre-fill + replace an existing reference
+ * when the caret is placed inside it (not only when it is fully selected).
+ */
+function findRefAt(line, col) {
+    const re = /!?\[[^\]]*\]\([^)]*\)/g
+    let m
+    while ((m = re.exec(line)) !== null) {
+        const start = m.index
+        const end = m.index + m[0].length
+        if (col >= start && col <= end) return { full: m[0], start, end }
+    }
+    return null
 }
 
 /**
@@ -65,7 +82,7 @@ function buildLinkForm(document, i18n, container, cfg, existing) {
         const rowCfg = menu.find(m => m.key === key) || menu[0]
         const rowEl = makeEl(document, "div", { class: "wt-ref-row" })
         const row = { key: rowCfg.key, toPair: null }
-        const head = makeEl(document, "div", { class: "wt-ref-row__head" }, makeEl(document, "strong", { text: rowCfg.name }))
+        const head = makeEl(document, "div", { class: "wt-ref-row__head" }, makeEl(document, "strong", { text: rowCfg.name + (rowCfg.isWt ? "" : " *") }))
         const removeBtn = makeEl(document, "button", { type: "button", class: "btn btn-sm btn-outline-danger", text: "×" })
         head.append(removeBtn)
         rowEl.append(head)
@@ -78,22 +95,32 @@ function buildLinkForm(document, i18n, container, cfg, existing) {
             const xrefInput = makeEl(document, "input", { type: "text", class: "form-control", placeholder: i18n("Reference (XREF / UID)") })
             const treeInput = makeEl(document, "input", { type: "text", class: "form-control", placeholder: i18n("Tree") })
             const diaChk = makeEl(document, "input", { type: "checkbox", class: "form-check-input" })
+            // most-edited values first (XREF, tree); the rarely-changed record
+            // type (default "auto") and the optional diagram link go last
             rowEl.append(
-                makeEl(document, "label", { class: "form-check" }, diaChk, makeEl(document, "span", { text: i18n("Open record dialog") })),
-                typeSel,
-                makeEl(document, "label", { class: "form-label", text: i18n("Reference (XREF / UID)") }), xrefInput,
-                makeEl(document, "label", { class: "form-label", text: i18n("Tree") }), treeInput
+                label(document, i18n, "Reference (XREF / UID)", true), xrefInput,
+                makeEl(document, "label", { class: "form-label", text: i18n("Tree") }), treeInput,
+                makeEl(document, "label", { class: "form-label", text: i18n("Record type") }), typeSel,
+                makeEl(document, "label", { class: "form-check" }, diaChk, makeEl(document, "span", { text: i18n("Interactive tree") }))
             )
+            // the diagram link is only rendered for individuals (le-link-processor.js:127):
+            // checking it forces type "i"; switching away from "i" unchecks it again
+            diaChk.addEventListener("change", () => { if (diaChk.checked) typeSel.value = "i" })
+            typeSel.addEventListener("change", () => { if (typeSel.value !== "i" && diaChk.checked) diaChk.checked = false })
             xrefInput.addEventListener("blur", () => { xrefInput.value = normalizeId(xrefInput.value) })
             row.toPair = () => {
                 const x = normalizeId(xrefInput.value)
                 if (!x) return null
-                return { key: "wt", value: buildWtValue({ letter: typeSel.value, xref: x, newtree: treeInput.value, dia: diaChk.checked }) }
+                const dia = diaChk.checked
+                return { key: "wt", value: buildWtValue({ letter: dia ? "i" : typeSel.value, xref: x, newtree: treeInput.value, dia }) }
             }
             if (preset.letter) typeSel.value = preset.letter
             if (preset.xref) xrefInput.value = preset.xref
             if (preset.newtree) treeInput.value = preset.newtree
-            if (preset.dia) diaChk.checked = true
+            if (preset.dia) {
+                diaChk.checked = true
+                typeSel.value = "i"
+            }
         } else {
             const valueInput = makeEl(document, "input", { type: "text", class: "form-control", placeholder: rowCfg.example })
             rowEl.append(valueInput)
@@ -125,7 +152,7 @@ function buildLinkForm(document, i18n, container, cfg, existing) {
         overflowInput
     )
     const plainBox = makeEl(document, "div", { class: "wt-ref-plain", hidden: true },
-        label(document, i18n, "Plain URL"),
+        label(document, i18n, "Plain URL", true),
         urlInput
     )
     const sync = () => {
@@ -141,7 +168,8 @@ function buildLinkForm(document, i18n, container, cfg, existing) {
         makeEl(document, "label", { class: "form-check" }, modeEnh, makeEl(document, "span", { text: i18n("Enhanced (webtrees)") })),
         makeEl(document, "label", { class: "form-check" }, modePlain, makeEl(document, "span", { text: i18n("Plain URL") })),
         enhBox,
-        plainBox
+        plainBox,
+        makeEl(document, "div", { class: "form-text", text: i18n("Fields marked with * are required") })
     )
 
     addRow("wt")
@@ -197,26 +225,30 @@ function buildImageForm(document, i18n, container, existing) {
     const cnameInput = makeEl(document, "input", { type: "text", class: "form-control", placeholder: i18n("CSS classes (space-separated)") })
     const titleInput = makeEl(document, "input", { type: "text", class: "form-control", placeholder: i18n("Title") })
 
-    const mediaBox = makeEl(document, "div", {}, xrefInput)
-    const pubBox = makeEl(document, "div", { hidden: true }, relpathInput)
+    // wrap each (label + input) so the WHOLE field hides on a type switch
+    const mediaField = makeEl(document, "div", {},
+        label(document, i18n, "Reference (XREF / UID)", true), xrefInput)
+    const pubField = makeEl(document, "div", { hidden: true },
+        label(document, i18n, "Relative path", true), relpathInput)
     const sync = () => {
-        mediaBox.hidden = kindPublic.checked
-        pubBox.hidden = kindMedia.checked
+        mediaField.hidden = kindPublic.checked
+        pubField.hidden = kindMedia.checked
     }
     kindMedia.addEventListener("change", sync)
     kindPublic.addEventListener("change", sync)
     xrefInput.addEventListener("blur", () => { xrefInput.value = normalizeId(xrefInput.value) })
 
     container.append(
-        label(document, i18n, "Alt text"), altInput,
+        label(document, i18n, "Alt text", true), altInput,
         makeEl(document, "label", { class: "form-check" }, kindMedia, makeEl(document, "span", { text: i18n("Media (XREF)") })),
         makeEl(document, "label", { class: "form-check" }, kindPublic, makeEl(document, "span", { text: i18n("Public file (relative path)") })),
-        label(document, i18n, "Reference (XREF / UID)"), mediaBox,
-        label(document, i18n, "Relative path"), pubBox,
+        mediaField,
+        pubField,
         label(document, i18n, "Width"), wInput,
         label(document, i18n, "Height"), hInput,
         label(document, i18n, "CSS classes (space-separated)"), cnameInput,
-        label(document, i18n, "Title"), titleInput
+        label(document, i18n, "Title"), titleInput,
+        makeEl(document, "div", { class: "form-text", text: i18n("Fields marked with * are required") })
     )
 
     if (existing) {
@@ -266,13 +298,30 @@ export function openRefDialog({ document, editor, cfg, kind }) {
 
     const focus = editor.getSelection(false) || editor.getSelection()
     const anchor = editor.getSelection(true) || focus
-    let selectedText = ""
-    if (anchor && focus && anchor.row === focus.row) {
-        const s = Math.min(anchor.col, focus.col)
-        const e = Math.max(anchor.col, focus.col)
-        selectedText = (editor.lines[anchor.row] || "").slice(s, e)
+
+    // detect a reference to edit: (1) caret/selection inside a
+    // "[text](href)"/"![alt](url)" on the current line, else (2) the selection
+    // itself. The replace range spans the detected reference (repAnchor/repFocus).
+    const line = (anchor && editor.lines && editor.lines[anchor.row]) || ""
+    let existing = null
+    let repAnchor = anchor
+    let repFocus = focus
+    if (anchor) {
+        const at = findRefAt(line, anchor.col) || findRefAt(line, focus.col)
+        if (at) {
+            const parsed = kind === "link" ? parseLinkSelection(at.full) : parseImageSelection(at.full)
+            if (parsed) {
+                existing = parsed
+                repAnchor = { row: anchor.row, col: at.start }
+                repFocus = { row: anchor.row, col: at.end }
+            }
+        }
+        if (!existing && anchor.row === focus.row) {
+            const selText = line.slice(Math.min(anchor.col, focus.col), Math.max(anchor.col, focus.col))
+            const parsed = kind === "link" ? parseLinkSelection(selText) : parseImageSelection(selText)
+            if (parsed) existing = parsed
+        }
     }
-    const existing = kind === "link" ? parseLinkSelection(selectedText) : parseImageSelection(selectedText)
 
     const body = makeEl(document, "div", { class: "wt-ref-dialog__body" })
     const read = kind === "image"
@@ -313,7 +362,7 @@ export function openRefDialog({ document, editor, cfg, kind }) {
     cancelBtn.addEventListener("click", remove)
     okBtn.addEventListener("click", () => {
         const md = read()
-        if (md != null && anchor && focus) editor.paste(md, anchor, focus)
+        if (md != null && repAnchor && repFocus) editor.paste(md, repAnchor, repFocus)
         remove()
     })
 
