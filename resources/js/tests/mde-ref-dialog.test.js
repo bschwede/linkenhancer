@@ -134,4 +134,23 @@ describe('openRefDialog', () => {
         expect(editor.paste.called).to.equal(false)
         expect(document.querySelector('.wt-ref-dialog')).to.equal(null)
     })
+
+    it("mounts into the editor's own modal when the editor is in one", () => {
+        const dom2 = new JSDOM(`<body><div class="modal show"><div id="ed2" contenteditable="true"></div></div></body>`, { pretendToBeVisual: true })
+        const doc = dom2.window.document
+        const editor = {
+            e: doc.getElementById('ed2'),
+            lines: ['', ''],
+            getSelection: sinon.stub().returns({ row: 0, col: 0 }),
+            paste: sinon.stub()
+        }
+        openRefDialog({ document: doc, editor, cfg: { i18n: id => id }, kind: 'link' })
+        expect(doc.querySelector('.wt-ref-dialog').parentElement.classList.contains('modal')).to.equal(true)
+    })
+
+    it('mounts into body when the editor is not in a modal', () => {
+        const editor = makeEditor()
+        openRefDialog({ document, editor, cfg: { i18n: id => id }, kind: 'link' })
+        expect(document.querySelector('.wt-ref-dialog').parentElement).to.equal(document.body)
+    })
 })

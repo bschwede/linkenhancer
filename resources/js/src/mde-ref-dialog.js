@@ -287,7 +287,8 @@ export function openRefDialog({ document, editor, cfg, kind }) {
         makeEl(document, "div", { class: "wt-ref-dialog__actions" }, cancelBtn, okBtn)
     )
 
-    const host = document.querySelector(".modal.show") || document.body
+    // mount into the editor's own modal (robust for nested modals), else body
+    const host = (editor.e && editor.e.closest(".modal")) || document.body
     host.append(backdrop, root)
 
     let closed = false
