@@ -32,7 +32,7 @@ export function buildLinkMenu(targetCfg, rectypes) {
         const h = (c.help && c.help[0]) || {}
         return {
             key,
-            name: c.name || key,
+            name: (c.name || key).replace(/ - \$ID$/i, '').replace(/%s/g, '').replace(/ {2,}/g, ' '), // remove placeholder %s and suffix " - $ID"
             example: h.e || '',
             desc: h.d || '',
             isWt: key === 'wt',
