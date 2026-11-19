@@ -3,6 +3,7 @@ import { wrap } from "./mde-utils.js"
 import { setupLineNumbers } from "./mde-line-numbers.js"
 import { createGrammar } from "./mde-grammar.js"
 import { createCommandBar } from "./mde-commandbar.js"
+import { attachHeadingHotkeys } from "./mde-keybindings.js"
 
 export const initEditor = (document, cfg, textarea) => {
     if (!textarea) return
@@ -63,5 +64,6 @@ const bindEditor = (document, cfg, textarea) => {
         cfg,
         !textarea.closest(".modal")
     )
+    attachHeadingHotkeys(editor)
     return editor
 }
