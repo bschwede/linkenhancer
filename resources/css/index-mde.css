@@ -101,3 +101,57 @@
   display:none;
   z-index:1060; /* div.modal-backdrop has z-index:1050 */
 }
+
+/* reference dialog (link + image) */
+.wt-ref-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, .35);
+  z-index: 2090;
+}
+.wt-ref-dialog {
+  position: fixed;
+  left: 50%;
+  top: 10vh;
+  transform: translateX(-50%);
+  width: min(560px, 92vw);
+  max-height: 80vh;
+  overflow: auto;
+  background: #fff;
+  color: #212529;
+  border: 1px solid #dee2e6;
+  border-radius: .5rem;
+  box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .25);
+  z-index: 2100;
+  font-size: 1rem;
+}
+.wt-ref-dialog__title {
+  padding: .75rem 1rem;
+  font-weight: 600;
+  border-bottom: 1px solid #dee2e6;
+}
+.wt-ref-dialog__body {
+  padding: 1rem;
+  display: grid;
+  gap: .5rem;
+}
+.wt-ref-dialog__actions {
+  padding: .75rem 1rem;
+  border-top: 1px solid #dee2e6;
+  display: flex;
+  justify-content: flex-end;
+  gap: .5rem;
+}
+.wt-ref-row {
+  border: 1px solid #e9ecef;
+  border-radius: .375rem;
+  padding: .5rem;
+  margin-bottom: .5rem;
+  display: grid;
+  gap: .375rem;
+}
+.wt-ref-row__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}

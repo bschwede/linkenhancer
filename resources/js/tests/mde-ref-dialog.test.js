@@ -1,0 +1,137 @@
+import { expect } from 'chai'
+import sinon from 'sinon'
+import { JSDOM } from 'jsdom'
+
+import {
+    normalizeId, buildWtValue, buildEnhancedHref, buildPlainHref, buildImageHref,
+    parseLinkSelection, parseEnhancedHref, parseWtValue, parseImageSelection, parseImageHref
+} from '../src/mde-ref-builders.js'
+import { openRefDialog } from '../src/mde-ref-dialog.js'
+
+describe('mde-ref-builders', () => {
+
+    it('normalizeId strips @-wrapping and whitespace (idempotent for bare ids)', () => {
+        expect(normalizeId('@REF@')).to.equal('REF')
+        expect(normalizeId('@@REF@@')).to.equal('REF')
+        expect(normalizeId('  REF  ')).to.equal('REF')
+        expect(normalizeId('REF')).to.equal('REF')
+        expect(normalizeId('')).to.equal('')
+    })
+
+    it('buildWtValue builds [type]@XREF@[tree][+dia]', () => {
+        expect(buildWtValue({ letter: '', xref: 'INDI1' })).to.equal('@INDI1@')
+        expect(buildWtValue({ letter: 'i', xref: 'INDI1' })).to.equal('i@INDI1@')
+        expect(buildWtValue({ letter: '', xref: '@INDI1@' })).to.equal('@INDI1@')
+        expect(buildWtValue({ letter: '', xref: 'INDI1', newtree: 'ot' })).to.equal('@INDI1@ot')
+        expect(buildWtValue({ letter: 'i', xref: 'INDI1', newtree: 'ot', dia: true })).to.equal('i@INDI1@ot+dia')
+    })
+
+    it('buildEnhancedHref joins key=value pairs (no trailing delimiter)', () => {
+        expect(buildEnhancedHref([{ key: 'wt', value: '@INDI1@' }])).to.equal('#@wt=@INDI1@')
+        expect(buildEnhancedHref([{ key: 'wt', value: 'i@A@' }, { key: 'gw', value: 'Page' }])).to.equal('#@wt=i@A@&gw=Page')
+    })
+
+    it('buildPlainHref trims', () => {
+        expect(buildPlainHref('  https://example.org  ')).to.equal('https://example.org')
+    })
+
+    it('buildImageHref media + public + w/h/cname', () => {
+        expect(buildImageHref({ kind: 'media', xref: 'M1' })).to.equal('#@id=@M1@')
+        expect(buildImageHref({ kind: 'media', xref: '@M1@', w: '100', h: '50' })).to.equal('#@id=@M1@&w=100&h=50')
+        expect(buildImageHref({ kind: 'media', xref: 'M1', cname: 'a b' })).to.equal('#@id=@M1@&cname=a%20b')
+        expect(buildImageHref({ kind: 'public', relpath: 'img/x.jpg' })).to.equal('#@public=img/x.jpg')
+    })
+
+    it('parseLinkSelection + parseEnhancedHref round-trip', () => {
+        const sel = parseLinkSelection('[Mein Link](#@wt=i@X@&gw=Page)')
+        expect(sel).to.deep.equal({ text: 'Mein Link', href: '#@wt=i@X@&gw=Page' })
+        expect(parseEnhancedHref(sel.href)).to.deep.equal([{ key: 'wt', value: 'i@X@' }, { key: 'gw', value: 'Page' }])
+        expect(parseEnhancedHref('https://example.org')).to.equal(null)
+    })
+
+    it('parseWtValue decomposes the (decoded) wt value', () => {
+        expect(parseWtValue('@X@')).to.include({ type: '', xref: 'X', newtree: '', dia: false })
+        expect(parseWtValue('i@X@ot dia')).to.include({ type: 'i', xref: 'X', newtree: 'ot', dia: true })
+    })
+
+    it('parseImageSelection + parseImageHref round-trip', () => {
+        const sel = parseImageSelection('![alt](#@id=@M1@&w=100 "title")')
+        expect(sel).to.deep.equal({ alt: 'alt', url: '#@id=@M1@&w=100', title: 'title' })
+        expect(parseImageHref(sel.url)).to.include({ kind: 'media', xref: 'M1', w: '100' })
+    })
+})
+
+describe('openRefDialog', () => {
+
+    let dom
+    let document
+    let window
+
+    beforeEach(() => {
+        dom = new JSDOM(`<body><div id="ed" contenteditable="true"></div></body>`, { pretendToBeVisual: true })
+        window = dom.window
+        document = window.document
+    })
+
+    const makeEditor = () => ({
+        e: document.getElementById('ed'),
+        lines: ['', ''],
+        getSelection: sinon.stub().returns({ row: 0, col: 0 }),
+        paste: sinon.stub()
+    })
+
+    it('link dialog: builds an enhanced wt link on OK and closes', () => {
+        const editor = makeEditor()
+        openRefDialog({ document, editor, cfg: { i18n: id => id }, kind: 'link' })
+        const dialog = document.querySelector('.wt-ref-dialog')
+        expect(dialog).to.not.equal(null)
+
+        dialog.querySelector('input[placeholder="Link text"]').value = 'Mein Link'
+        dialog.querySelector('input[placeholder="Reference (XREF / UID)"]').value = 'INDI1'
+        dialog.querySelector('.btn-primary').click()
+
+        expect(editor.paste.calledOnce).to.equal(true)
+        expect(editor.paste.firstCall.args[0]).to.equal('[Mein Link](#@wt=@INDI1@)')
+        expect(document.querySelector('.wt-ref-dialog')).to.equal(null)
+    })
+
+    it('link dialog: normalizes a pasted @REF@ on blur', () => {
+        const editor = makeEditor()
+        openRefDialog({ document, editor, cfg: { i18n: id => id }, kind: 'link' })
+        const xref = document.querySelector('.wt-ref-dialog input[placeholder="Reference (XREF / UID)"]')
+        xref.value = '@INDI1@'
+        xref.dispatchEvent(new window.Event('blur'))
+        expect(xref.value).to.equal('INDI1')
+    })
+
+    it('link dialog: pre-fills from a selected existing link', () => {
+        const editor = {
+            e: document.getElementById('ed'),
+            lines: ['[Old](#@wt=i@X@)'],
+            getSelection: anchor => (anchor ? { row: 0, col: 0 } : { row: 0, col: 16 }),
+            paste: sinon.stub()
+        }
+        openRefDialog({ document, editor, cfg: { i18n: id => id }, kind: 'link' })
+        const dialog = document.querySelector('.wt-ref-dialog')
+        expect(dialog.querySelector('input[placeholder="Link text"]').value).to.equal('Old')
+        expect(dialog.querySelector('input[placeholder="Reference (XREF / UID)"]').value).to.equal('X')
+    })
+
+    it('image dialog: builds a media image on OK', () => {
+        const editor = makeEditor()
+        openRefDialog({ document, editor, cfg: { i18n: id => id }, kind: 'image' })
+        const dialog = document.querySelector('.wt-ref-dialog')
+        dialog.querySelector('input[placeholder="Alt text"]').value = 'Foto'
+        dialog.querySelector('input[placeholder="Reference (XREF / UID)"]').value = 'M1'
+        dialog.querySelector('.btn-primary').click()
+        expect(editor.paste.firstCall.args[0]).to.equal('![Foto](#@id=@M1@)')
+    })
+
+    it('cancels on Escape without pasting and removes the dialog', () => {
+        const editor = makeEditor()
+        openRefDialog({ document, editor, cfg: { i18n: id => id }, kind: 'link' })
+        document.body.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+        expect(editor.paste.called).to.equal(false)
+        expect(document.querySelector('.wt-ref-dialog')).to.equal(null)
+    })
+})

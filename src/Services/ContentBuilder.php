@@ -255,7 +255,9 @@ final class ContentBuilder
                     $this->bundleShortcuts[] = 'mde';
 
                     $options = [
-                        'I18N'         => Utils::getJsI18N('mde', $module),
+                        // merge 'le' so the reference dialog can resolve the webtrees
+                        // cross-reference target name/help (getLETargetCfg uses 'le' keys)
+                        'I18N'         => array_merge(Utils::getJsI18N('le', $module), Utils::getJsI18N('mde', $module)),
                         'href'         => $cfg_link_active,
                         'src'          => $cfg_md_img_active,
                         'ext'          => $cfg_md_ext_active,

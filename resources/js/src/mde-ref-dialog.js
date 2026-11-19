@@ -1,0 +1,319 @@
+/*
+ * Copyright © 2026 The webtrees project authors
+ *
+ * This file is part of webtrees (https://www.webtrees.net/).
+ *
+ * webtrees is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * webtrees is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with webtrees. If not, see <https://www.gnu.org/licenses/>.
+ */
+
+import { buildLinkMenu } from "./le-link-menu.js"
+import { getLETargetCfg } from "./le-config.js"
+import { getLErecTypes } from "./le-xref-parser.js"
+import {
+    buildWtValue, buildEnhancedHref, buildPlainHref,
+    parseLinkSelection, parseEnhancedHref, parseWtValue,
+    buildImageHref, parseImageSelection, parseImageHref, normalizeId
+} from "./mde-ref-builders.js"
+
+function makeEl(document, tag, attrs = {}, ...children) {
+    const node = document.createElement(tag)
+    for (const [k, v] of Object.entries(attrs)) {
+        if (v == null || v === false) continue
+        if (k === "class") node.className = v
+        else if (k === "text") node.textContent = v
+        else if (k.startsWith("on")) node.addEventListener(k.slice(2).toLowerCase(), v)
+        else node.setAttribute(k, v === true ? "" : v)
+    }
+    for (const c of children.flat()) {
+        if (c == null) continue
+        node.append(c.nodeType ? c : document.createTextNode(c))
+    }
+    return node
+}
+
+function label(document, i18n, key) {
+    return makeEl(document, "label", { class: "form-label", text: i18n(key) })
+}
+
+/**
+ * Build the "link" form into container; return a read() function that yields
+ * the Markdown to paste (or null if the form is empty/invalid).
+ */
+function buildLinkForm(document, i18n, container, cfg, existing) {
+    const menu = buildLinkMenu(getLETargetCfg(cfg, getLErecTypes), getLErecTypes())
+
+    const textInput = makeEl(document, "input", { type: "text", class: "form-control", placeholder: i18n("Link text") })
+    const modeEnh = makeEl(document, "input", { type: "radio", name: "refmode", value: "enh", checked: true })
+    const modePlain = makeEl(document, "input", { type: "radio", name: "refmode", value: "plain" })
+    const urlInput = makeEl(document, "input", { type: "text", class: "form-control", placeholder: "https://…" })
+    const rowsBox = makeEl(document, "div", { class: "wt-ref-rows" })
+    const overflowInput = makeEl(document, "input", { type: "text", class: "form-control", placeholder: "key=value&key=value" })
+
+    const rows = []
+    const addRow = (key, preset = {}) => {
+        const rowCfg = menu.find(m => m.key === key) || menu[0]
+        const rowEl = makeEl(document, "div", { class: "wt-ref-row" })
+        const row = { key: rowCfg.key, toPair: null }
+        const head = makeEl(document, "div", { class: "wt-ref-row__head" }, makeEl(document, "strong", { text: rowCfg.name }))
+        const removeBtn = makeEl(document, "button", { type: "button", class: "btn btn-sm btn-outline-danger", text: "×" })
+        head.append(removeBtn)
+        rowEl.append(head)
+
+        if (rowCfg.isWt) {
+            const recTypes = rowCfg.recTypes || {}
+            const typeSel = makeEl(document, "select", { class: "form-select" },
+                makeEl(document, "option", { value: "", text: i18n("Auto") }),
+                Object.entries(recTypes).map(([k, lbl]) => makeEl(document, "option", { value: k, text: lbl })))
+            const xrefInput = makeEl(document, "input", { type: "text", class: "form-control", placeholder: i18n("Reference (XREF / UID)") })
+            const treeInput = makeEl(document, "input", { type: "text", class: "form-control", placeholder: i18n("Tree") })
+            const diaChk = makeEl(document, "input", { type: "checkbox", class: "form-check-input" })
+            rowEl.append(
+                makeEl(document, "label", { class: "form-check" }, diaChk, makeEl(document, "span", { text: i18n("Open record dialog") })),
+                typeSel,
+                makeEl(document, "label", { class: "form-label", text: i18n("Reference (XREF / UID)") }), xrefInput,
+                makeEl(document, "label", { class: "form-label", text: i18n("Tree") }), treeInput
+            )
+            xrefInput.addEventListener("blur", () => { xrefInput.value = normalizeId(xrefInput.value) })
+            row.toPair = () => {
+                const x = normalizeId(xrefInput.value)
+                if (!x) return null
+                return { key: "wt", value: buildWtValue({ letter: typeSel.value, xref: x, newtree: treeInput.value, dia: diaChk.checked }) }
+            }
+            if (preset.letter) typeSel.value = preset.letter
+            if (preset.xref) xrefInput.value = preset.xref
+            if (preset.newtree) treeInput.value = preset.newtree
+            if (preset.dia) diaChk.checked = true
+        } else {
+            const valueInput = makeEl(document, "input", { type: "text", class: "form-control", placeholder: rowCfg.example })
+            rowEl.append(valueInput)
+            row.toPair = () => {
+                const v = valueInput.value.trim()
+                return v ? { key: rowCfg.key, value: v } : null
+            }
+            if (preset.value != null) valueInput.value = preset.value
+        }
+
+        removeBtn.addEventListener("click", () => {
+            rows.splice(rows.indexOf(row), 1)
+            rowEl.remove()
+        })
+        rowsBox.append(rowEl)
+        rows.push(row)
+        return row
+    }
+
+    const addSelect = makeEl(document, "select", { class: "form-select" },
+        menu.map(m => makeEl(document, "option", { value: m.key, text: m.name, selected: m.isWt })))
+    const addBtn = makeEl(document, "button", { type: "button", class: "btn btn-sm", text: i18n("Add target") })
+    addBtn.addEventListener("click", () => addRow(addSelect.value))
+
+    const enhBox = makeEl(document, "div", { class: "wt-ref-enhanced" },
+        rowsBox,
+        makeEl(document, "div", { class: "d-flex gap-2" }, addSelect, addBtn),
+        label(document, i18n, "Additional key=value pairs (raw)"),
+        overflowInput
+    )
+    const plainBox = makeEl(document, "div", { class: "wt-ref-plain", hidden: true },
+        label(document, i18n, "Plain URL"),
+        urlInput
+    )
+    const sync = () => {
+        const isPlain = modePlain.checked
+        plainBox.hidden = !isPlain
+        enhBox.hidden = isPlain
+    }
+    modeEnh.addEventListener("change", sync)
+    modePlain.addEventListener("change", sync)
+
+    container.append(
+        label(document, i18n, "Link text"), textInput,
+        makeEl(document, "label", { class: "form-check" }, modeEnh, makeEl(document, "span", { text: i18n("Enhanced (webtrees)") })),
+        makeEl(document, "label", { class: "form-check" }, modePlain, makeEl(document, "span", { text: i18n("Plain URL") })),
+        enhBox,
+        plainBox
+    )
+
+    addRow("wt")
+
+    if (existing) {
+        textInput.value = existing.text
+        const pairs = parseEnhancedHref(existing.href)
+        if (pairs) {
+            rows.length = 0
+            rowsBox.replaceChildren()
+            for (const p of pairs) {
+                if (p.key === "wt") {
+                    const w = parseWtValue(p.value) || {}
+                    addRow("wt", { letter: w.type, xref: w.xref, newtree: w.newtree, dia: w.dia })
+                } else {
+                    addRow(p.key, { value: p.value })
+                }
+            }
+        } else {
+            modePlain.checked = true
+            modeEnh.checked = false
+            sync()
+            urlInput.value = existing.href
+        }
+    }
+
+    return () => {
+        if (modePlain.checked) {
+            const url = urlInput.value.trim()
+            return url ? `[${textInput.value}](${buildPlainHref(url)})` : null
+        }
+        const pairs = rows.map(r => r.toPair()).filter(Boolean)
+        if (!pairs.length) return null
+        let href = buildEnhancedHref(pairs)
+        const ov = overflowInput.value.trim()
+        if (ov) href += `&${ov}`
+        return `[${textInput.value}](${href})`
+    }
+}
+
+/**
+ * Build the "image" form into container; return a read() function that yields
+ * the Markdown to paste (or null if empty/invalid).
+ */
+function buildImageForm(document, i18n, container, existing) {
+    const altInput = makeEl(document, "input", { type: "text", class: "form-control", placeholder: i18n("Alt text") })
+    const kindMedia = makeEl(document, "input", { type: "radio", name: "imgkind", value: "media", checked: true })
+    const kindPublic = makeEl(document, "input", { type: "radio", name: "imgkind", value: "public" })
+    const xrefInput = makeEl(document, "input", { type: "text", class: "form-control", placeholder: i18n("Reference (XREF / UID)") })
+    const relpathInput = makeEl(document, "input", { type: "text", class: "form-control", placeholder: i18n("Relative path") })
+    const wInput = makeEl(document, "input", { type: "text", class: "form-control", placeholder: i18n("Width") })
+    const hInput = makeEl(document, "input", { type: "text", class: "form-control", placeholder: i18n("Height") })
+    const cnameInput = makeEl(document, "input", { type: "text", class: "form-control", placeholder: i18n("CSS classes (space-separated)") })
+    const titleInput = makeEl(document, "input", { type: "text", class: "form-control", placeholder: i18n("Title") })
+
+    const mediaBox = makeEl(document, "div", {}, xrefInput)
+    const pubBox = makeEl(document, "div", { hidden: true }, relpathInput)
+    const sync = () => {
+        mediaBox.hidden = kindPublic.checked
+        pubBox.hidden = kindMedia.checked
+    }
+    kindMedia.addEventListener("change", sync)
+    kindPublic.addEventListener("change", sync)
+    xrefInput.addEventListener("blur", () => { xrefInput.value = normalizeId(xrefInput.value) })
+
+    container.append(
+        label(document, i18n, "Alt text"), altInput,
+        makeEl(document, "label", { class: "form-check" }, kindMedia, makeEl(document, "span", { text: i18n("Media (XREF)") })),
+        makeEl(document, "label", { class: "form-check" }, kindPublic, makeEl(document, "span", { text: i18n("Public file (relative path)") })),
+        label(document, i18n, "Reference (XREF / UID)"), mediaBox,
+        label(document, i18n, "Relative path"), pubBox,
+        label(document, i18n, "Width"), wInput,
+        label(document, i18n, "Height"), hInput,
+        label(document, i18n, "CSS classes (space-separated)"), cnameInput,
+        label(document, i18n, "Title"), titleInput
+    )
+
+    if (existing) {
+        altInput.value = existing.alt
+        titleInput.value = existing.title
+        const ih = parseImageHref(existing.url)
+        if (ih) {
+            if (ih.kind === "public") {
+                kindPublic.checked = true
+                kindMedia.checked = false
+                sync()
+                relpathInput.value = ih.relpath
+            } else {
+                xrefInput.value = ih.xref
+            }
+            wInput.value = ih.w
+            hInput.value = ih.h
+            cnameInput.value = ih.cname
+        }
+    }
+
+    return () => {
+        const kind = kindPublic.checked ? "public" : "media"
+        const id = kind === "public" ? relpathInput.value : xrefInput.value
+        if (!id || !id.trim()) return null
+        const href = buildImageHref({
+            kind, xref: xrefInput.value, relpath: relpathInput.value,
+            w: wInput.value.trim(), h: hInput.value.trim(), cname: cnameInput.value.trim()
+        })
+        const title = titleInput.value.trim()
+        return `![${altInput.value}](${href}${title ? ` "${title}"` : ""})`
+    }
+}
+
+/**
+ * Open the shared reference dialog (link or image), pre-filling from the
+ * current selection when it is an existing Markdown link/image. On OK the
+ * produced Markdown replaces the captured selection region (or is inserted at
+ * the caret when nothing is selected).
+ *
+ * @param {{document: Document, editor: object, cfg: object, kind: "link"|"image"}} ctx
+ */
+export function openRefDialog({ document, editor, cfg, kind }) {
+    const i18n = cfg.i18n
+
+    const focus = editor.getSelection(false) || editor.getSelection()
+    const anchor = editor.getSelection(true) || focus
+    let selectedText = ""
+    if (anchor && focus && anchor.row === focus.row) {
+        const s = Math.min(anchor.col, focus.col)
+        const e = Math.max(anchor.col, focus.col)
+        selectedText = (editor.lines[anchor.row] || "").slice(s, e)
+    }
+    const existing = kind === "link" ? parseLinkSelection(selectedText) : parseImageSelection(selectedText)
+
+    const body = makeEl(document, "div", { class: "wt-ref-dialog__body" })
+    const read = kind === "image"
+        ? buildImageForm(document, i18n, body, existing)
+        : buildLinkForm(document, i18n, body, cfg, existing)
+
+    const title = kind === "image" ? i18n("Insert image") : i18n("Insert link")
+    const okBtn = makeEl(document, "button", { type: "button", class: "btn btn-primary", text: i18n("Insert") })
+    const cancelBtn = makeEl(document, "button", { type: "button", class: "btn btn-secondary", text: i18n("Cancel") })
+    const backdrop = makeEl(document, "div", { class: "wt-ref-backdrop" })
+    const root = makeEl(document, "div", { class: "wt-ref-dialog", role: "dialog", "aria-modal": "true", "aria-label": title },
+        makeEl(document, "div", { class: "wt-ref-dialog__title", text: title }),
+        body,
+        makeEl(document, "div", { class: "wt-ref-dialog__actions" }, cancelBtn, okBtn)
+    )
+
+    const host = document.querySelector(".modal.show") || document.body
+    host.append(backdrop, root)
+
+    let closed = false
+    const remove = () => {
+        if (closed) return
+        closed = true
+        document.removeEventListener("keydown", onKey, true)
+        backdrop.remove()
+        root.remove()
+        if (editor.e && editor.e.focus) editor.e.focus()
+    }
+    const onKey = (e) => {
+        if (e.key === "Escape") {
+            e.stopPropagation()
+            remove()
+        }
+    }
+    document.addEventListener("keydown", onKey, true)
+    backdrop.addEventListener("click", remove)
+    cancelBtn.addEventListener("click", remove)
+    okBtn.addEventListener("click", () => {
+        const md = read()
+        if (md != null && anchor && focus) editor.paste(md, anchor, focus)
+        remove()
+    })
+
+    const first = root.querySelector("input, select, textarea")
+    if (first) first.focus()
+}

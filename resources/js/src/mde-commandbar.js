@@ -1,5 +1,6 @@
 import TinyMDE from "tiny-markdown-editor"
 import TurndownService from "turndown"
+import { openRefDialog } from "./mde-ref-dialog.js"
 
 const turndownService = new TurndownService({
     headingStyle: 'atx',
@@ -76,18 +77,15 @@ export function createCommandBar(editor, cfg, showHelp) {
             name: "insertLink",
             title: cfg.i18n("Insert link"),
             action: e => {
-                let dest = prompt(cfg.i18n("Link destination"))
-                if (!dest && cfg.href) dest = "#@wt=@@"
-                e.wrapSelection("[", `](${dest})`)
+                openRefDialog({ document: e.e.ownerDocument, editor: e, cfg, kind: "link" })
             }
         },
 
         {
             name: 'insertImage',
             title: cfg.i18n('Insert image'),
-            action: editor => {
-                let dest = cfg.src ? "#@id=@@" : '';
-                editor.wrapSelection('![', `](${dest})`);
+            action: e => {
+                openRefDialog({ document: e.e.ownerDocument, editor: e, cfg, kind: "image" })
             }
         },
         {
