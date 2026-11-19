@@ -42,8 +42,18 @@ function makeEl(document, tag, attrs = {}, ...children) {
     return node
 }
 
-function label(document, i18n, key, req = false) {
-    return makeEl(document, "label", { class: "form-label", text: i18n(key) + (req ? " *" : "") })
+// unique ids for label<->control association (for/id); monotonic so repeated
+// dialog opens never collide
+let refIdSeq = 0
+const nextRefId = () => `wt-ref-${++refIdSeq}`
+
+function label(document, i18n, key, req = false, forEl = null) {
+    const attrs = { class: "form-label", text: i18n(key) + (req ? " *" : "") }
+    if (forEl) {
+        if (!forEl.id) forEl.id = nextRefId()
+        attrs.for = forEl.id
+    }
+    return makeEl(document, "label", attrs)
 }
 
 /**
@@ -75,7 +85,7 @@ function buildLinkForm(document, i18n, container, cfg, existing) {
     const textInput = makeEl(document, "input", { type: "text", class: "form-control", placeholder: i18n("Link text") })
     const modeEnh = makeEl(document, "input", { type: "radio", name: "refmode", value: "enh", checked: true })
     const modePlain = makeEl(document, "input", { type: "radio", name: "refmode", value: "plain" })
-    const urlInput = makeEl(document, "input", { type: "text", class: "form-control", placeholder: "https://…" })
+    const urlInput = makeEl(document, "input", { type: "text", class: "form-control", required: true, placeholder: "https://…" })
     const plainTitleInput = makeEl(document, "input", { type: "text", class: "form-control", placeholder: i18n("Title") })
     const rowsBox = makeEl(document, "div", { class: "wt-ref-rows" })
     const overflowInput = makeEl(document, "input", { type: "text", class: "form-control", placeholder: "key=value&key=value" })
@@ -95,15 +105,15 @@ function buildLinkForm(document, i18n, container, cfg, existing) {
             const typeSel = makeEl(document, "select", { class: "form-select" },
                 makeEl(document, "option", { value: "", text: i18n("Auto") }),
                 Object.entries(recTypes).map(([k, lbl]) => makeEl(document, "option", { value: k, text: lbl })))
-            const xrefInput = makeEl(document, "input", { type: "text", class: "form-control", placeholder: refLabel })
+            const xrefInput = makeEl(document, "input", { type: "text", class: "form-control", required: true, placeholder: refLabel })
             const treeInput = makeEl(document, "input", { type: "text", class: "form-control", placeholder: i18n("Tree") })
             const diaChk = makeEl(document, "input", { type: "checkbox", class: "form-check-input" })
             // most-edited values first (XREF, tree); the rarely-changed record
             // type (default "auto") and the optional diagram link go last
             rowEl.append(
-                label(document, i18n, refLabel, true), xrefInput,
-                makeEl(document, "label", { class: "form-label", text: i18n("Tree") }), treeInput,
-                makeEl(document, "label", { class: "form-label", text: i18n("Record type") }), typeSel,
+                label(document, i18n, refLabel, true, xrefInput), xrefInput,
+                label(document, i18n, "Tree", false, treeInput), treeInput,
+                label(document, i18n, "Record type", false, typeSel), typeSel,
                 makeEl(document, "label", { class: "form-check" }, diaChk, makeEl(document, "span", { text: i18n("Interactive tree") }))
             )
             // the diagram link is only rendered for individuals (le-link-processor.js:127):
@@ -151,13 +161,13 @@ function buildLinkForm(document, i18n, container, cfg, existing) {
     const enhBox = makeEl(document, "div", { class: "wt-ref-enhanced" },
         rowsBox,
         makeEl(document, "div", { class: "d-flex gap-2" }, addSelect, addBtn),
-        label(document, i18n, "Additional key=value pairs (raw)"),
+        label(document, i18n, "Additional key=value pairs (raw)", false, overflowInput),
         overflowInput
     )
     const plainBox = makeEl(document, "div", { class: "wt-ref-plain", hidden: true },
-        label(document, i18n, "Plain URL", true),
+        label(document, i18n, "Plain URL", true, urlInput),
         urlInput,
-        label(document, i18n, "Title"),
+        label(document, i18n, "Title", false, plainTitleInput),
         plainTitleInput
     )
     const sync = () => {
@@ -169,9 +179,11 @@ function buildLinkForm(document, i18n, container, cfg, existing) {
     modePlain.addEventListener("change", sync)
 
     container.append(
-        label(document, i18n, "Link text"), textInput,
-        makeEl(document, "label", { class: "form-check" }, modeEnh, makeEl(document, "span", { text: i18n("Enhanced (webtrees)") })),
-        makeEl(document, "label", { class: "form-check" }, modePlain, makeEl(document, "span", { text: i18n("Plain URL") })),
+        label(document, i18n, "Link text", false, textInput), textInput,
+        makeEl(document, "div", { role: "radiogroup", "aria-label": i18n("Link format") },
+            makeEl(document, "label", { class: "form-check" }, modeEnh, makeEl(document, "span", { text: i18n("Enhanced (webtrees)") })),
+            makeEl(document, "label", { class: "form-check" }, modePlain, makeEl(document, "span", { text: i18n("Plain URL") }))
+        ),
         enhBox,
         plainBox,
         makeEl(document, "div", { class: "form-text", text: i18n("Fields marked with * are required") })
@@ -225,13 +237,13 @@ function buildLinkForm(document, i18n, container, cfg, existing) {
 function buildImageForm(document, i18n, container, existing) {
     // shared "Reference" label, target-specific term substituted (2b)
     const refLabel = i18n("Reference (%s)").replace("%s", "Media XREF")
-    const altInput = makeEl(document, "input", { type: "text", class: "form-control", placeholder: i18n("Alt text") })
+    const altInput = makeEl(document, "input", { type: "text", class: "form-control", required: true, placeholder: i18n("Alt text") })
     const kindMedia = makeEl(document, "input", { type: "radio", name: "imgkind", value: "media", checked: true })
     const kindPublic = makeEl(document, "input", { type: "radio", name: "imgkind", value: "public" })
     const kindStd = makeEl(document, "input", { type: "radio", name: "imgkind", value: "std" })
-    const xrefInput = makeEl(document, "input", { type: "text", class: "form-control", placeholder: refLabel })
-    const relpathInput = makeEl(document, "input", { type: "text", class: "form-control", placeholder: i18n("Relative path") })
-    const stdInput = makeEl(document, "input", { type: "text", class: "form-control", placeholder: "https://…" })
+    const xrefInput = makeEl(document, "input", { type: "text", class: "form-control", required: true, placeholder: refLabel })
+    const relpathInput = makeEl(document, "input", { type: "text", class: "form-control", required: true, placeholder: i18n("Relative path") })
+    const stdInput = makeEl(document, "input", { type: "text", class: "form-control", required: true, placeholder: "https://…" })
     const wInput = makeEl(document, "input", { type: "text", class: "form-control", placeholder: i18n("Width") })
     const hInput = makeEl(document, "input", { type: "text", class: "form-control", placeholder: i18n("Height") })
     const cnameInput = makeEl(document, "input", { type: "text", class: "form-control", placeholder: i18n("CSS classes (space-separated)") })
@@ -242,15 +254,15 @@ function buildImageForm(document, i18n, container, existing) {
     // switch; width/height/classes only apply to the enhanced (media/public)
     // <img> - the plain "std" <img> fallback (LeImageRenderer) ignores them
     const mediaField = makeEl(document, "div", {},
-        label(document, i18n, refLabel, true), xrefInput)
+        label(document, i18n, refLabel, true, xrefInput), xrefInput)
     const pubField = makeEl(document, "div", { hidden: true },
-        label(document, i18n, "Relative path", true), relpathInput)
+        label(document, i18n, "Relative path", true, relpathInput), relpathInput)
     const stdField = makeEl(document, "div", { hidden: true },
-        label(document, i18n, "Plain URL", true), stdInput)
+        label(document, i18n, "Plain URL", true, stdInput), stdInput)
     const dimFields = makeEl(document, "div", {},
-        label(document, i18n, "Width"), wInput,
-        label(document, i18n, "Height"), hInput,
-        label(document, i18n, "CSS classes (space-separated)"), cnameInput)
+        label(document, i18n, "Width", false, wInput), wInput,
+        label(document, i18n, "Height", false, hInput), hInput,
+        label(document, i18n, "CSS classes (space-separated)", false, cnameInput), cnameInput)
     const sync = () => {
         const k = kind()
         mediaField.hidden = k !== "media"
@@ -262,15 +274,17 @@ function buildImageForm(document, i18n, container, existing) {
     xrefInput.addEventListener("blur", () => { xrefInput.value = normalizeId(xrefInput.value) })
 
     container.append(
-        label(document, i18n, "Alt text", true), altInput,
-        makeEl(document, "label", { class: "form-check" }, kindMedia, makeEl(document, "span", { text: i18n("Media (XREF)") })),
-        makeEl(document, "label", { class: "form-check" }, kindPublic, makeEl(document, "span", { text: i18n("Public file (relative path)") })),
-        makeEl(document, "label", { class: "form-check" }, kindStd, makeEl(document, "span", { text: i18n("Standard (URL)") })),
+        label(document, i18n, "Alt text", true, altInput), altInput,
+        makeEl(document, "div", { role: "radiogroup", "aria-label": i18n("Image source") },
+            makeEl(document, "label", { class: "form-check" }, kindMedia, makeEl(document, "span", { text: i18n("Media (XREF)") })),
+            makeEl(document, "label", { class: "form-check" }, kindPublic, makeEl(document, "span", { text: i18n("Public file (relative path)") })),
+            makeEl(document, "label", { class: "form-check" }, kindStd, makeEl(document, "span", { text: i18n("Standard (URL)") }))
+        ),
         mediaField,
         pubField,
         stdField,
         dimFields,
-        label(document, i18n, "Title"), titleInput,
+        label(document, i18n, "Title", false, titleInput), titleInput,
         makeEl(document, "div", { class: "form-text", text: i18n("Fields marked with * are required") })
     )
 

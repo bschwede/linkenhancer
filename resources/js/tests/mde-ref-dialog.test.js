@@ -280,4 +280,19 @@ describe('openRefDialog', () => {
         const lbl = dialog.querySelector('input[placeholder="Reference (Media XREF)"]').parentElement.querySelector('label')
         expect(lbl.textContent).to.equal('Reference (Media XREF) *')
     })
+
+    it('a11y: labels associate via for/id, required fields are marked, radios are a labelled group', () => {
+        openRefDialog({ document, editor: makeEditor(), cfg: makeCfg(), kind: 'link' })
+        const dialog = document.querySelector('.wt-ref-dialog')
+
+        const textInput = dialog.querySelector('input[placeholder="Link text"]')
+        expect(textInput.id).to.not.equal('')
+        expect(dialog.querySelector('label[for="' + textInput.id + '"]').textContent).to.equal('Link text')
+
+        expect(dialog.querySelector('input[placeholder="Reference (XREF / UID)"]').required).to.equal(true)
+
+        const group = dialog.querySelector('[role="radiogroup"]')
+        expect(group.getAttribute('aria-label')).to.equal('Link format')
+        expect(group.querySelectorAll('input[name="refmode"]').length).to.equal(2)
+    })
 })

@@ -141,6 +141,8 @@ class LinkEnhancerUtils { // misc helper functions
                     'paste markdown'   => /*I18N: JS MDE */ I18N::translate('Paste as Markdown'),
                     // reference dialog (link + image)
                     'Link text'        => /*I18N: JS MDE ref dialog */ I18N::translate('Link text'),
+                    'Link format'      => /*I18N: JS MDE ref dialog (radiogroup aria-label) */ I18N::translate('Link format'),
+                    'Image source'     => /*I18N: JS MDE ref dialog (radiogroup aria-label) */ I18N::translate('Image source'),
                     'Plain URL'        => /*I18N: JS MDE ref dialog */ I18N::translate('Plain URL'),
                     'Enhanced (webtrees)' => /*I18N: JS MDE ref dialog */ I18N::translate('Enhanced (webtrees link)'),
                     'Add target'       => /*I18N: JS MDE ref dialog */ I18N::translate('Add target'),
