@@ -80,9 +80,19 @@ describe('openRefDialog', () => {
         paste: sinon.stub()
     })
 
+    // mirror the real i18n-mixin (a method reading `this.I18N`) so a lost `this`
+    // binding (e.g. extracting `cfg.i18n` bare) is caught by the tests
+    const makeCfg = () => {
+        const cfg = { I18N: {} }
+        cfg.i18n = function (id) {
+            return this.I18N[id] !== undefined ? this.I18N[id] : id
+        }
+        return cfg
+    }
+
     it('link dialog: builds an enhanced wt link on OK and closes', () => {
         const editor = makeEditor()
-        openRefDialog({ document, editor, cfg: { i18n: id => id }, kind: 'link' })
+        openRefDialog({ document, editor, cfg: makeCfg(), kind: 'link' })
         const dialog = document.querySelector('.wt-ref-dialog')
         expect(dialog).to.not.equal(null)
 
@@ -97,7 +107,7 @@ describe('openRefDialog', () => {
 
     it('link dialog: normalizes a pasted @REF@ on blur', () => {
         const editor = makeEditor()
-        openRefDialog({ document, editor, cfg: { i18n: id => id }, kind: 'link' })
+        openRefDialog({ document, editor, cfg: makeCfg(), kind: 'link' })
         const xref = document.querySelector('.wt-ref-dialog input[placeholder="Reference (XREF / UID)"]')
         xref.value = '@INDI1@'
         xref.dispatchEvent(new window.Event('blur'))
@@ -111,7 +121,7 @@ describe('openRefDialog', () => {
             getSelection: anchor => (anchor ? { row: 0, col: 0 } : { row: 0, col: 16 }),
             paste: sinon.stub()
         }
-        openRefDialog({ document, editor, cfg: { i18n: id => id }, kind: 'link' })
+        openRefDialog({ document, editor, cfg: makeCfg(), kind: 'link' })
         const dialog = document.querySelector('.wt-ref-dialog')
         expect(dialog.querySelector('input[placeholder="Link text"]').value).to.equal('Old')
         expect(dialog.querySelector('input[placeholder="Reference (XREF / UID)"]').value).to.equal('X')
@@ -119,7 +129,7 @@ describe('openRefDialog', () => {
 
     it('image dialog: builds a media image on OK', () => {
         const editor = makeEditor()
-        openRefDialog({ document, editor, cfg: { i18n: id => id }, kind: 'image' })
+        openRefDialog({ document, editor, cfg: makeCfg(), kind: 'image' })
         const dialog = document.querySelector('.wt-ref-dialog')
         dialog.querySelector('input[placeholder="Alt text"]').value = 'Foto'
         dialog.querySelector('input[placeholder="Reference (XREF / UID)"]').value = 'M1'
@@ -129,7 +139,7 @@ describe('openRefDialog', () => {
 
     it('cancels on Escape without pasting and removes the dialog', () => {
         const editor = makeEditor()
-        openRefDialog({ document, editor, cfg: { i18n: id => id }, kind: 'link' })
+        openRefDialog({ document, editor, cfg: makeCfg(), kind: 'link' })
         document.body.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
         expect(editor.paste.called).to.equal(false)
         expect(document.querySelector('.wt-ref-dialog')).to.equal(null)
@@ -144,13 +154,13 @@ describe('openRefDialog', () => {
             getSelection: sinon.stub().returns({ row: 0, col: 0 }),
             paste: sinon.stub()
         }
-        openRefDialog({ document: doc, editor, cfg: { i18n: id => id }, kind: 'link' })
+        openRefDialog({ document: doc, editor, cfg: makeCfg(), kind: 'link' })
         expect(doc.querySelector('.wt-ref-dialog').parentElement.classList.contains('modal')).to.equal(true)
     })
 
     it('mounts into body when the editor is not in a modal', () => {
         const editor = makeEditor()
-        openRefDialog({ document, editor, cfg: { i18n: id => id }, kind: 'link' })
+        openRefDialog({ document, editor, cfg: makeCfg(), kind: 'link' })
         expect(document.querySelector('.wt-ref-dialog').parentElement).to.equal(document.body)
     })
 })

@@ -260,7 +260,9 @@ function buildImageForm(document, i18n, container, existing) {
  * @param {{document: Document, editor: object, cfg: object, kind: "link"|"image"}} ctx
  */
 export function openRefDialog({ document, editor, cfg, kind }) {
-    const i18n = cfg.i18n
+    // bind to cfg: the i18n method reads `this.I18N`, so extracting it bare would
+    // lose the receiver and throw "can't access property I18N, this is undefined"
+    const i18n = cfg.i18n.bind(cfg)
 
     const focus = editor.getSelection(false) || editor.getSelection()
     const anchor = editor.getSelection(true) || focus
