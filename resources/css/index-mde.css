@@ -155,3 +155,20 @@
   justify-content: space-between;
   align-items: center;
 }
+.wt-ref-examples {
+  font-size: .8125rem;
+  color: #6c757d;
+}
+.wt-ref-examples summary {
+  cursor: pointer;
+  user-select: none;
+}
+.wt-ref-example {
+  line-height: 1.5;
+}
+.wt-ref-example code {
+  font-size: .75rem;
+}
+.wt-ref-example__desc {
+  color: #6c757d;
+}

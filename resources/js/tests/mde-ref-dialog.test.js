@@ -295,4 +295,75 @@ describe('openRefDialog', () => {
         expect(group.getAttribute('aria-label')).to.equal('Link format')
         expect(group.querySelectorAll('input[name="refmode"]').length).to.equal(2)
     })
+
+    describe('collapsible examples list (non-wt targets with >1 example)', () => {
+
+        it('wp (3 examples): collapsed <details> lists all, first stays the placeholder', () => {
+            const line = '[Old](#@wt=i@X@&wp=de/Webtrees)'
+            const editor = {
+                e: document.getElementById('ed'),
+                lines: [line],
+                getSelection: anchor => (anchor ? { row: 0, col: 0 } : { row: 0, col: line.length }),
+                paste: sinon.stub()
+            }
+            openRefDialog({ document, editor, cfg: makeCfg(), kind: 'link' })
+            const dialog = document.querySelector('.wt-ref-dialog')
+            const wpInput = dialog.querySelector('input[placeholder="de/Webtrees"]')
+            expect(wpInput).to.not.equal(null)
+            const details = wpInput.parentElement.querySelector('.wt-ref-examples')
+            expect(details).to.not.equal(null)
+            expect(details.open).to.equal(false)
+            expect(details.querySelector('summary').textContent).to.equal('Examples')
+            const codes = [...details.querySelectorAll('.wt-ref-example code')].map(c => c.textContent)
+            expect(codes).to.deep.equal(['wp=de/Webtrees', 'wp=en/Webtrees', 'wp=other-subdomain/Webtrees'])
+        })
+
+        it('ofb (single example): placeholder only, no examples list', () => {
+            const line = '[O](#@ofb=dornbirn/BDDBBFB7531C4A2EB0F56852BDD7720F8697A5)'
+            const editor = {
+                e: document.getElementById('ed'),
+                lines: [line],
+                getSelection: anchor => (anchor ? { row: 0, col: 0 } : { row: 0, col: line.length }),
+                paste: sinon.stub()
+            }
+            openRefDialog({ document, editor, cfg: makeCfg(), kind: 'link' })
+            const dialog = document.querySelector('.wt-ref-dialog')
+            const ofbInput = dialog.querySelector('input[placeholder="dornbirn/BDDBBFB7531C4A2EB0F56852BDD7720F8697A5"]')
+            expect(ofbInput).to.not.equal(null)
+            expect(ofbInput.parentElement.querySelector('.wt-ref-examples')).to.equal(null)
+        })
+
+        it('osm (4 examples): descriptions render as HTML (link preserved)', () => {
+            const line = '[M](#@osm=17/53.619095/10.037395)'
+            const editor = {
+                e: document.getElementById('ed'),
+                lines: [line],
+                getSelection: anchor => (anchor ? { row: 0, col: 0 } : { row: 0, col: line.length }),
+                paste: sinon.stub()
+            }
+            openRefDialog({ document, editor, cfg: makeCfg(), kind: 'link' })
+            const dialog = document.querySelector('.wt-ref-dialog')
+            const osmInput = dialog.querySelector('input[placeholder="17/53.619095/10.037395"]')
+            expect(osmInput).to.not.equal(null)
+            const details = osmInput.parentElement.querySelector('.wt-ref-examples')
+            expect(details).to.not.equal(null)
+            const descs = details.querySelectorAll('.wt-ref-example__desc')
+            expect(descs.length).to.equal(4)
+            expect(descs[2].innerHTML).to.contain('<a href=') // osm-help3 carries the OSM-wiki link
+        })
+
+        it('the examples list does not change the produced markdown', () => {
+            const line = '[Old](#@wt=i@X@&wp=de/Webtrees)'
+            const editor = {
+                e: document.getElementById('ed'),
+                lines: [line],
+                getSelection: anchor => (anchor ? { row: 0, col: 0 } : { row: 0, col: line.length }),
+                paste: sinon.stub()
+            }
+            openRefDialog({ document, editor, cfg: makeCfg(), kind: 'link' })
+            const dialog = document.querySelector('.wt-ref-dialog')
+            dialog.querySelector('.btn-primary').click()
+            expect(editor.paste.firstCall.args[0]).to.equal('[Old](#@wt=i@X@&wp=de/Webtrees)')
+        })
+    })
 })

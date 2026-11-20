@@ -137,6 +137,18 @@ function buildLinkForm(document, i18n, container, cfg, existing) {
         } else {
             const valueInput = makeEl(document, "input", { type: "text", class: "form-control", placeholder: rowCfg.example })
             rowEl.append(valueInput)
+            // show ALL parameter examples (first stays the placeholder) as a
+            // collapsed <details>; only worthwhile when more than one exists
+            if (rowCfg.help && rowCfg.help.length > 1) {
+                const lines = rowCfg.help.map(h => {
+                    const desc = makeEl(document, "span", { class: "wt-ref-example__desc" })
+                    desc.innerHTML = h.n // trusted module i18n; may carry HTML (e.g. osm-help3 link)
+                    return makeEl(document, "div", { class: "wt-ref-example" },
+                        makeEl(document, "code", { text: `${rowCfg.key}=${h.e}` }), desc)
+                })
+                rowEl.append(makeEl(document, "details", { class: "wt-ref-examples" },
+                    makeEl(document, "summary", { text: i18n("Examples") }), ...lines))
+            }
             row.toPair = () => {
                 const v = valueInput.value.trim()
                 return v ? { key: rowCfg.key, value: v } : null

@@ -25,7 +25,7 @@
  *
  * @param {Record<string, {name?: string, help?: Array<{e?: string, d?: string}>}>} targetCfg
  * @param {Record<string, string>} rectypes
- * @returns {Array<{key: string, name: string, example: string, desc: string, isWt: boolean, recTypes: Record<string, string>|null}>}
+ * @returns {Array<{key: string, name: string, example: string, desc: string, help: Array<{e: string, n: string}>, isWt: boolean, recTypes: Record<string, string>|null}>}
  */
 export function buildLinkMenu(targetCfg, rectypes) {
     return Object.entries(targetCfg).map(([key, c]) => {
@@ -34,7 +34,8 @@ export function buildLinkMenu(targetCfg, rectypes) {
             key,
             name: (c.name || key).replace(/ - \$ID$/i, '').replace(/%s/g, '').replace(/ {2,}/g, ' '), // remove placeholder %s and suffix " - $ID"
             example: h.e || '',
-            desc: h.d || '',
+            desc: h.n || '',
+            help: Array.isArray(c.help) ? c.help.map(x => ({ e: x.e || '', n: x.n || '' })) : [],
             isWt: key === 'wt',
             recTypes: key === 'wt' ? rectypes : null
         }
