@@ -139,7 +139,7 @@ function buildLinkForm(document, i18n, container, cfg, existing) {
             rowEl.append(valueInput)
             // show ALL parameter examples (first stays the placeholder) as a
             // collapsed <details>; only worthwhile when more than one exists
-            if (rowCfg.help && rowCfg.help.length > 1) {
+            if (rowCfg.help && rowCfg.help.length > 0) {
                 const lines = rowCfg.help.map(h => {
                     const desc = makeEl(document, "span", { class: "wt-ref-example__desc" })
                     desc.innerHTML = h.n // trusted module i18n; may carry HTML (e.g. osm-help3 link)
@@ -167,12 +167,12 @@ function buildLinkForm(document, i18n, container, cfg, existing) {
 
     const addSelect = makeEl(document, "select", { class: "form-select" },
         menu.map(m => makeEl(document, "option", { value: m.key, text: m.name, selected: m.isWt })))
-    const addBtn = makeEl(document, "button", { type: "button", class: "btn btn-sm", text: i18n("Add target") })
+    const addBtn = makeEl(document, "button", { type: "button", class: "btn btn-sm btn-outline-secondary", text: i18n("Add target") })
     addBtn.addEventListener("click", () => addRow(addSelect.value))
 
     const enhBox = makeEl(document, "div", { class: "wt-ref-enhanced" },
         rowsBox,
-        makeEl(document, "div", { class: "d-flex gap-2" }, addSelect, addBtn),
+        makeEl(document, "div", { id: 'wt-ref-target-select', class: "d-flex gap-2" }, addSelect, addBtn),
         label(document, i18n, "Additional key=value pairs (raw)", false, overflowInput),
         overflowInput
     )
@@ -394,7 +394,7 @@ export function openRefDialog({ document, editor, cfg, kind }) {
     const root = makeEl(document, "div", { class: "wt-ref-dialog", role: "dialog", "aria-modal": "true", "aria-label": title },
         makeEl(document, "div", { class: "wt-ref-dialog__title", text: title }),
         body,
-        makeEl(document, "div", { class: "wt-ref-dialog__actions" }, cancelBtn, okBtn)
+        makeEl(document, "div", { class: "wt-ref-dialog__actions" }, okBtn, cancelBtn)
     )
 
     // mount into the editor's own modal (robust for nested modals), else body

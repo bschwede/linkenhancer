@@ -171,4 +171,13 @@
 }
 .wt-ref-example__desc {
   color: #6c757d;
+  padding-left: 0.5em;
+}
+#wt-ref-target-select {
+  border-bottom: 1px solid #dee2e6;
+  padding: 0.8em 0;
+  margin-bottom: 0.8em;
+}
+.wt-ref-dialog__body input[type="radio"]+span {
+  padding-left: 0.5em;
 }
