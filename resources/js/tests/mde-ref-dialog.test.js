@@ -51,6 +51,17 @@ describe('mde-ref-builders', () => {
         expect(buildImageHref({ kind: 'std', url: 'https://x.org/a.jpg' })).to.equal('https://x.org/a.jpg')
     })
 
+    it('buildImageHref/parseImageHref carry the image index (img, 1-based; 1 omitted)', () => {
+        expect(buildImageHref({ kind: 'media', xref: 'M1' })).to.equal('#@id=@M1@')
+        expect(buildImageHref({ kind: 'media', xref: 'M1', img: '1' })).to.equal('#@id=@M1@')
+        expect(buildImageHref({ kind: 'media', xref: 'M1', img: '2' })).to.equal('#@id=@M1@&img=2')
+        expect(buildImageHref({ kind: 'media', xref: 'M1', img: 3 })).to.equal('#@id=@M1@&img=3')
+        expect(buildImageHref({ kind: 'media', xref: 'M1', img: '2', w: '100' })).to.equal('#@id=@M1@&img=2&w=100')
+        expect(buildImageHref({ kind: 'public', relpath: 'a.jpg', img: '2' })).to.equal('#@public=a.jpg')
+        expect(parseImageHref('#@id=@M1@&img=2')).to.include({ kind: 'media', xref: 'M1', img: '2' })
+        expect(parseImageHref('#@id=@M1@')).to.include({ img: '' })
+    })
+
     it('parseLinkSelection + parseEnhancedHref round-trip', () => {
         const sel = parseLinkSelection('[Mein Link](#@wt=i@X@&gw=Page)')
         expect(sel).to.deep.equal({ text: 'Mein Link', href: '#@wt=i@X@&gw=Page' })
@@ -146,6 +157,29 @@ describe('openRefDialog', () => {
         dialog.querySelector('input[placeholder="Reference (Media XREF)"]').value = 'M1'
         dialog.querySelector('.btn-primary').click()
         expect(editor.paste.firstCall.args[0]).to.equal('![Foto](#@id=@M1@)')
+    })
+
+    it('image dialog: writes the image index (img=N) into a media image', () => {
+        const editor = makeEditor()
+        openRefDialog({ document, editor, cfg: makeCfg(), kind: 'image' })
+        const dialog = document.querySelector('.wt-ref-dialog')
+        dialog.querySelector('input[placeholder="Alt text"]').value = 'Foto'
+        dialog.querySelector('input[placeholder="Reference (Media XREF)"]').value = 'M1'
+        dialog.querySelector('input[placeholder="Image #"]').value = '2'
+        dialog.querySelector('.btn-primary').click()
+        expect(editor.paste.firstCall.args[0]).to.equal('![Foto](#@id=@M1@&img=2)')
+    })
+
+    it('image dialog: pre-fills the image index when editing an existing &img=N image', () => {
+        const editor = {
+            e: document.getElementById('ed'),
+            lines: ['![Alt](#@id=@M1@&img=3)'],
+            getSelection: () => ({ row: 0, col: 6 }),
+            paste: sinon.stub()
+        }
+        openRefDialog({ document, editor, cfg: makeCfg(), kind: 'image' })
+        const dialog = document.querySelector('.wt-ref-dialog')
+        expect(dialog.querySelector('input[placeholder="Image #"]').value).to.equal('3')
     })
 
     it('cancels on Escape without pasting and removes the dialog', () => {
@@ -318,7 +352,7 @@ describe('openRefDialog', () => {
             expect(codes).to.deep.equal(['wp=de/Webtrees', 'wp=en/Webtrees', 'wp=other-subdomain/Webtrees'])
         })
 
-        it('ofb (single example): placeholder only, no examples list', () => {
+        it('ofb (single example): explanation still shown as a collapsed <details>', () => {
             const line = '[O](#@ofb=dornbirn/BDDBBFB7531C4A2EB0F56852BDD7720F8697A5)'
             const editor = {
                 e: document.getElementById('ed'),
@@ -330,7 +364,11 @@ describe('openRefDialog', () => {
             const dialog = document.querySelector('.wt-ref-dialog')
             const ofbInput = dialog.querySelector('input[placeholder="dornbirn/BDDBBFB7531C4A2EB0F56852BDD7720F8697A5"]')
             expect(ofbInput).to.not.equal(null)
-            expect(ofbInput.parentElement.querySelector('.wt-ref-examples')).to.equal(null)
+            const details = ofbInput.parentElement.querySelector('.wt-ref-examples')
+            expect(details).to.not.equal(null)
+            expect(details.open).to.equal(false)
+            const codes = [...details.querySelectorAll('.wt-ref-example code')].map(c => c.textContent)
+            expect(codes).to.deep.equal(['ofb=dornbirn/BDDBBFB7531C4A2EB0F56852BDD7720F8697A5'])
         })
 
         it('osm (4 examples): descriptions render as HTML (link preserved)', () => {

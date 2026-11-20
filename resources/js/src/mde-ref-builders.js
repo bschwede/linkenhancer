@@ -148,14 +148,14 @@ export function parseImageSelection(sel) {
  * rendered as a plain <img> by LeImageRenderer).
  *
  * @param {string} url
- * @returns {{kind: string, xref: string, relpath: string, url: string, w: string, h: string, cname: string} | null}
+ * @returns {{kind: string, xref: string, relpath: string, url: string, w: string, h: string, cname: string, img: string} | null}
  */
 export function parseImageHref(url) {
     if (typeof url !== "string") return null
     const u = url.trim()
-    if (!u.startsWith("#@")) return { kind: "std", xref: "", relpath: "", url: u, w: "", h: "", cname: "" }
+    if (!u.startsWith("#@")) return { kind: "std", xref: "", relpath: "", url: u, w: "", h: "", cname: "", img: "" }
     const params = new URLSearchParams(u.slice(2))
-    const out = { kind: "media", xref: "", relpath: "", url: "", w: "", h: "", cname: "" }
+    const out = { kind: "media", xref: "", relpath: "", url: "", w: "", h: "", cname: "", img: "" }
     const id = params.get("id")
     if (id) out.xref = normalizeId(id)
     const pub = params.get("public")
@@ -166,23 +166,26 @@ export function parseImageHref(url) {
     out.w = params.get("w") || ""
     out.h = params.get("h") || ""
     out.cname = params.get("cname") || ""
+    out.img = params.get("img") || ""
     return out
 }
 
 /**
- * Build an image href: "#@id=@XREF@&w=..&h=..&cname=..", "#@public=relpath&...",
- * or a plain "url" (kind "std").
+ * Build an image href: "#@id=@XREF@[&img=N]&w=..&h=..&cname=..",
+ * "#@public=relpath&...", or a plain "url" (kind "std"). "img" is the 1-based
+ * index of the media object's image; 1 is the default and is omitted.
  *
- * @param {{kind?: string, xref?: string, relpath?: string, url?: string, w?: string, h?: string, cname?: string}} v
+ * @param {{kind?: string, xref?: string, relpath?: string, url?: string, w?: string, h?: string, cname?: string, img?: string|number}} v
  * @returns {string}
  */
-export function buildImageHref({ kind = "media", xref = "", relpath = "", url = "", w = "", h = "", cname = "" } = {}) {
+export function buildImageHref({ kind = "media", xref = "", relpath = "", url = "", w = "", h = "", cname = "", img = "" } = {}) {
     if (kind === "std") return String(url).trim()
     const parts = []
     if (kind === "public") {
         parts.push(`public=${relpath.trim()}`)
     } else {
         parts.push(`id=@${normalizeId(xref)}@`)
+        if (Number(img) >= 2) parts.push(`img=${Number(img)}`)
     }
     if (w) parts.push(`w=${w}`)
     if (h) parts.push(`h=${h}`)

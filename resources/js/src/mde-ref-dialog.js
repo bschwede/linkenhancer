@@ -137,8 +137,9 @@ function buildLinkForm(document, i18n, container, cfg, existing) {
         } else {
             const valueInput = makeEl(document, "input", { type: "text", class: "form-control", placeholder: rowCfg.example })
             rowEl.append(valueInput)
-            // show ALL parameter examples (first stays the placeholder) as a
-            // collapsed <details>; only worthwhile when more than one exists
+            // show the parameter example(s) + explanation as a collapsed
+            // <details> whenever at least one exists - the explanation stays
+            // useful after the placeholder disappears once the user starts typing
             if (rowCfg.help && rowCfg.help.length > 0) {
                 const lines = rowCfg.help.map(h => {
                     const desc = makeEl(document, "span", { class: "wt-ref-example__desc" })
@@ -254,6 +255,7 @@ function buildImageForm(document, i18n, container, existing) {
     const kindPublic = makeEl(document, "input", { type: "radio", name: "imgkind", value: "public" })
     const kindStd = makeEl(document, "input", { type: "radio", name: "imgkind", value: "std" })
     const xrefInput = makeEl(document, "input", { type: "text", class: "form-control", required: true, placeholder: refLabel })
+    const imgInput = makeEl(document, "input", { type: "number", class: "form-control", min: 1, step: 1, placeholder: i18n("Image #") })
     const relpathInput = makeEl(document, "input", { type: "text", class: "form-control", required: true, placeholder: i18n("Relative path") })
     const stdInput = makeEl(document, "input", { type: "text", class: "form-control", required: true, placeholder: "https://…" })
     const wInput = makeEl(document, "input", { type: "text", class: "form-control", placeholder: i18n("Width") })
@@ -266,7 +268,8 @@ function buildImageForm(document, i18n, container, existing) {
     // switch; width/height/classes only apply to the enhanced (media/public)
     // <img> - the plain "std" <img> fallback (LeImageRenderer) ignores them
     const mediaField = makeEl(document, "div", {},
-        label(document, i18n, refLabel, true, xrefInput), xrefInput)
+        label(document, i18n, refLabel, true, xrefInput), xrefInput,
+        label(document, i18n, "Image #", false, imgInput), imgInput)
     const pubField = makeEl(document, "div", { hidden: true },
         label(document, i18n, "Relative path", true, relpathInput), relpathInput)
     const stdField = makeEl(document, "div", { hidden: true },
@@ -313,6 +316,7 @@ function buildImageForm(document, i18n, container, existing) {
                 stdInput.value = ih.url
             } else {
                 xrefInput.value = ih.xref
+                imgInput.value = ih.img
             }
             sync()
             if (ih.kind !== "std") {
@@ -329,7 +333,8 @@ function buildImageForm(document, i18n, container, existing) {
         if (!id || !id.trim()) return null
         const href = buildImageHref({
             kind: k, xref: xrefInput.value, relpath: relpathInput.value, url: stdInput.value,
-            w: wInput.value.trim(), h: hInput.value.trim(), cname: cnameInput.value.trim()
+            w: wInput.value.trim(), h: hInput.value.trim(), cname: cnameInput.value.trim(),
+            img: imgInput.value.trim()
         })
         const title = titleInput.value.trim()
         return `![${altInput.value}](${href}${title ? ` "${title}"` : ""})`
