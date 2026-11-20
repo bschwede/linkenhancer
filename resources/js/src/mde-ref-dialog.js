@@ -25,6 +25,7 @@ import {
     parseLinkSelection, parseEnhancedHref, parseWtValue,
     buildImageHref, parseImageSelection, parseImageHref, normalizeId
 } from "./mde-ref-builders.js"
+import { attachRefPicker } from "./mde-ref-picker.js"
 
 function makeEl(document, tag, attrs = {}, ...children) {
     const node = document.createElement(tag)
@@ -54,6 +55,58 @@ function label(document, i18n, key, req = false, forEl = null) {
         attrs.for = forEl.id
     }
     return makeEl(document, "label", attrs)
+}
+
+// swap the tree segment of a route-built endpoint URL to (possibly) another tree
+function swapTree(url, from, to) {
+    if (!url || !to || to === from) return url
+    return url.replace("/tree/" + encodeURIComponent(from), "/tree/" + encodeURIComponent(to))
+}
+
+// fetch a picker data endpoint (?type=&q= for search, ?id= for exact resolve);
+// returns [{xref, name, uids}] (empty = not resolvable / no fetch available)
+async function fetchRefList(document, baseUrl, homeTree, targetTree, params) {
+    if (!baseUrl) return []
+    const fetchFn = (document.defaultView && document.defaultView.fetch)
+        || (typeof fetch !== "undefined" ? fetch : null)
+    if (!fetchFn) return []
+    const qs = new URLSearchParams()
+    for (const [k, v] of Object.entries(params || {})) {
+        if (v !== undefined && v !== null && v !== "") qs.set(k, v)
+    }
+    const base = swapTree(baseUrl, homeTree, targetTree)
+    const url = base + (base.includes("?") ? "&" : "?") + qs.toString()
+    try {
+        const res = await fetchFn(url, { headers: { Accept: "application/json" } })
+        if (!res.ok) return []
+        const data = await res.json()
+        return Array.isArray(data.items) ? data.items : []
+    } catch (e) {
+        return []
+    }
+}
+
+// "Identifier: XREF / UID" switch + uid selector. chosen(fallback) returns the
+// identifier to store: a selected UID when UID mode is on, else the fallback
+// (the typed/picked XREF). The UID radio is disabled when the UID feature is off.
+function makeIdSwitch(document, i18n, name, uidActive = true) {
+    const idXref = makeEl(document, "input", { type: "radio", name, value: "xref", checked: true })
+    const idUid = makeEl(document, "input", { type: "radio", name, value: "uid", disabled: !uidActive })
+    const uidSelect = makeEl(document, "select", { class: "form-select form-select-sm", hidden: true })
+    const sync = () => { uidSelect.hidden = !(idUid.checked && uidSelect.options.length) }
+    idUid.addEventListener("change", sync)
+    const setUids = (list) => {
+        const arr = Array.isArray(list) ? list.filter(Boolean) : []
+        // spread: replaceChildren() takes a list of nodes, not a single array
+        uidSelect.replaceChildren(...arr.map(u => makeEl(document, "option", { value: u, text: u })))
+        sync()
+    }
+    const wrap = makeEl(document, "div", { class: "wt-ref-uidswitch" },
+        makeEl(document, "div", { role: "radiogroup", "aria-label": i18n("Identifier") },
+            makeEl(document, "label", { class: "form-check" }, idXref, makeEl(document, "span", { text: "XREF" })),
+            makeEl(document, "label", { class: "form-check" }, idUid, makeEl(document, "span", { text: "UID" }))),
+        uidSelect)
+    return { wrap, setUids, chosen: (fallback) => (idUid.checked && uidSelect.value) ? uidSelect.value : fallback }
 }
 
 /**
@@ -108,14 +161,30 @@ function buildLinkForm(document, i18n, container, cfg, existing) {
             const xrefInput = makeEl(document, "input", { type: "text", class: "form-control", required: true, placeholder: refLabel })
             const treeInput = makeEl(document, "input", { type: "text", class: "form-control", placeholder: i18n("Tree") })
             const diaChk = makeEl(document, "input", { type: "checkbox", class: "form-check-input" })
+            const idSwitch = makeIdSwitch(document, i18n, "idsw-" + nextRefId(), !!cfg.uidActive)
             // most-edited values first (XREF, tree); the rarely-changed record
-            // type (default "auto") and the optional diagram link go last
+            // type (default "auto"), the optional diagram link and the identifier
+            // (XREF/UID) choice go last
             rowEl.append(
                 label(document, i18n, refLabel, true, xrefInput), xrefInput,
                 label(document, i18n, "Tree", false, treeInput), treeInput,
                 label(document, i18n, "Record type", false, typeSel), typeSel,
-                makeEl(document, "label", { class: "form-check" }, diaChk, makeEl(document, "span", { text: i18n("Interactive tree") }))
+                makeEl(document, "label", { class: "form-check" }, diaChk, makeEl(document, "span", { text: i18n("Interactive tree") })),
+                idSwitch.wrap
             )
+            // object picker: attached only AFTER the input is in the DOM (it
+            // appends its dropdown + hint to the input's parent = this row);
+            // searches the tree from the "Tree" field (cross-tree, fallback =
+            // current tree); the typed value stays the source of truth
+            row.picker = attachRefPicker({
+                document, input: xrefInput, i18n,
+                fetcher: (q, { id } = {}) => fetchRefList(document, cfg.record_list, cfg.tree, treeInput.value.trim(), {
+                    ...(typeSel.value ? { type: typeSel.value } : {}),
+                    ...(id !== undefined ? { id } : { q })
+                }),
+                onSelect: r => idSwitch.setUids(r.uids),
+                onResolveState: r => idSwitch.setUids(r.uids)
+            })
             // the diagram link is only rendered for individuals (le-link-processor.js:127):
             // checking it forces type "i"; switching away from "i" unchecks it again
             diaChk.addEventListener("change", () => { if (diaChk.checked) typeSel.value = "i" })
@@ -125,7 +194,8 @@ function buildLinkForm(document, i18n, container, cfg, existing) {
                 const x = normalizeId(xrefInput.value)
                 if (!x) return null
                 const dia = diaChk.checked
-                return { key: "wt", value: buildWtValue({ letter: dia ? "i" : typeSel.value, xref: x, newtree: treeInput.value, dia }) }
+                const chosen = idSwitch.chosen(x)
+                return { key: "wt", value: buildWtValue({ letter: dia ? "i" : typeSel.value, xref: chosen, newtree: treeInput.value, dia }) }
             }
             if (preset.letter) typeSel.value = preset.letter
             if (preset.xref) xrefInput.value = preset.xref
@@ -158,6 +228,7 @@ function buildLinkForm(document, i18n, container, cfg, existing) {
         }
 
         removeBtn.addEventListener("click", () => {
+            if (row.picker) row.picker.dispose()
             rows.splice(rows.indexOf(row), 1)
             rowEl.remove()
         })
@@ -208,6 +279,7 @@ function buildLinkForm(document, i18n, container, cfg, existing) {
         textInput.value = existing.text
         const pairs = parseEnhancedHref(existing.href)
         if (pairs) {
+            rows.forEach(r => { if (r.picker) r.picker.dispose() })
             rows.length = 0
             rowsBox.replaceChildren()
             for (const p of pairs) {
@@ -228,6 +300,10 @@ function buildLinkForm(document, i18n, container, cfg, existing) {
         }
     }
 
+    // resolve-on-open: check any prefilled object value (async, non-blocking);
+    // an unresolvable value is kept as-is and only flagged (amber marker)
+    for (const r of rows) { if (r.picker) r.picker.resolve() }
+
     return () => {
         if (modePlain.checked) {
             const url = urlInput.value.trim()
@@ -247,7 +323,7 @@ function buildLinkForm(document, i18n, container, cfg, existing) {
  * Build the "image" form into container; return a read() function that yields
  * the Markdown to paste (or null if empty/invalid).
  */
-function buildImageForm(document, i18n, container, existing) {
+function buildImageForm(document, i18n, container, cfg, existing) {
     // shared "Reference" label, target-specific term substituted (2b)
     const refLabel = i18n("Reference (%s)").replace("%s", "Media XREF")
     const altInput = makeEl(document, "input", { type: "text", class: "form-control", required: true, placeholder: i18n("Alt text") })
@@ -263,13 +339,18 @@ function buildImageForm(document, i18n, container, existing) {
     const cnameInput = makeEl(document, "input", { type: "text", class: "form-control", placeholder: i18n("CSS classes (space-separated)") })
     const titleInput = makeEl(document, "input", { type: "text", class: "form-control", placeholder: i18n("Title") })
 
+    // object picker: media objects in the CURRENT tree only (the image "id"
+    // has no tree parameter); the typed value stays the source of truth
+    const idSwitch = makeIdSwitch(document, i18n, "idsw-" + nextRefId(), !!cfg.uidActive)
+
     const kind = () => (kindStd.checked ? "std" : kindPublic.checked ? "public" : "media")
     // each (label + input) is wrapped so the WHOLE field hides on a type
     // switch; width/height/classes only apply to the enhanced (media/public)
     // <img> - the plain "std" <img> fallback (LeImageRenderer) ignores them
     const mediaField = makeEl(document, "div", {},
         label(document, i18n, refLabel, true, xrefInput), xrefInput,
-        label(document, i18n, "Image #", false, imgInput), imgInput)
+        label(document, i18n, "Image #", false, imgInput), imgInput,
+        idSwitch.wrap)
     const pubField = makeEl(document, "div", { hidden: true },
         label(document, i18n, "Relative path", true, relpathInput), relpathInput)
     const stdField = makeEl(document, "div", { hidden: true },
@@ -303,6 +384,17 @@ function buildImageForm(document, i18n, container, existing) {
         makeEl(document, "div", { class: "form-text", text: i18n("Fields marked with * are required") })
     )
 
+    // attached AFTER the input is in the DOM (it appends its dropdown + hint
+    // to the input's parent = the media field)
+    const mediaPicker = attachRefPicker({
+        document, input: xrefInput, i18n,
+        fetcher: (q, { id } = {}) => fetchRefList(document, cfg.media_list, cfg.tree, cfg.tree, {
+            ...(id !== undefined ? { id } : { q })
+        }),
+        onSelect: r => idSwitch.setUids(r.uids),
+        onResolveState: r => idSwitch.setUids(r.uids)
+    })
+
     if (existing) {
         altInput.value = existing.alt
         titleInput.value = existing.title
@@ -327,12 +419,16 @@ function buildImageForm(document, i18n, container, existing) {
         }
     }
 
+    // resolve-on-open: check a prefilled media XREF/UID (async, non-blocking)
+    mediaPicker.resolve()
+
     return () => {
         const k = kind()
         const id = k === "public" ? relpathInput.value : k === "std" ? stdInput.value : xrefInput.value
         if (!id || !id.trim()) return null
+        const mediaId = idSwitch.chosen(normalizeId(xrefInput.value))
         const href = buildImageHref({
-            kind: k, xref: xrefInput.value, relpath: relpathInput.value, url: stdInput.value,
+            kind: k, xref: mediaId, relpath: relpathInput.value, url: stdInput.value,
             w: wInput.value.trim(), h: hInput.value.trim(), cname: cnameInput.value.trim(),
             img: imgInput.value.trim()
         })
@@ -387,7 +483,7 @@ export function openRefDialog({ document, editor, cfg, kind }) {
 
     const body = makeEl(document, "div", { class: "wt-ref-dialog__body" })
     const read = effectiveKind === "image"
-        ? buildImageForm(document, i18n, body, existing)
+        ? buildImageForm(document, i18n, body, cfg, existing)
         : buildLinkForm(document, i18n, body, cfg, existing)
 
     const title = effectiveKind === "image"

@@ -19,6 +19,8 @@ use Schwendinger\Webtrees\Module\LinkEnhancer\Http\RequestHandlers\GotoUidTreeAc
 use Schwendinger\Webtrees\Module\LinkEnhancer\Http\RequestHandlers\HelpMdAction;
 use Schwendinger\Webtrees\Module\LinkEnhancer\Http\RequestHandlers\HelpWtCoreAction;
 use Schwendinger\Webtrees\Module\LinkEnhancer\Http\RequestHandlers\HelpWthbAction;
+use Schwendinger\Webtrees\Module\LinkEnhancer\Http\RequestHandlers\LeMediaListData;
+use Schwendinger\Webtrees\Module\LinkEnhancer\Http\RequestHandlers\LeRecordListData;
 use Schwendinger\Webtrees\Module\LinkEnhancer\Http\RequestHandlers\XrefDetailData;
 use Schwendinger\Webtrees\Module\LinkEnhancer\LinkEnhancerModule;
 use Schwendinger\Webtrees\Module\LinkEnhancer\LinkEnhancerUtils as Utils;
@@ -267,6 +269,11 @@ final class ContentBuilder
                         'ext_strike'   => $module->getPref(LinkEnhancerModule::PREF_MD_EXT_STRIKE_ACTIVE, true),
                         'query_filter' => $module->mde()->getElementFilter(),
                         'helpmd_url'   => route(HelpMdAction::class, ['language' => I18N::languageTag()]),
+                        // object picker (ref dialog): current tree + data endpoints + UID feature gate
+                        'tree'         => $tree->name(),
+                        'record_list'  => route(LeRecordListData::class, ['tree' => $tree->name()]),
+                        'media_list'   => route(LeMediaListData::class, ['tree' => $tree->name()]),
+                        'uidActive'    => $module->getPref(LinkEnhancerModule::PREF_UID_ACTIVE, true),
                     ];
                     $this->docReadyJs .= "LinkEnhMod.installMDE(" . json_encode($options) . ");";
                 }

@@ -161,6 +161,7 @@ class LinkEnhancerUtils { // misc helper functions
                     'CSS classes (space-separated)' => /*I18N: JS MDE ref dialog */ I18N::translate('CSS classes (space-separated)'),
                     'Image #'           => /*I18N: JS MDE ref dialog - 1-based index of the media object's image */ I18N::translate('Image #'),
                     'No object was found with this identifier. The value is kept as-is.' => /*I18N: JS MDE ref dialog - picker, unresolvable reference */ I18N::translate('No object was found with this identifier. The value is kept as-is.'),
+                    'Identifier'         => /*I18N: JS MDE ref dialog - picker, XREF/UID choice (radiogroup aria-label) */ I18N::translate('Identifier'),
                     'Title'            => /*I18N: JS MDE ref dialog */ I18N::translate('Title'),
                     'Insert'           => /*I18N: JS MDE ref dialog */ I18N::translate('Insert'),
                     'Cancel'           => /*I18N: JS MDE ref dialog */ I18N::translate('Cancel'),

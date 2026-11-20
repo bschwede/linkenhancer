@@ -404,4 +404,125 @@ describe('openRefDialog', () => {
             expect(editor.paste.firstCall.args[0]).to.equal('[Old](#@wt=i@X@&wp=de/Webtrees)')
         })
     })
+
+    describe('object picker (dialog integration)', () => {
+        const tick = ms => new Promise(r => setTimeout(r, ms))
+        const waitDebounce = () => tick(200) // picker debounce is 150ms
+
+        const makePickerCfg = () => {
+            const cfg = makeCfg()
+            cfg.tree = 'Fam'
+            cfg.record_list = 'http://x/webtrees/tree/Fam/le-record-list'
+            cfg.media_list = 'http://x/webtrees/tree/Fam/le-media-list'
+            cfg.uidActive = true
+            return cfg
+        }
+
+        const mockFetch = (url) => {
+            const u = new URL(url, 'http://x/')
+            const isMedia = u.pathname.includes('le-media-list')
+            const id = u.searchParams.get('id')
+            const q = u.searchParams.get('q') || ''
+            let items = []
+            if (isMedia) {
+                if (id === 'M1') items = [{ xref: 'M1', name: 'Foto', uids: ['m-uid-1'] }]
+                else if (q.indexOf('fo') !== -1) items = [{ xref: 'M1', name: 'Foto', uids: ['m-uid-1'] }, { xref: 'M2', name: 'Fokus', uids: [] }]
+            } else {
+                if (id === 'I1') items = [{ xref: 'I1', name: 'Anna', uids: ['u-a', 'u-b'] }]
+                else if (q.indexOf('an') !== -1) items = [{ xref: 'I1', name: 'Anna', uids: ['u-a', 'u-b'] }]
+            }
+            return { ok: true, json: () => Promise.resolve({ items }) }
+        }
+
+        it('wt picker: typing suggests, picking stores the XREF by default', async () => {
+            window.fetch = mockFetch
+            const editor = makeEditor()
+            openRefDialog({ document, editor, cfg: makePickerCfg(), kind: 'link' })
+            const dialog = document.querySelector('.wt-ref-dialog')
+            dialog.querySelector('input[placeholder="Link text"]').value = 'P'
+            const xref = dialog.querySelector('input[placeholder="Reference (XREF / UID)"]')
+            xref.value = 'an'
+            xref.dispatchEvent(new window.Event('input'))
+            await waitDebounce()
+            const list = dialog.querySelector('.wt-ref-picker__list')
+            expect(list.hidden).to.equal(false)
+            expect(list.children[0].textContent).to.equal('Anna (I1)')
+            list.children[0].dispatchEvent(new window.MouseEvent('mousedown', { bubbles: true }))
+            expect(xref.value).to.equal('I1')
+            dialog.querySelector('.btn-primary').click()
+            expect(editor.paste.firstCall.args[0]).to.equal('[P](#@wt=@I1@)')
+        })
+
+        it('wt picker: XREF/UID switch stores a UID after resolve-on-open', async () => {
+            window.fetch = mockFetch
+            const editor = {
+                e: document.getElementById('ed'),
+                lines: ['[P](#@wt=@I1@)'],
+                getSelection: () => ({ row: 0, col: 4 }),
+                paste: sinon.stub()
+            }
+            openRefDialog({ document, editor, cfg: makePickerCfg(), kind: 'link' })
+            const dialog = document.querySelector('.wt-ref-dialog')
+            await tick(10) // let resolve-on-open settle
+            const uidSelect = dialog.querySelector('.wt-ref-uidswitch select')
+            expect([...uidSelect.options].map(o => o.value)).to.deep.equal(['u-a', 'u-b'])
+            const idUid = dialog.querySelector('input[value="uid"]')
+            idUid.checked = true
+            idUid.dispatchEvent(new window.Event('change'))
+            expect(uidSelect.hidden).to.equal(false)
+            expect(uidSelect.value).to.equal('u-a')
+            dialog.querySelector('.btn-primary').click()
+            expect(editor.paste.firstCall.args[0]).to.equal('[P](#@wt=@u-a@)')
+        })
+
+        it('wt picker: resolve-on-open on a dangling XREF keeps the value + amber marker', async () => {
+            window.fetch = mockFetch
+            const editor = {
+                e: document.getElementById('ed'),
+                lines: ['[P](#@wt=@GONE@)'],
+                getSelection: () => ({ row: 0, col: 4 }),
+                paste: sinon.stub()
+            }
+            openRefDialog({ document, editor, cfg: makePickerCfg(), kind: 'link' })
+            const dialog = document.querySelector('.wt-ref-dialog')
+            const xref = dialog.querySelector('input[placeholder="Reference (XREF / UID)"]')
+            expect(xref.value).to.equal('GONE')
+            await tick(10)
+            expect(xref.classList.contains('wt-ref-unresolved')).to.equal(true)
+            expect(dialog.querySelector('.wt-ref-unresolved-hint').hidden).to.equal(false)
+        })
+
+        it('media picker: typing suggests a media, picking stores its XREF (current tree)', async () => {
+            window.fetch = mockFetch
+            const editor = makeEditor()
+            openRefDialog({ document, editor, cfg: makePickerCfg(), kind: 'image' })
+            const dialog = document.querySelector('.wt-ref-dialog')
+            dialog.querySelector('input[placeholder="Alt text"]').value = 'Foto'
+            const xref = dialog.querySelector('input[placeholder="Reference (Media XREF)"]')
+            xref.value = 'fo'
+            xref.dispatchEvent(new window.Event('input'))
+            await waitDebounce()
+            const list = dialog.querySelector('.wt-ref-picker__list')
+            expect(list.children[0].textContent).to.equal('Foto (M1)')
+            list.children[0].dispatchEvent(new window.MouseEvent('mousedown', { bubbles: true }))
+            expect(xref.value).to.equal('M1')
+            dialog.querySelector('.btn-primary').click()
+            expect(editor.paste.firstCall.args[0]).to.equal('![Foto](#@id=@M1@)')
+        })
+
+        it('wt picker: cross-tree search swaps the tree segment from the Tree field', async () => {
+            let lastUrl = null
+            window.fetch = async (url) => { lastUrl = url; return { ok: true, json: () => Promise.resolve({ items: [] }) } }
+            const editor = makeEditor()
+            openRefDialog({ document, editor, cfg: makePickerCfg(), kind: 'link' })
+            const dialog = document.querySelector('.wt-ref-dialog')
+            const tree = dialog.querySelector('input[placeholder="Tree"]')
+            const xref = dialog.querySelector('input[placeholder="Reference (XREF / UID)"]')
+            tree.value = 'Other'
+            xref.value = 'an'
+            xref.dispatchEvent(new window.Event('input'))
+            await waitDebounce()
+            expect(lastUrl).to.contain('/tree/Other/le-record-list')
+        })
+    })
 })
