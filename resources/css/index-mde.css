@@ -181,3 +181,37 @@
 .wt-ref-dialog__body input[type="radio"]+span {
   padding-left: 0.5em;
 }
+/* object picker: open combobox (typeahead) */
+.wt-ref-picker__list {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 2110;
+  max-height: 200px;
+  overflow: auto;
+  background: #fff;
+  border: 1px solid #ced4da;
+  border-radius: .375rem;
+  box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .15);
+}
+.wt-ref-picker__item {
+  padding: .375rem .5rem;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wt-ref-picker__item--active {
+  background: #0d6efd;
+  color: #fff;
+}
+/* amber marker for a value that could not be resolved (kept as-is) */
+.wt-ref-unresolved {
+  border-color: #fd7e14 !important;
+  box-shadow: 0 0 0 .15rem rgba(253, 126, 20, .25);
+}
+.wt-ref-unresolved-hint {
+  color: #fd7e14;
+  font-size: .8125rem;
+  margin: 0;
+}

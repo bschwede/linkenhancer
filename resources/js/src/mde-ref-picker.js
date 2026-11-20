@@ -1,0 +1,187 @@
+/*
+ * Copyright © 2026 The webtrees project authors
+ *
+ * This file is part of webtrees (https://www.webtrees.net/).
+ *
+ * webtrees is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * webtrees is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with webtrees. If not, see <https://www.gnu.org/licenses/>.
+ */
+
+import { normalizeId } from "./mde-ref-builders.js"
+
+const DEFAULT_DEBOUNCE = 150
+
+/**
+ * Attach an open combobox (typeahead) to a reference text input.
+ *
+ * The typed value is ALWAYS the source of truth and is never cleared or
+ * rejected - the dropdown only suggests. A value that cannot be resolved
+ * (dangling/external/inaccessible) is kept unchanged and only flagged
+ * (amber marker + hint). Resolve happens on demand via resolve(), which the
+ * dialog calls after building/prefilling the field (plan 20261119_mde-objekt-
+ * picker-uid-paritaet, R11).
+ *
+ * @param {object} p
+ * @param {Document} p.document
+ * @param {HTMLInputElement} p.input - the text input to enhance
+ * @param {(q: string, r?: {id?: string}) => Promise<Array<{xref: string, name?: string, uids?: string[]}>>} p.fetcher
+ *     Search (q) or, when {id} is set, exact resolution. Empty array = not
+ *     resolvable.
+ * @param {((r: {item: object, resolved: boolean, uids: string[]}) => void) | null} [p.onSelect]
+ *     Called after the user picks a suggestion (input already filled).
+ * @param {((r: {resolved: boolean, uids: string[], item: object|null}) => void) | null} [p.onResolveState]
+ *     Called after resolve() with the resolution state.
+ * @param {(id: string) => string} [p.i18n]
+ * @param {number} [p.debounce]
+ * @returns {{resolve: () => void, dispose: () => void}}
+ */
+export function attachRefPicker({ document, input, fetcher, onSelect = null, onResolveState = null, i18n = id => id, debounce = DEFAULT_DEBOUNCE }) {
+    const list = document.createElement("div")
+    list.className = "wt-ref-picker__list"
+    list.setAttribute("role", "listbox")
+    list.hidden = true
+
+    const hint = document.createElement("div")
+    hint.className = "form-text wt-ref-unresolved-hint"
+    hint.hidden = true
+    hint.textContent = i18n("No object was found with this identifier. The value is kept as-is.")
+
+    const parent = input.parentElement
+    if (parent) {
+        if ((parent.style.position || "").trim() === "") parent.style.position = "relative"
+        parent.appendChild(list)
+        parent.appendChild(hint)
+    }
+
+    let items = []
+    let active = -1
+    let timer = null
+    let resolveSeq = 0
+    let disposed = false
+
+    function position() {
+        if (!parent) return
+        list.style.top = (input.offsetTop + input.offsetHeight) + "px"
+        list.style.left = input.offsetLeft + "px"
+    }
+
+    function highlight() {
+        const els = list.children
+        for (let i = 0; i < els.length; i++) {
+            els[i].classList.toggle("wt-ref-picker__item--active", i === active)
+        }
+    }
+
+    function render() {
+        list.replaceChildren()
+        if (!items.length) {
+            list.hidden = true
+            return
+        }
+        items.forEach((it, i) => {
+            const label = it.name && it.name !== it.xref ? `${it.name} (${it.xref})` : it.xref
+            const el = document.createElement("div")
+            el.className = "wt-ref-picker__item"
+            el.setAttribute("role", "option")
+            el.dataset.xref = it.xref
+            el.textContent = label
+            el.addEventListener("mousedown", ev => { ev.preventDefault(); choose(i) })
+            list.appendChild(el)
+        })
+        position()
+        list.hidden = false
+    }
+
+    function show(arr) {
+        items = arr || []
+        active = items.length ? 0 : -1
+        highlight()
+        render()
+    }
+
+    function close() {
+        items = []
+        active = -1
+        list.hidden = true
+        list.replaceChildren()
+    }
+
+    function choose(i) {
+        const it = items[i]
+        if (!it) return
+        input.value = it.xref
+        const uids = it.uids || []
+        close()
+        if (onSelect) onSelect({ item: it, resolved: true, uids })
+        if (onResolveState) onResolveState({ resolved: true, uids, item: it })
+    }
+
+    async function search() {
+        const q = input.value.trim()
+        if (!q) { close(); return }
+        let res = []
+        try { res = (await fetcher(q)) || [] } catch (e) { res = [] }
+        if (disposed) return
+        show(res)
+    }
+
+    function scheduleSearch() {
+        if (timer) clearTimeout(timer)
+        timer = setTimeout(search, debounce)
+    }
+
+    function setUnresolved(unres) {
+        input.classList.toggle("wt-ref-unresolved", unres)
+        hint.hidden = !unres
+    }
+
+    async function resolve() {
+        const id = normalizeId(input.value)
+        if (!id) { setUnresolved(false); return }
+        const seq = ++resolveSeq
+        let res = []
+        try { res = (await fetcher("", { id })) || [] } catch (e) { res = [] }
+        if (disposed || seq !== resolveSeq) return
+        const ok = res.length > 0
+        const uids = ok ? (res[0].uids || []) : []
+        if (onResolveState) onResolveState({ resolved: ok, uids, item: ok ? res[0] : null })
+        setUnresolved(!ok)
+    }
+
+    function onKeyDown(ev) {
+        if (list.hidden) return
+        if (ev.key === "ArrowDown") { ev.preventDefault(); active = Math.min(active + 1, items.length - 1); highlight() }
+        else if (ev.key === "ArrowUp") { ev.preventDefault(); active = Math.max(active - 1, 0); highlight() }
+        else if (ev.key === "Enter" && active >= 0) { ev.preventDefault(); choose(active) }
+        else if (ev.key === "Escape") { ev.preventDefault(); close() }
+    }
+
+    function onBlur() { setTimeout(() => { if (!disposed) close() }, 0) }
+
+    input.addEventListener("input", scheduleSearch)
+    input.addEventListener("keydown", onKeyDown)
+    input.addEventListener("blur", onBlur)
+
+    return {
+        resolve,
+        dispose() {
+            disposed = true
+            if (timer) clearTimeout(timer)
+            input.removeEventListener("input", scheduleSearch)
+            input.removeEventListener("keydown", onKeyDown)
+            input.removeEventListener("blur", onBlur)
+            list.remove()
+            hint.remove()
+        }
+    }
+}

@@ -71,6 +71,8 @@ use Schwendinger\Webtrees\Module\LinkEnhancer\Http\RequestHandlers\GotoXrefActio
 use Schwendinger\Webtrees\Module\LinkEnhancer\Http\RequestHandlers\HelpMdAction;
 use Schwendinger\Webtrees\Module\LinkEnhancer\Http\RequestHandlers\HelpWtCoreAction;
 use Schwendinger\Webtrees\Module\LinkEnhancer\Http\RequestHandlers\HelpWthbAction;
+use Schwendinger\Webtrees\Module\LinkEnhancer\Http\RequestHandlers\LeMediaListData;
+use Schwendinger\Webtrees\Module\LinkEnhancer\Http\RequestHandlers\LeRecordListData;
 use Schwendinger\Webtrees\Module\LinkEnhancer\Http\RequestHandlers\XrefDetailData;
 use Schwendinger\Webtrees\Module\LinkEnhancer\Http\RequestHandlers\XrefOverviewListData;
 use Schwendinger\Webtrees\Module\LinkEnhancer\Http\RequestHandlers\WthbAdminHandler;
@@ -450,6 +452,10 @@ class LinkEnhancerModule extends AbstractModule implements
             
             if ($this->getPref(self::PREF_MDE_ACTIVE, true)) { // markdown and links++ help
                 Functions::registerRoute('/helpmd/{language}', HelpMdAction::class);
+
+                // MDE object picker (Phase 2) - record/media list + exact-id resolve
+                Functions::registerRoute('/tree/{tree}/le-record-list', LeRecordListData::class);
+                Functions::registerRoute('/tree/{tree}/le-media-list', LeMediaListData::class);
             }
         }
 

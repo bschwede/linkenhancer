@@ -39,6 +39,8 @@ declare(strict_types=1);
 namespace Schwendinger\Webtrees\Module\LinkEnhancer\CommonMark;
 
 use Schwendinger\Webtrees\Module\LinkEnhancer\LinkEnhancerModule;
+use Schwendinger\Webtrees\Module\LinkEnhancer\Services\IdResolver;
+use Schwendinger\Webtrees\Module\LinkEnhancer\Services\MediaId;
 use Fisharebest\Webtrees\Auth;
 use Schwendinger\Webtrees\Helpers\ClassName;
 use Fisharebest\Webtrees\I18N;
@@ -93,7 +95,7 @@ final class LeImageRenderer implements NodeRendererInterface, XmlNodeRendererInt
         $this->open_in_new_tab = $this->module->getPref($this->module::PREF_MD_IMG_OPEN_IN_NEW_TAB, true, true);
 
         $this->tree = $tree;
-        
+
         $request = Registry::container()->get(ServerRequestInterface::class);
         $base_url = Validator::attributes($request)->string('base_url');
         $this->public_url = $base_url . '/public/';
@@ -149,13 +151,35 @@ final class LeImageRenderer implements NodeRendererInterface, XmlNodeRendererInt
         $height = isset($params['h']) && preg_match('/^\d+$/', $params['h'], $match) ? intval($params['h']) : self::DEFAULT_IMAGE_DIM;
 
         if (isset($params['id'])) {
-            //--- XREF - alt_text and title taken from mediaobject;
-            //    in webtrees media title is used for a[data-title] and img[alt]
-            if (preg_match('/^@(\w+)@$/', $params['id'], $match)) {
-                $xref = $match[1];
-                $record = Registry::mediaFactory()->make($xref, $this->tree);
-                //null if not media?! XREF not for Media or not existent
+            //--- Media by XREF or UID (Phase-2 UID parity). alt_text and title are
+            //    taken from the media object; in webtrees the media title is used
+            //    for a[data-title] and img[alt]. A short id is resolved as an XREF
+            //    (unchanged); a long id (>= IdResolver::UID_MIN_LENGTH) as a UID,
+            //    only while the UID feature is enabled (PREF_UID_ACTIVE).
+            $id = MediaId::parse($params['id']);
+            if ($id !== null) {
+                $record = null;
+                $mode = MediaId::mode($id, (bool) $this->module->getPref($this->module::PREF_UID_ACTIVE, true), IdResolver::UID_MIN_LENGTH);
+                if ($mode === 'xref') {
+                    // short id -> XREF (unchanged behavior)
+                    $record = Registry::mediaFactory()->make($id, $this->tree);
+                } elseif ($mode === 'uid') {
+                    // long id -> UID (DRY via the shared IdResolver)
+                    foreach (IdResolver::candidates($id, $this->tree) as $cand) {
+                        if ($cand['record'] instanceof Media) {
+                            $record = $cand['record'];
+                            break;
+                        }
+                    }
+                } else { // uid-disabled
+                    return view($this->module->name() . '::error-img-svg', [
+                        'text' => /*I18N: MD img error uid disabled */ I18N::translate("UID lookup is disabled - reference the media by its XREF instead") . " - $id",
+                        'classnames' => $classnames,
+                    ]);
+                }
+
                 if ($record instanceof Media) {
+                    $xref = $record->id();
                     try {
                         $record = Auth::checkMediaAccess($record);
                     } catch (\Throwable $exception) {
@@ -168,7 +192,13 @@ final class LeImageRenderer implements NodeRendererInterface, XmlNodeRendererInt
                         throw $exception;
                     }
 
-                    $media_file = $record->firstImageFile();
+                    // image index (1-based): select the Nth displayable (local) image -
+                    // the same filter firstImageFile() uses. Omitted or 1 => first (unchanged).
+                    $img_index = (isset($params['img']) && preg_match('/^[0-9]+$/', $params['img'])) ? (int) $params['img'] : 1;
+                    $displayable = array_values($record->mediaFiles()
+                        ->filter(static fn (MediaFile $mf): bool => $mf->isImage() && !$mf->isExternal())
+                        ->all());
+                    $media_file = $displayable[max($img_index, 1) - 1] ?? null;
                     if ($media_file instanceof MediaFile) {
                         return view($this->module->name() . '::md-img-media', [
                             'media_file' => $media_file,
@@ -178,15 +208,18 @@ final class LeImageRenderer implements NodeRendererInterface, XmlNodeRendererInt
                             'titleclassnames' => $this->img_titleclassnames,
                             'open_in_new_tab' => $this->open_in_new_tab,
                         ]);
-                    } else {
-                        return view($this->module->name() . '::error-img-svg', [
-                            'text' => /*I18N: MD img error crossreference */ I18N::translate("There is no image file available for display.") . " - XREF $xref",
-                            'classnames' => $classnames,
-                        ]);
                     }
+                    $count = count($displayable);
+                    $err = ($count === 0)
+                        ? /*I18N: MD img error crossreference */ I18N::translate("There is no image file available for display.") . " - XREF $xref"
+                        : /*I18N: MD img error index out of bounds, %d=index %d=count %s=xref */ I18N::translate("Image %d is not available (only %d) - XREF %s", $img_index, $count, $xref);
+                    return view($this->module->name() . '::error-img-svg', [
+                        'text' => $err,
+                        'classnames' => $classnames,
+                    ]);
                 } else {
                     return view($this->module->name() . '::error-img-svg', [
-                        'text' => MoreI18N::xlate('This media object does not exist or you do not have permission to view it.') . " - XREF $xref",
+                        'text' => MoreI18N::xlate('This media object does not exist or you do not have permission to view it.') . " - $id",
                         'classnames' => $classnames,
                     ]);
                 }
