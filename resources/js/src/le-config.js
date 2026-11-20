@@ -10,9 +10,10 @@ export const getLEOptions = () => ({
     tree: '',
     baseurl: '',
     urlmode: 'standard',
+    targetOrder: [],
 });
 
-
+// keys should be synchronized in LinkEnhancerModule::getKnownTargetKeys
 export const getLETargetCfg = (options, getLErecTypes) => {
     let cfg = //+++ code-snippet begin next line - used for display in admin settings page
 {   // link targets

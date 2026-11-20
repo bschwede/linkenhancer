@@ -210,6 +210,7 @@ final class ContentBuilder
                 'tree'         => $treename,
                 'baseurl'      => route(ClassName::get(ClassName::TREE_PAGE), ['tree' => $treename]),
                 'urlmode'      => (Validator::attributes($request)->boolean('rewrite_urls', false) ? 'pretty' : 'default'),
+                'targetOrder'  => $module->getTargetOrderKeys(),
             ];
             $this->docReadyJs .= "LinkEnhMod.initLE($lecfg, " . json_encode($options) . ");";
 

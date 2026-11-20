@@ -44,6 +44,7 @@ final class AdminSettingsBuilder
             $jscode = strval(file_get_contents($jsfile));
         }
         $response['jscode_linkpp'] = $jscode;
+        $response['target_keys'] = $module->getKnownTargetKeys();
 
         $response['links'] = [];
         $moduleClass = ClassName::get(ClassName::MODULE);

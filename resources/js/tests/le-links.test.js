@@ -161,3 +161,52 @@ describe("external link types", () => {
     })
 
 })
+
+
+describe("link target render order", () => {
+
+    const options = Object.assign(getLEOptions(), {
+        I18N: {},
+        openInNewTab: true,
+        baseurl: "https://example.org/tree/main",
+        tree: "main",
+        urlmode: "pretty"
+    })
+    const cfg = getLETargetCfg(options, getLErecTypes);
+
+    const OFB = "dornbirn/BDDBBFB7531C4A2EB0F56852BDD7720F8697A5";
+
+    // the base #link is always filled with the FIRST rendered target
+    const firstRendered = (href, targetOrder) => {
+        const opts = Object.assign({}, options, { targetOrder });
+        const dom = new JSDOM(`<body><a id="link" href="${href}">link</a></body>`)
+        processLinks(dom.window.document, cfg, opts)
+        return dom.window.document.querySelector("#link")
+    }
+
+    it("default order: wp renders before ofb (core order)", () => {
+        const base = firstRendered(`#@wp=de/Article&amp;ofb=${OFB}`, [])
+        expect(base.getAttribute("href")).to.contain("wikipedia.org")
+    })
+
+    it("configured order: ofb before wp", () => {
+        const base = firstRendered(`#@wp=de/Article&amp;ofb=${OFB}`, ["ofb"])
+        expect(base.getAttribute("href")).to.contain("ofb.genealogy.net")
+    })
+
+    it("wt is always rendered first, regardless of configured order", () => {
+        const base = firstRendered("#@wp=de/Article&amp;wt=n@I123@", ["wp"])
+        expect(base.classList.contains("icon-wt-xref")).to.equal(true)
+    })
+
+    it("missing targetOrder falls back to core order", () => {
+        const base = firstRendered(`#@wp=de/Article&amp;ofb=${OFB}`, undefined)
+        expect(base.getAttribute("href")).to.contain("wikipedia.org")
+    })
+
+    it("unknown keys in targetOrder are ignored", () => {
+        const base = firstRendered(`#@wp=de/Article&amp;ofb=${OFB}`, ["nope", "ofb"])
+        expect(base.getAttribute("href")).to.contain("ofb.genealogy.net")
+    })
+
+})
