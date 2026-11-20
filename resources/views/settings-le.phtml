@@ -143,11 +143,13 @@ $link_params = is_array($links['resetaccess_params'] ?? null) ? (array) $links['
                 <?= /*I18N: Enhanced Links target order */ I18N::translate('Render order of link targets') ?>
             </label>
             <div class="col-sm-9 wt-page-options-value mt-2">
-                <textarea id="<?= $prefId ?>" name="<?= $prefId ?>" class="form-control font-monospace" dir="ltr" rows="6" spellcheck="false"><?= e($prefs[$prefId]) ?></textarea>
+                <input type="text" id="<?= $prefId ?>" name="<?= $prefId ?>" class="form-control font-monospace" dir="ltr" spellcheck="false" placeholder="wp, www, ofb" value="<?= e($prefs[$prefId]) ?>">
                 <div class="form-text">
-                    <p><?= /*I18N: Enhanced Links target order hint */ I18N::translate('One target key per line. The order defines in which order the link targets are rendered.') ?></p>
-                    <p><?= /*I18N: Enhanced Links target order hint wt */ I18N::translate('The webtrees cross-reference target “wt” is always rendered first and cannot be moved.') ?></p>
-                    <p><?= /*I18N: Enhanced Links target order hint empty */ I18N::translate('Empty = default order. Targets not listed are appended at the end.') ?></p>
+                    <p>
+                        <?= /*I18N: Enhanced Links target order hint */ I18N::translate('Comma-separated list of target keys (spaces are also treated as separators). The order defines in which order the link targets are rendered.') ?>
+                        <?= /*I18N: Enhanced Links target order hint wt */ I18N::translate('The webtrees cross-reference target “wt” is always rendered first and cannot be moved.') ?>
+                        <?= /*I18N: Enhanced Links target order hint empty */ I18N::translate('Empty = default order. Targets not listed are appended at the end.') ?>
+                    </p>
                     <p><strong><?= I18N::translate('Available keys') ?>:</strong>
                         <code>wt</code> (<?= /*I18N: target order fixed marker */ I18N::translate('fixed, first') ?>),
                         <?= implode(', ', array_map(fn($k) => '<code>' . e($k) . '</code>', array_diff($target_keys, ['wt']))) ?>

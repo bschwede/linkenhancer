@@ -168,7 +168,7 @@ class LinkEnhancerModule extends AbstractModule implements
     public const PREF_LINKSPP_OVERVIEW_ACCESS = 'LINKSPP_OVERVIEW_ACCESS'; // -1=Hidden, 0=Managers, 1=Members, 2=All
     public const PREF_LINKSPP_DETAIL_ACCESS = 'LINKSPP_DETAIL_ACCESS'; // -1=Hidden, 0=Managers, 1=Members, 2=All
     public const PREF_LINKSPP_DETAIL_INCLUDE_BLOCKS = 'LINKSPP_DETAIL_INCLUDE_BLOCKS'; // include block references in detail view
-    public const PREF_TARGET_ORDER = 'TARGET_ORDER'; // global render order of LE link targets (newline-separated keys; wt fixed first, not part of this value)
+    public const PREF_TARGET_ORDER = 'TARGET_ORDER'; // global render order of LE link targets (comma-separated keys, spaces accepted as separators; wt fixed first, not part of this value)
     public const PREF_DEBUG_LOG = 'DEBUG_LOG'; // PHP error_log debug output; 0=off, 1=on
 
     /**
@@ -288,7 +288,7 @@ class LinkEnhancerModule extends AbstractModule implements
         self::PREF_LINKSPP_OVERVIEW_ACCESS  => [ 'type' => 'int',    'default' => '1' ], // -1=Hidden, 0=Managers, 1=Members, 2=All
         self::PREF_LINKSPP_DETAIL_ACCESS    => [ 'type' => 'int',    'default' => '1' ], // -1=Hidden, 0=Managers, 1=Members, 2=All
         self::PREF_LINKSPP_DETAIL_INCLUDE_BLOCKS => [ 'type' => 'bool', 'default' => '0' ],
-        self::PREF_TARGET_ORDER              => [ 'type' => 'string', 'default' => '' ], // global LE target render order (newline-separated; wt fixed first)
+        self::PREF_TARGET_ORDER              => [ 'type' => 'string', 'default' => '' ], // global LE target render order (comma-separated, spaces accepted; wt fixed first)
         self::PREF_UID_ACTIVE                => [ 'type' => 'bool',   'default' => '1' ],
         // markdown
         self::PREF_MD_ACTIVE                 => [ 'type' => 'bool',   'default' => '1' ],
@@ -1114,7 +1114,7 @@ class LinkEnhancerModule extends AbstractModule implements
     public function normalizeTargetOrder(string $raw): string|null
     {
         $keys = array_values(array_filter(
-            array_map('trim', preg_split('/\r\n|\r|\n/', $raw)),
+            array_map('trim', preg_split('/[\s,]+/', $raw)),
             static fn(string $k): bool => $k !== ''
         ));
 
@@ -1140,7 +1140,7 @@ class LinkEnhancerModule extends AbstractModule implements
             return null;
         }
 
-        return implode("\n", $keys);
+        return implode(', ', $keys);
     }
 
 
@@ -1153,7 +1153,7 @@ class LinkEnhancerModule extends AbstractModule implements
     public function getTargetOrderKeys(): array
     {
         return array_values(array_filter(
-            array_map('trim', preg_split('/\r\n|\r|\n/', (string) $this->getPref(self::PREF_TARGET_ORDER))),
+            array_map('trim', preg_split('/[\s,]+/', (string) $this->getPref(self::PREF_TARGET_ORDER))),
             static fn(string $k): bool => $k !== '' && $k !== 'wt'
         ));
     }
