@@ -179,7 +179,7 @@ final class LeImageRenderer implements NodeRendererInterface, XmlNodeRendererInt
                 }
 
                 if ($record instanceof Media) {
-                    $xref = $record->id();
+                    $xref = $record->xref();
                     try {
                         $record = Auth::checkMediaAccess($record);
                     } catch (\Throwable $exception) {
