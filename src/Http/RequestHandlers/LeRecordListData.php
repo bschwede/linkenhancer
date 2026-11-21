@@ -49,16 +49,19 @@ use function strtoupper;
 use function trim;
 
 /**
- * JSON data endpoint for the MDE object picker - a list of records of a given
- * GEDCOM type (INDI, FAM, SOUR, REPO, NOTE, ...) in the current tree.
+ * JSON data endpoint for the MDE object picker - a list of records in the
+ * current tree, optionally restricted to one GEDCOM record type.
  *
  * Route: /tree/{tree}/le-record-list
  *
  * Two modes (see plan 20261119_mde-objekt-picker-uid-paritaet, R11):
- *  - ?type=INDI&q=<search>  name search (LIKE over the raw GEDCOM), capped.
- *  - ?id=<xref-or-uid>      exact resolution via the shared IdResolver - an
- *                            empty result means "not resolvable" so the picker
- *                            can keep the typed value and mark it as such.
+ *  - ?type=<wt-type>&q=<search>  name search (LIKE over the raw GEDCOM), capped.
+ *    type is the wt-type letter (i/f/s/r/n/l) or omitted for "auto" = every
+ *    record class the picker offers (INDI, FAM, SOUR, NOTE, REPO, _LOC). Media
+ *    are served by the separate le-media-list endpoint.
+ *  - ?id=<xref-or-uid>           exact resolution via the shared IdResolver - an
+ *    empty result means "not resolvable" so the picker can keep the typed value
+ *    and mark it as such.
  *
  * Every returned record carries its UIDs (uidsForRecord) for the dialog's
  * XREF/UID choice. Only records the user may view are returned
@@ -88,24 +91,28 @@ final class LeRecordListData implements RequestHandlerInterface
         $id     = trim((string) $params->string('id', ''));
         $limit  = min(self::MAX_LIMIT, max(1, (int) $params->integer('limit', self::DEFAULT_LIMIT)));
 
+        // The picker sends the wt-type LETTER (i/f/s/r/n/l) or nothing (auto);
+        // normalize it to the GEDCOM tag (INDI/FAM/SOUR/REPO/NOTE/_LOC, '' = auto).
+        $tag = $this->typeToTag($type);
+
         if ($id !== '') {
             // exact resolution (XREF or UID, bidirectional) - empty = not resolvable
-            return response(['items' => $this->resolveId($id, $type, $tree, $denied)]);
+            return response(['items' => $this->resolveId($id, $tag, $tree)]);
         }
 
-        return response(['items' => $this->search($type, $q, $tree, $limit)]);
+        return response(['items' => $this->search($tag, $q, $tree, $limit)]);
     }
 
     /**
      * @return array<int, array{xref: string, name: string, rectype: string, uids: list<string>}>
      */
-    private function resolveId(string $id, string $type, object $tree, string $denied): array
+    private function resolveId(string $id, string $tag, object $tree): array
     {
         $items = [];
         foreach (IdResolver::candidates($id, $tree, (int) $tree->id()) as $cand) {
             $record = $cand['record'];
             $rectype = (string) $cand['rectype'];
-            if ($type !== '' && strtoupper($rectype) !== strtoupper($type)) {
+            if ($tag !== '' && strtoupper($rectype) !== $tag) {
                 continue;
             }
             $xref = $record->id();
@@ -122,50 +129,92 @@ final class LeRecordListData implements RequestHandlerInterface
     /**
      * @return array<int, array{xref: string, name: string, rectype: string, uids: list<string>}>
      */
-    private function search(string $type, string $q, object $tree, int $limit): array
+    private function search(string $tag, string $q, object $tree, int $limit): array
     {
-        $tbl = XrefsService::GEDCOM_TABLES[strtoupper($type)] ?? null;
-        if ($tbl === null && in_array(strtoupper($type), XrefsService::GEDCOM_OTHER_SUBTYPES, true)) {
-            $tbl = XrefsService::GEDCOM_TABLES['OTHER'];
-        }
-        if ($tbl === null) {
-            return [];
-        }
-
-        $p   = $tbl['prefix'];
         $pre = DB::prefix('');
-        $query = DB::table($tbl['table'] . " AS {$p}")
-            ->select("{$pre}{$p}.{$p}_id AS xref", "{$pre}{$p}.{$p}_file AS file")
-            ->where("{$p}.{$p}_file", '=', (int) $tree->id());
-
-        // NOTE/REPO/_LOC share the "other" table - restrict to the subtype
-        if (in_array(strtoupper($type), XrefsService::GEDCOM_OTHER_SUBTYPES, true)) {
-            $query->where("{$pre}o_type", '=', strtoupper($type));
-        }
-        if ($q !== '') {
-            $query->where("{$p}.{$p}_gedcom", 'like', '%' . $q . '%');
-        }
-
         $items = [];
-        foreach ($query->limit($limit)->get() as $row) {
-            $xref = (string) $row->xref;
-            $record = Registry::gedcomRecordFactory()->make($xref, $tree);
-            if (!$record instanceof GedcomRecord) {
-                continue;
+        foreach ($this->tableSpecsForType($tag) as $spec) {
+            $p = $spec['prefix'];
+            $query = DB::table($spec['table'] . " AS {$p}")
+                ->select("{$pre}{$p}.{$p}_id AS xref", "{$pre}{$p}.{$p}_file AS file")
+                ->where("{$p}.{$p}_file", '=', (int) $tree->id());
+
+            // NOTE/REPO/_LOC share the "other" table - restrict to the subtype(s)
+            if ($spec['subtypes'] !== []) {
+                $query->whereIn("{$pre}o_type", $spec['subtypes']);
             }
-            try {
-                Auth::checkRecordAccess($record, false);
-            } catch (HttpException) {
-                continue;
+            if ($q !== '') {
+                $query->where("{$p}.{$p}_gedcom", 'like', '%' . $q . '%');
             }
-            $items[] = [
-                'xref'    => $xref,
-                'name'    => $this->label($record, $xref),
-                'rectype' => (string) $record->tag(),
-                'uids'    => UidIndexService::uidsForRecord((int) $row->file, $xref),
-            ];
+
+            foreach ($query->limit($limit)->get() as $row) {
+                $xref = (string) $row->xref;
+                $record = Registry::gedcomRecordFactory()->make($xref, $tree);
+                if (!$record instanceof GedcomRecord) {
+                    continue;
+                }
+                try {
+                    Auth::checkRecordAccess($record, false);
+                } catch (HttpException) {
+                    continue;
+                }
+                $items[] = [
+                    'xref'    => $xref,
+                    'name'    => $this->label($record, $xref),
+                    'rectype' => (string) $record->tag(),
+                    'uids'    => UidIndexService::uidsForRecord((int) $row->file, $xref),
+                ];
+            }
+            if (count($items) >= $limit) {
+                break;
+            }
         }
-        return $items;
+        return array_slice($items, 0, $limit);
+    }
+
+    /**
+     * The wt-type letter (i/f/s/r/n/l) sent by the picker, mapped to its GEDCOM
+     * tag (INDI/FAM/SOUR/REPO/NOTE/_LOC). A value that is already a tag (or any
+     * other string) is passed through upper-cased.
+     */
+    private function typeToTag(string $type): string
+    {
+        $letter = strtolower($type);
+        if (isset(XrefsService::WT_TYPE_TAGS[$letter])) {
+            return XrefsService::WT_TYPE_TAGS[$letter];
+        }
+        return strtoupper($type);
+    }
+
+    /**
+     * The GEDCOM tables to search for a (normalized) tag. A known tag narrows
+     * the search to that one record class; anything else (empty = "auto", or an
+     * unrecognized value) searches every record class the wt picker offers
+     * (individuals, families, sources, notes, repositories, shared places).
+     * Media (OBJE) are deliberately excluded - they use the separate le-media-
+     * list endpoint. NOTE/REPO/_LOC share the "other" table and collapse into a
+     * single query with an o_type IN (...) filter.
+     *
+     * @return array<int, array{table: string, prefix: string, subtypes: list<string>}>
+     */
+    private function tableSpecsForType(string $tag): array
+    {
+        $tag = strtoupper(trim($tag));
+        $known = isset(XrefsService::GEDCOM_TABLES[$tag]) || in_array($tag, XrefsService::GEDCOM_OTHER_SUBTYPES, true);
+        $tags = $known ? [$tag] : array_values(XrefsService::WT_TYPE_TAGS);
+
+        $byTable = [];
+        foreach ($tags as $t) {
+            if (isset(XrefsService::GEDCOM_TABLES[$t])) {
+                $def = XrefsService::GEDCOM_TABLES[$t];
+                $byTable[$def['table']] ??= ['table' => $def['table'], 'prefix' => $def['prefix'], 'subtypes' => []];
+            } elseif (in_array($t, XrefsService::GEDCOM_OTHER_SUBTYPES, true)) {
+                $def = XrefsService::GEDCOM_TABLES['OTHER'];
+                $byTable[$def['table']] ??= ['table' => $def['table'], 'prefix' => $def['prefix'], 'subtypes' => []];
+                $byTable[$def['table']]['subtypes'][] = $t;
+            }
+        }
+        return array_values($byTable);
     }
 
     private function label(GedcomRecord $record, string $xref): string
