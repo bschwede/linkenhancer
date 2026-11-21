@@ -162,18 +162,21 @@ function buildLinkForm(document, i18n, container, cfg, existing) {
             const treeInput = makeEl(document, "input", { type: "text", class: "form-control", placeholder: i18n("Tree") })
             const diaChk = makeEl(document, "input", { type: "checkbox", class: "form-check-input" })
             const idSwitch = makeIdSwitch(document, i18n, "idsw-" + nextRefId(), !!cfg.uidActive)
+            // group the reference input with its XREF/UID switch + picker status
+            // line in one block directly under the label (the picker appends its
+            // dropdown + status to the input's parent = this wrapper)
+            const identWrap = makeEl(document, "div", { class: "wt-ref-ident" }, xrefInput)
+            identWrap.append(idSwitch.wrap)
             // most-edited values first (XREF, tree); the rarely-changed record
-            // type (default "auto"), the optional diagram link and the identifier
-            // (XREF/UID) choice go last
+            // type (default "auto") and the optional diagram link go last
             rowEl.append(
-                label(document, i18n, refLabel, true, xrefInput), xrefInput,
+                label(document, i18n, refLabel, true, xrefInput), identWrap,
                 label(document, i18n, "Tree", false, treeInput), treeInput,
                 label(document, i18n, "Record type", false, typeSel), typeSel,
-                makeEl(document, "label", { class: "form-check" }, diaChk, makeEl(document, "span", { text: i18n("Interactive tree") })),
-                idSwitch.wrap
+                makeEl(document, "label", { class: "form-check" }, diaChk, makeEl(document, "span", { text: i18n("Interactive tree") }))
             )
             // object picker: attached only AFTER the input is in the DOM (it
-            // appends its dropdown + hint to the input's parent = this row);
+            // appends its dropdown + status to the input's parent = identWrap);
             // searches the tree from the "Tree" field (cross-tree, fallback =
             // current tree); the typed value stays the source of truth
             row.picker = attachRefPicker({
@@ -342,15 +345,19 @@ function buildImageForm(document, i18n, container, cfg, existing) {
     // object picker: media objects in the CURRENT tree only (the image "id"
     // has no tree parameter); the typed value stays the source of truth
     const idSwitch = makeIdSwitch(document, i18n, "idsw-" + nextRefId(), !!cfg.uidActive)
+    // group the media reference input with its XREF/UID switch + picker status
+    // line in one block directly under the label (the picker appends its
+    // dropdown + status to the input's parent = this wrapper)
+    const identWrap = makeEl(document, "div", { class: "wt-ref-ident" }, xrefInput)
+    identWrap.append(idSwitch.wrap)
 
     const kind = () => (kindStd.checked ? "std" : kindPublic.checked ? "public" : "media")
     // each (label + input) is wrapped so the WHOLE field hides on a type
     // switch; width/height/classes only apply to the enhanced (media/public)
     // <img> - the plain "std" <img> fallback (LeImageRenderer) ignores them
     const mediaField = makeEl(document, "div", {},
-        label(document, i18n, refLabel, true, xrefInput), xrefInput,
-        label(document, i18n, "Image #", false, imgInput), imgInput,
-        idSwitch.wrap)
+        label(document, i18n, refLabel, true, xrefInput), identWrap,
+        label(document, i18n, "Image #", false, imgInput), imgInput)
     const pubField = makeEl(document, "div", { hidden: true },
         label(document, i18n, "Relative path", true, relpathInput), relpathInput)
     const stdField = makeEl(document, "div", { hidden: true },

@@ -205,13 +205,23 @@
   background: #0d6efd;
   color: #fff;
 }
+/* reference identifier block: input + XREF/UID switch + picker status line */
+.wt-ref-ident {
+  display: grid;
+  gap: .375rem;
+}
 /* amber marker for a value that could not be resolved (kept as-is) */
 .wt-ref-unresolved {
   border-color: #fd7e14 !important;
   box-shadow: 0 0 0 .15rem rgba(253, 126, 20, .25);
 }
+/* picker status line: neutral (resolved - shows the display name) by default */
 .wt-ref-unresolved-hint {
-  color: #fd7e14;
+  color: #6c757d;
   font-size: .8125rem;
   margin: 0;
+}
+/* ...amber for a value that could not be resolved (kept as-is) */
+.wt-ref-unresolved-hint--unresolved {
+  color: #fd7e14;
 }

@@ -89,12 +89,11 @@ export function attachRefPicker({ document, input, fetcher, onSelect = null, onR
             return
         }
         items.forEach((it, i) => {
-            const label = it.name && it.name !== it.xref ? `${it.name} (${it.xref})` : it.xref
             const el = document.createElement("div")
             el.className = "wt-ref-picker__item"
             el.setAttribute("role", "option")
             el.dataset.xref = it.xref
-            el.textContent = label
+            el.textContent = displayLabel(it)
             el.addEventListener("mousedown", ev => { ev.preventDefault(); choose(i) })
             list.appendChild(el)
         })
@@ -122,13 +121,16 @@ export function attachRefPicker({ document, input, fetcher, onSelect = null, onR
         input.value = it.xref
         const uids = it.uids || []
         close()
+        setStatus("resolved", displayLabel(it))
         if (onSelect) onSelect({ item: it, resolved: true, uids })
         if (onResolveState) onResolveState({ resolved: true, uids, item: it })
     }
 
     async function search() {
         const q = input.value.trim()
-        if (!q) { close(); return }
+        if (!q) { close(); setStatus("idle"); return }
+        // the value is being (re)typed - any previous resolution is now stale
+        setStatus("idle")
         let res = []
         try { res = (await fetcher(q)) || [] } catch (e) { res = [] }
         if (disposed) return
@@ -140,14 +142,25 @@ export function attachRefPicker({ document, input, fetcher, onSelect = null, onR
         timer = setTimeout(search, debounce)
     }
 
-    function setUnresolved(unres) {
+    // the display label of a resolved item - identical to the dropdown items
+    function displayLabel(it) {
+        return it.name && it.name !== it.xref ? `${it.name} (${it.xref})` : it.xref
+    }
+
+    // status line under the reference input: idle (hidden) | resolved (shows
+    // the display name) | unresolved (amber "not found", value kept as-is)
+    function setStatus(kind, text) {
+        const unres = kind === "unresolved"
         input.classList.toggle("wt-ref-unresolved", unres)
-        hint.hidden = !unres
+        hint.classList.toggle("wt-ref-unresolved-hint--unresolved", unres)
+        if (unres) hint.textContent = i18n("No object was found with this identifier. The value is kept as-is.")
+        else if (kind === "resolved") hint.textContent = text
+        hint.hidden = kind === "idle"
     }
 
     async function resolve() {
         const id = normalizeId(input.value)
-        if (!id) { setUnresolved(false); return }
+        if (!id) { setStatus("idle"); return }
         const seq = ++resolveSeq
         let res = []
         try { res = (await fetcher("", { id })) || [] } catch (e) { res = [] }
@@ -155,7 +168,7 @@ export function attachRefPicker({ document, input, fetcher, onSelect = null, onR
         const ok = res.length > 0
         const uids = ok ? (res[0].uids || []) : []
         if (onResolveState) onResolveState({ resolved: ok, uids, item: ok ? res[0] : null })
-        setUnresolved(!ok)
+        setStatus(ok ? "resolved" : "unresolved", ok ? displayLabel(res[0]) : "")
     }
 
     function onKeyDown(ev) {

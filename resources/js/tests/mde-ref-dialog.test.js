@@ -225,7 +225,7 @@ describe('openRefDialog', () => {
     it('hides the whole media/public field (label + input) on a type switch', () => {
         openRefDialog({ document, editor: makeEditor(), cfg: makeCfg(), kind: 'image' })
         const dialog = document.querySelector('.wt-ref-dialog')
-        const mediaField = dialog.querySelector('input[placeholder="Reference (Media XREF)"]').parentElement
+        const mediaField = dialog.querySelector('input[placeholder="Reference (Media XREF)"]').closest('.wt-ref-ident').parentElement
         const pubField = dialog.querySelector('input[placeholder="Relative path"]').parentElement
         expect(mediaField.hidden).to.equal(false)
         expect(pubField.hidden).to.equal(true)
@@ -240,7 +240,7 @@ describe('openRefDialog', () => {
         const editor = makeEditor()
         openRefDialog({ document, editor, cfg: makeCfg(), kind: 'link' })
         const dialog = document.querySelector('.wt-ref-dialog')
-        const typeSel = dialog.querySelector('select') // wt record-type select
+        const typeSel = dialog.querySelector('.wt-ref-row > select') // wt record-type select (not the UID select inside the ident block)
         const diaChk = dialog.querySelector('input[type="checkbox"]')
         dialog.querySelector('input[placeholder="Link text"]').value = 'P'
         dialog.querySelector('input[placeholder="Reference (XREF / UID)"]').value = 'INDI1'
@@ -311,7 +311,8 @@ describe('openRefDialog', () => {
     it('image dialog: the media reference label reads "Reference (Media XREF)"', () => {
         openRefDialog({ document, editor: makeEditor(), cfg: makeCfg(), kind: 'image' })
         const dialog = document.querySelector('.wt-ref-dialog')
-        const lbl = dialog.querySelector('input[placeholder="Reference (Media XREF)"]').parentElement.querySelector('label')
+        const xref = dialog.querySelector('input[placeholder="Reference (Media XREF)"]')
+        const lbl = dialog.querySelector('label[for="' + xref.id + '"]')
         expect(lbl.textContent).to.equal('Reference (Media XREF) *')
     })
 
@@ -523,6 +524,39 @@ describe('openRefDialog', () => {
             xref.dispatchEvent(new window.Event('input'))
             await waitDebounce()
             expect(lastUrl).to.contain('/tree/Other/le-record-list')
+        })
+
+        it('wt picker: picking a suggestion puts the display name in the status line', async () => {
+            window.fetch = mockFetch
+            const editor = makeEditor()
+            openRefDialog({ document, editor, cfg: makePickerCfg(), kind: 'link' })
+            const dialog = document.querySelector('.wt-ref-dialog')
+            dialog.querySelector('input[placeholder="Link text"]').value = 'P'
+            const xref = dialog.querySelector('input[placeholder="Reference (XREF / UID)"]')
+            xref.value = 'an'
+            xref.dispatchEvent(new window.Event('input'))
+            await waitDebounce()
+            dialog.querySelector('.wt-ref-picker__list .wt-ref-picker__item').dispatchEvent(new window.MouseEvent('mousedown', { bubbles: true }))
+            const hint = dialog.querySelector('.wt-ref-unresolved-hint')
+            expect(xref.value).to.equal('I1')
+            expect(hint.hidden).to.equal(false)
+            expect(hint.textContent).to.equal('Anna (I1)')
+            expect(xref.classList.contains('wt-ref-unresolved')).to.equal(false)
+        })
+
+        it('wt picker: the XREF/UID switch + status line are grouped in the ident block under the reference input', () => {
+            window.fetch = mockFetch
+            const editor = makeEditor()
+            openRefDialog({ document, editor, cfg: makePickerCfg(), kind: 'link' })
+            const dialog = document.querySelector('.wt-ref-dialog')
+            const xref = dialog.querySelector('input[placeholder="Reference (XREF / UID)"]')
+            const ident = xref.closest('.wt-ref-ident')
+            expect(ident).to.not.equal(null)
+            expect(ident.querySelector('.wt-ref-uidswitch')).to.not.equal(null)      // XREF/UID switch inside
+            expect(ident.querySelector('.wt-ref-unresolved-hint')).to.not.equal(null) // status line inside
+            // the reference label sits directly above the ident block (same parent = the row)
+            const lbl = dialog.querySelector('label[for="' + xref.id + '"]')
+            expect(lbl.parentElement).to.equal(ident.parentElement)
         })
     })
 })

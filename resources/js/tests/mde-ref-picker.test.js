@@ -81,7 +81,48 @@ describe('attachRefPicker', () => {
         expect(state.resolved).to.equal(false)
         expect(state.uids).to.deep.equal([])
         expect(input.classList.contains('wt-ref-unresolved')).to.equal(true)
+        const hint = document.querySelector('.wt-ref-unresolved-hint')
+        expect(hint.hidden).to.equal(false)
+        expect(hint.classList.contains('wt-ref-unresolved-hint--unresolved')).to.equal(true)
+    })
+
+    it('resolve() on a resolvable id shows the display name in the status line (not the not-found hint)', async () => {
+        const picker = attachRefPicker({ document, input, fetcher: mockFetcher })
+        input.value = 'I1'
+        await picker.resolve()
+        const hint = document.querySelector('.wt-ref-unresolved-hint')
+        expect(hint.hidden).to.equal(false)
+        expect(hint.textContent).to.equal('Anna (I1)')
+        expect(hint.classList.contains('wt-ref-unresolved-hint--unresolved')).to.equal(false)
+        expect(input.classList.contains('wt-ref-unresolved')).to.equal(false)
+    })
+
+    it('picking a suggestion shows its display name in the status line', async () => {
+        attachRefPicker({ document, input, fetcher: mockFetcher, debounce: 0 })
+        input.value = 'an'
+        input.dispatchEvent(new window.Event('input'))
+        await tick(5)
+        document.querySelector('.wt-ref-picker__list').children[0].dispatchEvent(new window.MouseEvent('mousedown', { bubbles: true }))
+        const hint = document.querySelector('.wt-ref-unresolved-hint')
+        expect(input.value).to.equal('I1')
+        expect(hint.hidden).to.equal(false)
+        expect(hint.textContent).to.equal('Anna (I1)')
+        expect(hint.classList.contains('wt-ref-unresolved-hint--unresolved')).to.equal(false)
+        expect(input.classList.contains('wt-ref-unresolved')).to.equal(false)
+    })
+
+    it('typing clears a stale unresolved status back to idle (hidden)', async () => {
+        const picker = attachRefPicker({ document, input, fetcher: mockFetcher, debounce: 0 })
+        input.value = 'NOPE'
+        await picker.resolve()
+        expect(input.classList.contains('wt-ref-unresolved')).to.equal(true)
         expect(document.querySelector('.wt-ref-unresolved-hint').hidden).to.equal(false)
+        // the user re-types - the stale "not found" must clear
+        input.value = 'an'
+        input.dispatchEvent(new window.Event('input'))
+        await tick(5)
+        expect(input.classList.contains('wt-ref-unresolved')).to.equal(false)
+        expect(document.querySelector('.wt-ref-unresolved-hint').hidden).to.equal(true)
     })
 
     it('resolve() on an empty value does not call the fetcher', async () => {
