@@ -220,6 +220,6 @@ final class LeRecordListData implements RequestHandlerInterface
     private function label(GedcomRecord $record, string $xref): string
     {
         $name = (string) $record->fullName();
-        return $name !== '' ? $name : $xref;
+        return $name !== '' ? strip_tags($name) : $xref; //strip_tags because it is not rendered in picker list
     }
 }
