@@ -558,5 +558,36 @@ describe('openRefDialog', () => {
             const lbl = dialog.querySelector('label[for="' + xref.id + '"]')
             expect(lbl.parentElement).to.equal(ident.parentElement)
         })
+
+        it('wt picker: the status line sits directly below the reference input (before the switch)', () => {
+            window.fetch = mockFetch
+            const editor = makeEditor()
+            openRefDialog({ document, editor, cfg: makePickerCfg(), kind: 'link' })
+            const dialog = document.querySelector('.wt-ref-dialog')
+            const xref = dialog.querySelector('input[placeholder="Reference (XREF / UID)"]')
+            expect(xref.nextElementSibling).to.not.equal(null)
+            expect(xref.nextElementSibling.classList.contains('wt-ref-unresolved-hint')).to.equal(true)
+        })
+
+        it('wt picker: switching back to XREF hides the UID select again', async () => {
+            window.fetch = mockFetch
+            const editor = makeEditor()
+            openRefDialog({ document, editor, cfg: makePickerCfg(), kind: 'link' })
+            const dialog = document.querySelector('.wt-ref-dialog')
+            const xref = dialog.querySelector('input[placeholder="Reference (XREF / UID)"]')
+            xref.value = 'an'
+            xref.dispatchEvent(new window.Event('input'))
+            await waitDebounce()
+            dialog.querySelector('.wt-ref-picker__list .wt-ref-picker__item').dispatchEvent(new window.MouseEvent('mousedown', { bubbles: true }))
+            const uidSelect = dialog.querySelector('.wt-ref-uidswitch select')
+            const idUid = dialog.querySelector('input[value="uid"]')
+            const idXref = dialog.querySelector('input[value="xref"]')
+            idUid.checked = true
+            idUid.dispatchEvent(new window.Event('change'))
+            expect(uidSelect.hidden).to.equal(false)
+            idXref.checked = true
+            idXref.dispatchEvent(new window.Event('change'))
+            expect(uidSelect.hidden).to.equal(true)
+        })
     })
 })

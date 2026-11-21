@@ -59,8 +59,10 @@ export function attachRefPicker({ document, input, fetcher, onSelect = null, onR
     const parent = input.parentElement
     if (parent) {
         if ((parent.style.position || "").trim() === "") parent.style.position = "relative"
-        parent.appendChild(list)
-        parent.appendChild(hint)
+        // the status line sits directly below the input (before the identifier
+        // switch); the dropdown is an absolute overlay (positioned in position())
+        // so its DOM slot is irrelevant
+        input.after(hint, list)
     }
 
     let items = []

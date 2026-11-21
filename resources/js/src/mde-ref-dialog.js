@@ -94,7 +94,8 @@ function makeIdSwitch(document, i18n, name, uidActive = true) {
     const idUid = makeEl(document, "input", { type: "radio", name, value: "uid", disabled: !uidActive })
     const uidSelect = makeEl(document, "select", { class: "form-select form-select-sm", hidden: true })
     const sync = () => { uidSelect.hidden = !(idUid.checked && uidSelect.options.length) }
-    idUid.addEventListener("change", sync)
+    // both radios: picking XREF again must hide the UID select too
+    for (const r of [idXref, idUid]) r.addEventListener("change", sync)
     const setUids = (list) => {
         const arr = Array.isArray(list) ? list.filter(Boolean) : []
         // spread: replaceChildren() takes a list of nodes, not a single array
