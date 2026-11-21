@@ -115,12 +115,12 @@ final class LeRecordListData implements RequestHandlerInterface
             if ($tag !== '' && strtoupper($rectype) !== $tag) {
                 continue;
             }
-            $xref = $record->id();
+            $xref = $record->xref();
             $items[] = [
                 'xref'    => $xref,
                 'name'    => $this->label($record, $xref),
                 'rectype' => $rectype,
-                'uids'    => UidIndexService::uidsForRecord((int) $record->file(), $xref),
+                'uids'    => UidIndexService::uidsForRecord((int) $record->tree()->id(), $xref),
             ];
         }
         return $items;

@@ -103,11 +103,11 @@ final class LeMediaListData implements RequestHandlerInterface
             if (!$record instanceof Media) {
                 continue;
             }
-            $xref = $record->id();
+            $xref = $record->xref();
             $items[] = [
                 'xref'     => $xref,
                 'name'     => $this->label($record, $xref),
-                'uids'     => UidIndexService::uidsForRecord((int) $record->file(), $xref),
+                'uids'     => UidIndexService::uidsForRecord((int) $record->tree()->id(), $xref),
                 'imgcount' => $this->imageCount($record),
             ];
         }
@@ -153,12 +153,12 @@ final class LeMediaListData implements RequestHandlerInterface
 
     private function label(Media $record, string $xref): string
     {
-        $title = (string) $record->title();
+        $title = (string) $record->fullName();
         if ($title !== '') {
-            return $title;
+            return strip_tags($title);
         }
-        $file = (string) $record->fileName();
-        return $file !== '' ? $file : $xref;
+        $file = (string) $record->firstImageFile()->filename();
+        return $file !== '' ? strip_tags($file) : $xref;
     }
 
     /**
