@@ -92,7 +92,7 @@ async function fetchRefList(document, baseUrl, homeTree, targetTree, params) {
 function makeIdSwitch(document, i18n, name, uidActive = true) {
     const idXref = makeEl(document, "input", { type: "radio", name, value: "xref", checked: true })
     const idUid = makeEl(document, "input", { type: "radio", name, value: "uid", disabled: !uidActive })
-    const uidSelect = makeEl(document, "select", { class: "form-select form-select-sm", hidden: true })
+    const uidSelect = makeEl(document, "select", { class: "form-select form-select-sm uid-select", hidden: true })
     const sync = () => { uidSelect.hidden = !(idUid.checked && uidSelect.options.length) }
     // both radios: picking XREF again must hide the UID select too
     for (const r of [idXref, idUid]) r.addEventListener("change", sync)
@@ -156,10 +156,10 @@ function buildLinkForm(document, i18n, container, cfg, existing) {
 
         if (rowCfg.isWt) {
             const recTypes = rowCfg.recTypes || {}
-            const typeSel = makeEl(document, "select", { class: "form-select" },
+            const typeSel = makeEl(document, "select", { class: "form-select  w-50" },
                 makeEl(document, "option", { value: "", text: i18n("Auto") }),
                 Object.entries(recTypes).map(([k, lbl]) => makeEl(document, "option", { value: k, text: lbl })))
-            const xrefInput = makeEl(document, "input", { type: "text", class: "form-control", required: true, placeholder: refLabel })
+            const xrefInput = makeEl(document, "input", { type: "text", class: "form-control w-75", required: true, placeholder: refLabel })
             const treeInput = makeEl(document, "input", { type: "text", class: "form-control", placeholder: i18n("Tree") })
             const diaChk = makeEl(document, "input", { type: "checkbox", class: "form-check-input" })
             const idSwitch = makeIdSwitch(document, i18n, "idsw-" + nextRefId(), !!cfg.uidActive)
@@ -335,11 +335,11 @@ function buildImageForm(document, i18n, container, cfg, existing) {
     const kindPublic = makeEl(document, "input", { type: "radio", name: "imgkind", value: "public" })
     const kindStd = makeEl(document, "input", { type: "radio", name: "imgkind", value: "std" })
     const xrefInput = makeEl(document, "input", { type: "text", class: "form-control", required: true, placeholder: refLabel })
-    const imgInput = makeEl(document, "input", { type: "number", class: "form-control", min: 1, step: 1, placeholder: i18n("Image #") })
+    const imgInput = makeEl(document, "input", { type: "number", class: "form-control w-50", min: 1, step: 1, placeholder: i18n("Image #") })
     const relpathInput = makeEl(document, "input", { type: "text", class: "form-control", required: true, placeholder: i18n("Relative path") })
     const stdInput = makeEl(document, "input", { type: "text", class: "form-control", required: true, placeholder: "https://…" })
-    const wInput = makeEl(document, "input", { type: "text", class: "form-control", placeholder: i18n("Width") })
-    const hInput = makeEl(document, "input", { type: "text", class: "form-control", placeholder: i18n("Height") })
+    const wInput = makeEl(document, "input", { type: "text", class: "form-control w-50", placeholder: i18n("Width") })
+    const hInput = makeEl(document, "input", { type: "text", class: "form-control w-50", placeholder: i18n("Height") })
     const cnameInput = makeEl(document, "input", { type: "text", class: "form-control", placeholder: i18n("CSS classes (space-separated)") })
     const titleInput = makeEl(document, "input", { type: "text", class: "form-control", placeholder: i18n("Title") })
 
