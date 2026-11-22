@@ -349,7 +349,7 @@ describe('openRefDialog', () => {
 
     describe('collapsible examples list (non-wt targets with >1 example)', () => {
 
-        it('wp (3 examples): collapsed <details> lists all, first stays the placeholder', () => {
+        it('wp (6 examples): collapsed <details> lists all, first stays the placeholder', () => {
             const line = '[Old](#@wt=i@X@&wp=de/Webtrees)'
             const editor = {
                 e: document.getElementById('ed'),
@@ -366,7 +366,10 @@ describe('openRefDialog', () => {
             expect(details.open).to.equal(false)
             expect(details.querySelector('summary').textContent).to.equal('Examples')
             const codes = [...details.querySelectorAll('.wt-ref-example code')].map(c => c.textContent)
-            expect(codes).to.deep.equal(['wp=de/Webtrees', 'wp=en/Webtrees', 'wp=other-subdomain/Webtrees'])
+            expect(codes).to.deep.equal([
+                'wp=de/Webtrees', 'wp=en/Webtrees', 'wp=other-subdomain/Webtrees',
+                'wp=de/curid:1234', 'wp=de/Webtrees|oldid:999', 'wp=de/diff:111.222'
+            ])
         })
 
         it('ofb (single example): explanation still shown as a collapsed <details>', () => {

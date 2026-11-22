@@ -1,4 +1,5 @@
 import { i18nMixin } from './i18n-mixin.js';
+import { mediawikiTarget } from './le-mediawiki.js';
 
 export const LINK_SELECTOR = "a[href*='#@']";
 
@@ -39,15 +40,26 @@ export const getLETargetCfg = (options, getLErecTypes) => {
                 return { url: '', title };
             }
             let subdomain = parts[0];
-            let article = parts.slice(1).join('/');
-            title = `${title} - ` + decodeURIComponent(article) + ` (${subdomain})`;
-            return { url: `https://${subdomain}.wikipedia.org/wiki/${article}`, title };
+            let target = mediawikiTarget({ ref: parts.slice(1).join('/') });
+            if (!target) {
+                title = title + " - " + options.i18n('syntax error') + "!";
+                return { url: '', title };
+            }
+            if (!target.idish) { // legacy title path
+                title = `${title} - ` + decodeURIComponent(target.titleValue) + ` (${subdomain})`;
+                return { url: `https://${subdomain}.wikipedia.org/wiki/${target.titleValue}`, title };
+            }
+            title = `${title} - ` + target.label + ` (${subdomain})`;
+            return { url: `https://${subdomain}.wikipedia.org/?${target.query}`, title };
         },
         cname: 'icon-wp',
         help: [
             { n: options.i18n('wp-help1'), e: 'de/Webtrees' },
             { n: options.i18n('wp-help2'), e: 'en/Webtrees' },
             { n: options.i18n('wp-help3'), e: 'other-subdomain/Webtrees' },
+            { n: options.i18n('wp-help-curid'), e: 'de/curid:1234' },
+            { n: options.i18n('wp-help-oldid'), e: 'de/Webtrees|oldid:999' },
+            { n: options.i18n('wp-help-diff'), e: 'de/diff:111.222' },
         ]
     },
     "www": {
@@ -76,8 +88,24 @@ export const getLETargetCfg = (options, getLErecTypes) => {
     },
     "gw": {
         name: 'GenWiki - $ID',
-        url: "https://wiki.genealogy.net/",
-        cname: 'icon-compgen'
+        url: (id, title) => {
+            const base = 'https://wiki.genealogy.net/';
+            let target = mediawikiTarget({ ref: id });
+            if (!target) {
+                return { url: '', title: title + ' - ' + options.i18n('syntax error') + '!' };
+            }
+            if (!target.idish) { // legacy title path
+                return { url: base + encodeURIComponent(target.titleValue), title };
+            }
+            return { url: base + '?' + target.query, title: title.replace(/\$ID/gi, target.label) };
+        },
+        cname: 'icon-compgen',
+        help: [
+            { n: options.i18n('gw-help1'), e: 'Berlin' },
+            { n: options.i18n('gw-help-curid'), e: 'curid:1234' },
+            { n: options.i18n('gw-help-oldid'), e: 'Berlin|oldid:999' },
+            { n: options.i18n('gw-help-diff'), e: 'diff:111.222' },
+        ]
     },
     "gov": {
         name: options.i18n('gov') + ' - $ID',
