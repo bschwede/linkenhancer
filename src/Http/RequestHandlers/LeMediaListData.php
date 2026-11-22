@@ -121,9 +121,8 @@ final class LeMediaListData implements RequestHandlerInterface
     {
         $tbl = XrefsService::GEDCOM_TABLES['OBJE']; // media
         $p   = $tbl['prefix'];
-        $pre = DB::prefix('');
         $query = DB::table($tbl['table'] . " AS {$p}")
-            ->select("{$pre}{$p}.{$p}_id AS xref", "{$pre}{$p}.{$p}_file AS file")
+            ->select("{$p}.{$p}_id AS xref", "{$p}.{$p}_file AS file")
             ->where("{$p}.{$p}_file", '=', (int) $tree->id());
         if ($q !== '') {
             $query->where("{$p}.{$p}_gedcom", 'like', '%' . $q . '%');

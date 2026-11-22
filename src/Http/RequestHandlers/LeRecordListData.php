@@ -131,17 +131,16 @@ final class LeRecordListData implements RequestHandlerInterface
      */
     private function search(string $tag, string $q, object $tree, int $limit): array
     {
-        $pre = DB::prefix('');
         $items = [];
         foreach ($this->tableSpecsForType($tag) as $spec) {
             $p = $spec['prefix'];
             $query = DB::table($spec['table'] . " AS {$p}")
-                ->select("{$pre}{$p}.{$p}_id AS xref", "{$pre}{$p}.{$p}_file AS file")
+                ->select("{$p}.{$p}_id AS xref", "{$p}.{$p}_file AS file")
                 ->where("{$p}.{$p}_file", '=', (int) $tree->id());
 
             // NOTE/REPO/_LOC share the "other" table - restrict to the subtype(s)
             if ($spec['subtypes'] !== []) {
-                $query->whereIn("{$pre}o_type", $spec['subtypes']);
+                $query->whereIn("o_type", $spec['subtypes']);
             }
             if ($q !== '') {
                 $query->where("{$p}.{$p}_gedcom", 'like', '%' . $q . '%');
