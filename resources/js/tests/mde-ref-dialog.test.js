@@ -127,6 +127,22 @@ describe('openRefDialog', () => {
         expect(document.querySelector('.wt-ref-dialog')).to.equal(null)
     })
 
+    it('locks the host (editor modal) scroll while open and restores it on close', () => {
+        // webtrees 2.3: the editor modal is the scroll container behind the
+        // fixed backdrop - it must be locked while the reference dialog is open
+        const modal = document.createElement('div')
+        modal.className = 'modal'
+        modal.style.overflow = 'auto'
+        const ed = document.getElementById('ed')
+        modal.appendChild(ed)
+        document.body.appendChild(modal)
+        const editor = { e: ed, lines: [''], getSelection: () => ({ row: 0, col: 0 }), paste: sinon.stub() }
+        openRefDialog({ document, editor, cfg: makeCfg(), kind: 'link' })
+        expect(modal.style.overflow).to.equal('hidden')
+        document.querySelector('.wt-ref-dialog .btn-secondary').click() // cancel
+        expect(modal.style.overflow).to.equal('auto')
+    })
+
     it('link dialog: normalizes a pasted @REF@ on blur', () => {
         const editor = makeEditor()
         openRefDialog({ document, editor, cfg: makeCfg(), kind: 'link' })

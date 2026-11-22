@@ -510,6 +510,11 @@ export function openRefDialog({ document, editor, cfg, kind }) {
     const host = (editor.e && editor.e.closest(".modal")) || document.body
     host.append(backdrop, root)
 
+    // webtrees 2.3 leaves the host (the editor's modal) scrollable behind the
+    // fixed backdrop - lock it while the dialog is open, restore it on close
+    const prevOverflow = host.style.overflow
+    host.style.overflow = "hidden"
+
     let closed = false
     const remove = () => {
         if (closed) return
@@ -517,6 +522,7 @@ export function openRefDialog({ document, editor, cfg, kind }) {
         document.removeEventListener("keydown", onKey, true)
         backdrop.remove()
         root.remove()
+        host.style.overflow = prevOverflow
         if (editor.e && editor.e.focus) editor.e.focus()
     }
     const onKey = (e) => {
