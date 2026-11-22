@@ -129,6 +129,12 @@
   padding: .75rem 1rem;
   font-weight: 600;
   border-bottom: 1px solid #dee2e6;
+  position: sticky;
+  width: 100%;
+  top: 0;
+  left: 0;
+  background: inherit;
+  z-index: 20;
 }
 .wt-ref-dialog__body {
   padding: 1rem;
@@ -141,6 +147,12 @@
   display: flex;
   justify-content: flex-end;
   gap: .5rem;
+  position: sticky;
+  width: 100%;
+  bottom: 0;
+  left: 0;
+  background: inherit;
+  z-index: 20;
 }
 .wt-ref-row {
   border: 1px solid #e9ecef;
@@ -224,4 +236,8 @@
 /* ...amber for a value that could not be resolved (kept as-is) */
 .wt-ref-unresolved-hint--unresolved {
   color: #fd7e14;
+}
+.uid-select {
+  margin-left: 3.0em !important;
+  width: unset;
 }
