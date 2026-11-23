@@ -329,7 +329,7 @@ function buildLinkForm(document, i18n, container, cfg, existing) {
  */
 function buildImageForm(document, i18n, container, cfg, existing) {
     // shared "Reference" label, target-specific term substituted (2b)
-    const refLabel = i18n("Reference (%s)").replace("%s", "Media XREF")
+    const refLabel = i18n("Reference (%s)").replace("%s", "XREF / UID")
     const altInput = makeEl(document, "input", { type: "text", class: "form-control", required: true, placeholder: i18n("Alt text") })
     const kindMedia = makeEl(document, "input", { type: "radio", name: "imgkind", value: "media", checked: true })
     const kindPublic = makeEl(document, "input", { type: "radio", name: "imgkind", value: "public" })
@@ -380,7 +380,7 @@ function buildImageForm(document, i18n, container, cfg, existing) {
     container.append(
         label(document, i18n, "Alt text", true, altInput), altInput,
         makeEl(document, "div", { role: "radiogroup", "aria-label": i18n("Image source") },
-            makeEl(document, "label", { class: "form-check" }, kindMedia, makeEl(document, "span", { text: i18n("Media (XREF)") })),
+            makeEl(document, "label", { class: "form-check" }, kindMedia, makeEl(document, "span", { text: i18n("GEDCOM Media") })),
             makeEl(document, "label", { class: "form-check" }, kindPublic, makeEl(document, "span", { text: i18n("Public file (relative path)") })),
             makeEl(document, "label", { class: "form-check" }, kindStd, makeEl(document, "span", { text: i18n("Standard (URL)") }))
         ),

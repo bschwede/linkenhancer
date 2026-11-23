@@ -1,5 +1,5 @@
 import { i18nMixin } from './i18n-mixin.js';
-import { mediawikiTarget } from './le-mediawiki.js';
+import { mediawikiHandle } from './le-mediawiki.js';
 
 export const LINK_SELECTOR = "a[href*='#@']";
 
@@ -40,32 +40,29 @@ export const getLETargetCfg = (options, getLErecTypes) => {
                 return { url: '', title };
             }
             let subdomain = parts[0];
-            let target = mediawikiTarget({ ref: parts.slice(1).join('/') });
-            if (!target) {
-                title = title + " - " + options.i18n('syntax error') + "!";
-                return { url: '', title };
-            }
-            if (!target.idish) { // legacy title path
-                title = `${title} - ` + decodeURIComponent(target.titleValue) + ` (${subdomain})`;
-                return { url: `https://${subdomain}.wikipedia.org/wiki/${target.titleValue}`, title };
-            }
-            title = `${title} - ` + target.label + ` (${subdomain})`;
-            return { url: `https://${subdomain}.wikipedia.org/?${target.query}`, title };
+            const base = `https://${subdomain}.wikipedia.org/wiki/`;
+            const ref = parts.slice(1).join('/');
+
+
+            return mediawikiHandle({ base, title: `${title} (${subdomain}) - $ID`, ref})
         },
         cname: 'icon-wp',
         help: [
             { n: options.i18n('wp-help1'), e: 'de/Webtrees' },
             { n: options.i18n('wp-help2'), e: 'en/Webtrees' },
             { n: options.i18n('wp-help3'), e: 'other-subdomain/Webtrees' },
-            { n: options.i18n('wp-help-curid'), e: 'de/curid:1234' },
-            { n: options.i18n('wp-help-oldid'), e: 'de/Webtrees|oldid:999' },
-            { n: options.i18n('wp-help-diff'), e: 'de/diff:111.222' },
+            { n: options.i18n('mw-help-curid'), e: 'de/curid:1234' },
+            { n: options.i18n('mw-help-oldid'), e: 'de/Webtrees|oldid:999' },
+            { n: options.i18n('mw-help-diff'), e: 'de/diff:111.222' },
         ]
     },
     "www": {
         name: options.i18n('www'),
         url: 'https://www.wer-wir-waren.at/daten?guid=',
-        cname: 'icon-www'
+        cname: 'icon-www',
+        help: [
+            { n: options.i18n('open-person-dataset'), e: '828faa00-536c-4eb0-94ca-8cdfa4d09886' },
+        ]
     },
     "ofb": {
         name: options.i18n('oofb'),
@@ -90,27 +87,23 @@ export const getLETargetCfg = (options, getLErecTypes) => {
         name: 'GenWiki - $ID',
         url: (id, title) => {
             const base = 'https://wiki.genealogy.net/';
-            let target = mediawikiTarget({ ref: id });
-            if (!target) {
-                return { url: '', title: title + ' - ' + options.i18n('syntax error') + '!' };
-            }
-            if (!target.idish) { // legacy title path
-                return { url: base + encodeURIComponent(target.titleValue), title };
-            }
-            return { url: base + '?' + target.query, title: title.replace(/\$ID/gi, target.label) };
+            return mediawikiHandle({ base, title, ref: id });
         },
         cname: 'icon-compgen',
         help: [
             { n: options.i18n('gw-help1'), e: 'Berlin' },
-            { n: options.i18n('gw-help-curid'), e: 'curid:1234' },
-            { n: options.i18n('gw-help-oldid'), e: 'Berlin|oldid:999' },
-            { n: options.i18n('gw-help-diff'), e: 'diff:111.222' },
+            { n: options.i18n('mw-help-curid'), e: 'curid:1234' },
+            { n: options.i18n('mw-help-oldid'), e: 'Berlin|oldid:999' },
+            { n: options.i18n('mw-help-diff'), e: 'diff:111.222' },
         ]
     },
     "gov": {
         name: options.i18n('gov') + ' - $ID',
         url: "https://gov.genealogy.net/item/show/",
-        cname: 'icon-compgen'
+        cname: 'icon-compgen',
+        help: [
+            { n: options.i18n('gov-help1'), e: 'BUDGENJO40NG' },
+        ]        
     },
     "gedbas": {
         name: options.i18n('gedbas'),
@@ -139,12 +132,18 @@ export const getLETargetCfg = (options, getLErecTypes) => {
     "ewp": {
         name: options.i18n('ewp') + ' (westpreussen.de)',
         url: 'https://westpreussen.de/tngeinwohner/getperson.php?tree=DB1&personID=',
-        cname: 'icon-ewp'
+        cname: 'icon-ewp',
+        help: [
+            { n: options.i18n('open-person-dataset'), e: 'I60043' },
+        ]
     },
     "fsft": {
         name: 'FamilySearch Family Tree - $ID',
         url: 'https://www.familysearch.org/tree/person/details/',
-        cname: 'icon-fsft'
+        cname: 'icon-fsft',
+        help: [
+            { n: options.i18n('open-person-dataset'), e: 'LD7Z-PHT' },
+        ]        
     },
     "osm": {
         name: 'OpenStreetMap',
@@ -176,13 +175,19 @@ export const getLETargetCfg = (options, getLErecTypes) => {
     "wit": {
         name: 'WikiTree - $ID',
         url: 'https://www.wikitree.com/wiki/',
-        cname: 'icon-wit'
+        cname: 'icon-wit',
+        help: [
+            { n: options.i18n('open-person-dataset'), e: 'Saecker-12' },
+        ]          
     },
     "vl": {
         name: options.i18n('des-vl'),
         url: 'https://des.genealogy.net/search/uuid/',
-        cname: 'icon-compgen'
-    },    
+        cname: 'icon-compgen',
+        help: [
+            { n: options.i18n('open-person-dataset'), e: 'a15e8d53-648b-11ef-b615-0242ac104001' },
+        ]        
+    },   
 }
 //--- code-snippet end
     return cfg

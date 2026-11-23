@@ -20,6 +20,17 @@ const ID_SEGMENTS = [
 
 const ID_PREFIX = /^(curid|oldid|diff):/;
 
+export const mediawikiHandle = ({ base, title, ref }) => {
+    let target = mediawikiTarget({ ref });
+    if (!target) {
+        return { url: '', title: title + ' - ' + options.i18n('syntax error') + '!' };
+    }
+    if (!target.idish) { // legacy title path
+        return { url: base + encodeURIComponent(target.titleValue), title };
+    }
+    return { url: base + '?' + target.query, title: title.replace(/\$ID/gi, target.label) };
+}
+
 export const mediawikiTarget = ({ ref }) => {
     const s = String(ref ?? '').trim();
     if (!s) return null;
