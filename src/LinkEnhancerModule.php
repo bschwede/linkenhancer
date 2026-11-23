@@ -1098,7 +1098,7 @@ class LinkEnhancerModule extends AbstractModule implements
      */
     public function getKnownTargetKeys(): array
     {
-        $core = ['wt', 'wp', 'www', 'ofb', 'gw', 'gov', 'gedbas', 'ewp', 'fsft', 'osm', 'wit', 'vl'];
+        $core = ['wt', 'wp', 'www', 'ofb', 'gw', 'gov', 'gedbas', 'ewp', 'fsft', 'osm', 'wit', 'vl', 'ak'];
 
         $custom = [];
         $js = trim($this->getPref(self::PREF_LINKSPP_JS));

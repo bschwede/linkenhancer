@@ -200,6 +200,7 @@ class LinkEnhancerUtils { // misc helper functions
                     'gedbas-help3'     => /*I18N: JS enhanced link gedbas3 */ I18N::translate('open person record with UID') . ' (' . I18N::translate('without database number') . ')',
                     'des-vl'           => I18N::translate('Data Entry System (DES)') . ' - ' . I18N::translate('Casualty lists'),
                     'gov-help1'        => /*I18N: JS enhanced link gov1 */ I18N::translate('open object record'),
+                    'ak-help1'         => /*I18N: JS enhanced link ak1 */ I18N::translate('open the article in the Altes Köln Wiki'),
                 ],
             
             'wthb' => [

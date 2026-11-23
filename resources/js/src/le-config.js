@@ -187,7 +187,21 @@ export const getLETargetCfg = (options, getLErecTypes) => {
         help: [
             { n: options.i18n('open-person-dataset'), e: 'a15e8d53-648b-11ef-b615-0242ac104001' },
         ]        
-    },   
+    },
+    "ak": {
+        name: 'Altes Köln - $ID',
+        url: (id, title) => {
+            const base = 'https://altes-koeln.de/wiki/';
+            return mediawikiHandle({ base, title, ref: id });
+        },
+        cname: 'icon-altes-koeln',
+        help: [
+            { n: options.i18n('ak-help1'), e: 'Bayenthal' },
+            { n: options.i18n('mw-help-curid'), e: 'curid:93' },
+            { n: options.i18n('mw-help-oldid'), e: 'Bayenthal|oldid:999' },
+            { n: options.i18n('mw-help-diff'), e: 'diff:111.222' },
+        ]
+    },
 }
 //--- code-snippet end
     return cfg
