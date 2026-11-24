@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-17 18:36+0100\n"
-"PO-Revision-Date: 2026-10-23 07:47+0000\n"
+"PO-Revision-Date: 2026-11-19 17:27+0000\n"
 "Last-Translator: bschwede <bschwede@noreply.codeberg.org>\n"
 "Language-Team: German <https://translate.codeberg.org/projects/wt-modules/"
 "linkenhancer/de/>\n"
@@ -545,10 +545,8 @@ msgid "Refresh Webtrees manual table of contents translations"
 msgstr ""
 "Übersetzungen des Webtrees-Handbuch Inhaltsverzeichnisses aktualisieren"
 
-#, fuzzy
-#| msgid "Update the link index"
 msgid "Update help mapping data"
-msgstr "Link-Index aktualisieren"
+msgstr "Hilfe-Zuordnungsdaten aktualisieren"
 
 msgid "Rebuild the link index incrementally."
 msgstr "Den Link-Index schrittweise neu aufbauen."
@@ -606,6 +604,9 @@ msgid ""
 "Update the route→help-URL mapping from the wt-modules docs site. Hash-based "
 "change detection; only downloads and imports when the data changed."
 msgstr ""
+"Aktualisiere die Zuordnung von Routen zu Hilfe-URLs von der wt-modules-"
+"Dokumentationsseite. Hash-basierte Änderungserkennung; es wird nur dann "
+"heruntergeladen und importiert, wenn sich die Daten geändert haben."
 
 #, fuzzy
 #| msgid "Run even if auto-update is disabled (WTHB_TOC_AUTO_UPDATE=0)."
@@ -614,13 +615,13 @@ msgstr ""
 "Auch dann ausführen, wenn die automatische Aktualisierung deaktiviert ist "
 "(WTHB_TOC_AUTO_UPDATE=0)."
 
-#, fuzzy
-#| msgid "Only clear the cache, no download."
 msgid "Only clear the local cache, no download."
 msgstr "Nur den Cache leeren, kein Download."
 
 msgid "Show current state (applied hash, bundled hash, auto-update toggle)."
 msgstr ""
+"Aktuellen Status anzeigen (angewandter Hash, gebündelter Hash, Schalter für "
+"automatische Aktualisierung)."
 
 #, fuzzy
 #| msgid ""
@@ -1509,7 +1510,7 @@ msgid "%1$s of %2$s assigned"
 msgstr "%1$s von %2$s zugewiesen"
 
 msgid "Last written"
-msgstr ""
+msgstr "Zuletzt geschrieben"
 
 msgid "truncate table before import routes or csv file"
 msgstr "Tabelle leeren vor dem Import der Routen oder einer CSV-Datei"
@@ -1547,16 +1548,18 @@ msgstr ""
 
 msgid "Downloads the latest route→help-URL mapping from the docs site."
 msgstr ""
+"Lädt die aktuellste Zuordnung von Routen zu Hilfe-URLs von der "
+"Dokumentationsseite herunter."
 
 msgid "Feed version"
-msgstr ""
+msgstr "Feed-Version"
 
 msgid "Matches the bundled version."
-msgstr ""
+msgstr "Entspricht der im Modul enthaltenen Version."
 
 #, php-format
 msgid "Newer than the bundled version (bundled: %s)."
-msgstr ""
+msgstr "Neuer als die mitgelieferte Version (im Paket enthalten: %s)."
 
 #, fuzzy
 #| msgid ""
