@@ -444,7 +444,7 @@ class WthbService { // stuff related to webtrees manual link handling
             try {
                 $module_service = new ModuleService();
                 /** @var self::CMM_CLASS $custom_module_manager To avoid IDE warnings */
-                $custom_module_manager = $module_service->findByName((self::CMM_CLASS)::activeModuleName());
+                $custom_module_manager = Registry::container()->get(self::CMM_CLASS);
                 $result = $custom_module_manager !== null;
             } catch (Exception $ex)  {
                 LinkEnhancerModule::log()->debug('CMM not available: ' . $ex->getMessage(), 'WthbService');
