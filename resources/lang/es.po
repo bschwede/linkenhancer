@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: LinkEnhancer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-23 09:49+0200\n"
+"POT-Creation-Date: 2026-11-17 18:36+0100\n"
 "PO-Revision-Date: 2026-10-26 09:01+0000\n"
 "Last-Translator: Iberni2 <iberni2@noreply.codeberg.org>\n"
 "Language-Team: Spanish <https://translate.codeberg.org/projects/wt-modules/"
@@ -541,6 +541,11 @@ msgid "Refresh Webtrees manual table of contents translations"
 msgstr ""
 "Actualizar las traducciones de la tabla de contenido del manual de Webtrees"
 
+#, fuzzy
+#| msgid "Update the link index"
+msgid "Update help mapping data"
+msgstr "Actualizar índice de enlaces"
+
 msgid "Rebuild the link index incrementally."
 msgstr "Actualizar el índice de enlaces progresivamente."
 
@@ -592,6 +597,37 @@ msgid "Validate locally cached WTHB TOC data: schema check + coverage report."
 msgstr ""
 "Validar los datos de la tabla de contenido de WTHB almacenados en caché "
 "localmente: comprobación del esquema e informe de cobertura."
+
+msgid ""
+"Update the route→help-URL mapping from the wt-modules docs site. Hash-based "
+"change detection; only downloads and imports when the data changed."
+msgstr ""
+
+#, fuzzy
+#| msgid "Run even if auto-update is disabled (WTHB_TOC_AUTO_UPDATE=0)."
+msgid "Run even if auto-update is disabled (HELP_MAPPING_AUTO_UPDATE=0)."
+msgstr ""
+"Ejecutar incluso si la actualización automática está desactivada "
+"(WTHB_TOC_AUTO_UPDATE=0)."
+
+#, fuzzy
+#| msgid "Only clear the cache, no download."
+msgid "Only clear the local cache, no download."
+msgstr "Solo borrar la caché, sin descarga."
+
+msgid "Show current state (applied hash, bundled hash, auto-update toggle)."
+msgstr ""
+
+#, fuzzy
+#| msgid ""
+#| "Max. random delay in seconds before refresh (default 30, env "
+#| "WTHB_TOC_JITTER)."
+msgid ""
+"Max. random delay in seconds before refresh (default 30, env "
+"HELP_MAPPING_JITTER)."
+msgstr ""
+"Retraso aleatorio máximo en segundos antes de la actualización (valor "
+"predeterminado 30, variable de entorno WTHB_TOC_JITTER)."
 
 msgid "The link index is out of date."
 msgstr "Índice de enlaces desactualizado."
@@ -1466,6 +1502,9 @@ msgstr "Línea de datos"
 msgid "%1$s of %2$s assigned"
 msgstr "%1$s de %2$s asignados"
 
+msgid "Last written"
+msgstr ""
+
 msgid "truncate table before import routes or csv file"
 msgstr "recortar tabla antes de importar rutas o archivo CSV"
 
@@ -1487,6 +1526,41 @@ msgstr "Archivo CSV de importación"
 msgid "Automatically refresh data table when module is updated"
 msgstr ""
 "Actualizar automáticamente la tabla de datos cuando se actualice el módulo"
+
+#. I18N: %s=list of filenames
+#, fuzzy, php-format
+#| msgid ""
+#| "Base URL of the table of contents data (%s). Leave empty to use the built-"
+#| "in default. Useful for testing against a local server."
+msgid ""
+"Base URL of the help-mapping data (%s). Leave empty to use the built-in "
+"default. Useful for testing against a local server."
+msgstr ""
+"URL base de los datos de la tabla de contenido ( %s ). Déjelo vacío para "
+"usar la configuración predeterminada. Útil para realizar pruebas en un "
+"servidor local."
+
+msgid "Downloads the latest route→help-URL mapping from the docs site."
+msgstr ""
+
+msgid "Feed version"
+msgstr ""
+
+msgid "Matches the bundled version."
+msgstr ""
+
+#, php-format
+msgid "Newer than the bundled version (bundled: %s)."
+msgstr ""
+
+#, fuzzy
+#| msgid ""
+#| "No table of contents data is cached yet. Run the \"%s\" command to "
+#| "download it."
+msgid "No feed data cached yet. Use the button above to download it."
+msgstr ""
+"Aún no se ha almacenado en caché ningún dato de la tabla de contenido. "
+"Ejecute el comando \" %s \" para descargarlo."
 
 msgid ""
 "This renumbers the records whose XREF collides with another family tree, and "

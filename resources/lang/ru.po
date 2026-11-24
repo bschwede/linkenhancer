@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: modules_v 4\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-23 09:49+0200\n"
+"POT-Creation-Date: 2026-11-17 18:36+0100\n"
 "PO-Revision-Date: 2026-09-27 16:25+0000\n"
 "Last-Translator: Xapitonov <xapitonov@noreply.codeberg.org>\n"
 "Language-Team: Russian <https://translate.codeberg.org/projects/wt-modules/"
@@ -540,6 +540,11 @@ msgstr "Обновить индекс UID"
 msgid "Refresh Webtrees manual table of contents translations"
 msgstr ""
 
+#, fuzzy
+#| msgid "Update the link index"
+msgid "Update help mapping data"
+msgstr "Обновить индекс ссылок"
+
 msgid "Rebuild the link index incrementally."
 msgstr "Перестроить индекс ссылок поэтапно."
 
@@ -581,6 +586,25 @@ msgid ""
 msgstr ""
 
 msgid "Validate locally cached WTHB TOC data: schema check + coverage report."
+msgstr ""
+
+msgid ""
+"Update the route→help-URL mapping from the wt-modules docs site. Hash-based "
+"change detection; only downloads and imports when the data changed."
+msgstr ""
+
+msgid "Run even if auto-update is disabled (HELP_MAPPING_AUTO_UPDATE=0)."
+msgstr ""
+
+msgid "Only clear the local cache, no download."
+msgstr ""
+
+msgid "Show current state (applied hash, bundled hash, auto-update toggle)."
+msgstr ""
+
+msgid ""
+"Max. random delay in seconds before refresh (default 30, env "
+"HELP_MAPPING_JITTER)."
 msgstr ""
 
 msgid "The link index is out of date."
@@ -1438,6 +1462,9 @@ msgstr "Строки данных"
 msgid "%1$s of %2$s assigned"
 msgstr "Назначено: %1$s из %2$s"
 
+msgid "Last written"
+msgstr ""
+
 msgid "truncate table before import routes or csv file"
 msgstr "очистить таблицу перед импортом маршрутов или CSV-файла"
 
@@ -1458,6 +1485,29 @@ msgstr "Файл импорта CSV"
 
 msgid "Automatically refresh data table when module is updated"
 msgstr "Автоматически обновлять таблицу данных при обновлении модуля"
+
+#. I18N: %s=list of filenames
+#, php-format
+msgid ""
+"Base URL of the help-mapping data (%s). Leave empty to use the built-in "
+"default. Useful for testing against a local server."
+msgstr ""
+
+msgid "Downloads the latest route→help-URL mapping from the docs site."
+msgstr ""
+
+msgid "Feed version"
+msgstr ""
+
+msgid "Matches the bundled version."
+msgstr ""
+
+#, php-format
+msgid "Newer than the bundled version (bundled: %s)."
+msgstr ""
+
+msgid "No feed data cached yet. Use the button above to download it."
+msgstr ""
 
 msgid ""
 "This renumbers the records whose XREF collides with another family tree, and "
