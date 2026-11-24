@@ -103,7 +103,7 @@ function makeIdSwitch(document, i18n, name, uidActive = true) {
         sync()
     }
     const wrap = makeEl(document, "div", { class: "wt-ref-uidswitch" },
-        makeEl(document, "div", { role: "radiogroup", "aria-label": i18n("Identifier") },
+        makeEl(document, "div", { role: "radiogroup", "aria-label": i18n("Identifier"), class: (uidActive ?  'd-block' : 'd-none') },
             makeEl(document, "label", { class: "form-check" }, idXref, makeEl(document, "span", { text: "XREF" })),
             makeEl(document, "label", { class: "form-check" }, idUid, makeEl(document, "span", { text: "UID" }))),
         uidSelect)
@@ -134,7 +134,7 @@ function findRefAt(line, col) {
 function buildLinkForm(document, i18n, container, cfg, existing) {
     const menu = buildLinkMenu(getLETargetCfg(cfg, getLErecTypes), getLErecTypes())
     // shared "Reference" label, target-specific term substituted
-    const refLabel = i18n("Reference (%s)").replace("%s", "XREF / UID")
+    const refLabel = i18n("Reference (%s)").replace("%s", (!!cfg.uidActive ? "XREF / UID" : "XREF"))
 
     const textInput = makeEl(document, "input", { type: "text", class: "form-control", placeholder: i18n("Link text") })
     const modeEnh = makeEl(document, "input", { type: "radio", name: "refmode", value: "enh", checked: true })
@@ -329,7 +329,7 @@ function buildLinkForm(document, i18n, container, cfg, existing) {
  */
 function buildImageForm(document, i18n, container, cfg, existing) {
     // shared "Reference" label, target-specific term substituted (2b)
-    const refLabel = i18n("Reference (%s)").replace("%s", "XREF / UID")
+    const refLabel = i18n("Reference (%s)").replace("%s", (!!cfg.uidActive ? "XREF / UID" : "XREF") )
     const altInput = makeEl(document, "input", { type: "text", class: "form-control", required: true, placeholder: i18n("Alt text") })
     const kindMedia = makeEl(document, "input", { type: "radio", name: "imgkind", value: "media", checked: true })
     const kindPublic = makeEl(document, "input", { type: "radio", name: "imgkind", value: "public" })
