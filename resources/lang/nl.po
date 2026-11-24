@@ -5,7 +5,7 @@ msgstr ""
 "Project-Id-Version: LinkEnhancer\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-11-17 18:36+0100\n"
-"PO-Revision-Date: 2026-10-26 06:27+0000\n"
+"PO-Revision-Date: 2026-11-22 06:27+0000\n"
 "Last-Translator: TheDutchJewel <thedutchjewel@noreply.codeberg.org>\n"
 "Language-Team: Dutch <https://translate.codeberg.org/projects/wt-modules/"
 "linkenhancer/nl/>\n"
@@ -536,10 +536,8 @@ msgstr "UID-index bijwerken"
 msgid "Refresh Webtrees manual table of contents translations"
 msgstr "Vertalingen van de inhoudsopgave van de webtrees-handleiding bijwerken"
 
-#, fuzzy
-#| msgid "Update the link index"
 msgid "Update help mapping data"
-msgstr "De linkindex bijwerken"
+msgstr "Help-koppelingen bijwerken"
 
 msgid "Rebuild the link index incrementally."
 msgstr "Bouw de linkindex stapsgewijs opnieuw op."
@@ -596,32 +594,29 @@ msgid ""
 "Update the route→help-URL mapping from the wt-modules docs site. Hash-based "
 "change detection; only downloads and imports when the data changed."
 msgstr ""
+"Werk de route→Help-URL-koppelingen bij vanaf de wt-modules-documentatiesite. "
+"Op hash gebaseerde wijzigingsdetectie; er wordt alleen gedownload en "
+"geïmporteerd wanneer de gegevens zijn gewijzigd."
 
-#, fuzzy
-#| msgid "Run even if auto-update is disabled (WTHB_TOC_AUTO_UPDATE=0)."
 msgid "Run even if auto-update is disabled (HELP_MAPPING_AUTO_UPDATE=0)."
 msgstr ""
 "Ook uitvoeren als automatisch bijwerken is uitgeschakeld "
-"(WTHB_TOC_AUTO_UPDATE=0)."
+"(HELP_MAPPING_AUTO_UPDATE=0)."
 
-#, fuzzy
-#| msgid "Only clear the cache, no download."
 msgid "Only clear the local cache, no download."
-msgstr "Alleen de cache wissen, niet downloaden."
+msgstr "Alleen de lokale cache wissen, niet downloaden."
 
 msgid "Show current state (applied hash, bundled hash, auto-update toggle)."
 msgstr ""
+"Toon huidige status (toegepaste hash, meegeleverde hash, schakelaar voor "
+"automatisch bijwerken)."
 
-#, fuzzy
-#| msgid ""
-#| "Max. random delay in seconds before refresh (default 30, env "
-#| "WTHB_TOC_JITTER)."
 msgid ""
 "Max. random delay in seconds before refresh (default 30, env "
 "HELP_MAPPING_JITTER)."
 msgstr ""
 "Max. willekeurige vertraging in seconden vóór bijwerken (standaard 30, "
-"omgevingsvariabele WTHB_TOC_JITTER)."
+"omgevingsvariabele HELP_MAPPING_JITTER)."
 
 msgid "The link index is out of date."
 msgstr "De linkindex is verouderd."
@@ -1490,7 +1485,7 @@ msgid "%1$s of %2$s assigned"
 msgstr "%1$s van %2$s toegewezen"
 
 msgid "Last written"
-msgstr ""
+msgstr "Laatst geschreven"
 
 msgid "truncate table before import routes or csv file"
 msgstr "tabel afkappen vóór het importeren van routes of CSV-bestand"
@@ -1515,39 +1510,34 @@ msgstr ""
 "De gegevenstabel automatisch vernieuwen wanneer de module wordt bijgewerkt"
 
 #. I18N: %s=list of filenames
-#, fuzzy, php-format
-#| msgid ""
-#| "Base URL of the table of contents data (%s). Leave empty to use the built-"
-#| "in default. Useful for testing against a local server."
+#, php-format
 msgid ""
 "Base URL of the help-mapping data (%s). Leave empty to use the built-in "
 "default. Useful for testing against a local server."
 msgstr ""
-"Basis-URL van de inhoudsopgavegegevens (%s). Laat dit veld leeg om de "
+"Basis-URL van de Help-koppelgegevens (%s). Laat dit veld leeg om de "
 "ingebouwde standaardwaarde te gebruiken. Handig voor tests met een lokale "
 "server."
 
 msgid "Downloads the latest route→help-URL mapping from the docs site."
 msgstr ""
+"Downloadt de meest recente route→Help-URL-koppelingen vanaf de "
+"documentatiesite."
 
 msgid "Feed version"
-msgstr ""
+msgstr "Feedversie"
 
 msgid "Matches the bundled version."
-msgstr ""
+msgstr "Komt overeen met de versie in de module."
 
 #, php-format
 msgid "Newer than the bundled version (bundled: %s)."
-msgstr ""
+msgstr "Nieuwer dan de versie in de module (moduleversie: %s)."
 
-#, fuzzy
-#| msgid ""
-#| "No table of contents data is cached yet. Run the \"%s\" command to "
-#| "download it."
 msgid "No feed data cached yet. Use the button above to download it."
 msgstr ""
-"Er zijn nog geen inhoudsopgavegegevens in de cache opgeslagen. Voer de "
-"opdracht '%s' uit om deze te downloaden."
+"Er zijn nog geen feedgegevens in de cache opgeslagen. Gebruik de knop "
+"hierboven om deze te downloaden."
 
 msgid ""
 "This renumbers the records whose XREF collides with another family tree, and "
