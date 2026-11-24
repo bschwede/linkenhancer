@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-23 09:49+0200\n"
+"POT-Creation-Date: 2026-11-17 18:36+0100\n"
 "PO-Revision-Date: 2026-03-28 03:57+0000\n"
 "Last-Translator: RickM <rickm@noreply.codeberg.org>\n"
 "Language-Team: English (Australia) <https://translate.codeberg.org/projects/"
@@ -518,6 +518,9 @@ msgstr ""
 msgid "Refresh Webtrees manual table of contents translations"
 msgstr ""
 
+msgid "Update help mapping data"
+msgstr ""
+
 msgid "Rebuild the link index incrementally."
 msgstr ""
 
@@ -559,6 +562,25 @@ msgid ""
 msgstr ""
 
 msgid "Validate locally cached WTHB TOC data: schema check + coverage report."
+msgstr ""
+
+msgid ""
+"Update the route→help-URL mapping from the wt-modules docs site. Hash-based "
+"change detection; only downloads and imports when the data changed."
+msgstr ""
+
+msgid "Run even if auto-update is disabled (HELP_MAPPING_AUTO_UPDATE=0)."
+msgstr ""
+
+msgid "Only clear the local cache, no download."
+msgstr ""
+
+msgid "Show current state (applied hash, bundled hash, auto-update toggle)."
+msgstr ""
+
+msgid ""
+"Max. random delay in seconds before refresh (default 30, env "
+"HELP_MAPPING_JITTER)."
 msgstr ""
 
 msgid "The link index is out of date."
@@ -1307,6 +1329,9 @@ msgstr ""
 msgid "%1$s of %2$s assigned"
 msgstr ""
 
+msgid "Last written"
+msgstr ""
+
 msgid "truncate table before import routes or csv file"
 msgstr ""
 
@@ -1326,6 +1351,29 @@ msgid "CSV import file"
 msgstr ""
 
 msgid "Automatically refresh data table when module is updated"
+msgstr ""
+
+#. I18N: %s=list of filenames
+#, php-format
+msgid ""
+"Base URL of the help-mapping data (%s). Leave empty to use the built-in "
+"default. Useful for testing against a local server."
+msgstr ""
+
+msgid "Downloads the latest route→help-URL mapping from the docs site."
+msgstr ""
+
+msgid "Feed version"
+msgstr ""
+
+msgid "Matches the bundled version."
+msgstr ""
+
+#, php-format
+msgid "Newer than the bundled version (bundled: %s)."
+msgstr ""
+
+msgid "No feed data cached yet. Use the button above to download it."
 msgstr ""
 
 msgid ""

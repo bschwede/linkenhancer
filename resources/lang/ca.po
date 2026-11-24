@@ -4,8 +4,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: LinkEnhancer\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-10-23 09:49+0200\n"
-"PO-Revision-Date: 2026-10-26 09:01+0000\n"
+"POT-Creation-Date: 2026-11-17 18:36+0100\n"
+"PO-Revision-Date: 2026-11-24 08:27+0000\n"
 "Last-Translator: Iberni2 <iberni2@noreply.codeberg.org>\n"
 "Language-Team: Catalan <https://translate.codeberg.org/projects/wt-modules/"
 "linkenhancer/ca/>\n"
@@ -539,6 +539,9 @@ msgstr "Actualitza l'índex UID"
 msgid "Refresh Webtrees manual table of contents translations"
 msgstr "Actualitza les traduccions de l'índex del manual de Webtrees"
 
+msgid "Update help mapping data"
+msgstr "Actualitza l'índex dels enllaços d'ajuda"
+
 msgid "Rebuild the link index incrementally."
 msgstr "Reconstrueix l'índex d'enllaç de manera incremental."
 
@@ -590,6 +593,34 @@ msgid "Validate locally cached WTHB TOC data: schema check + coverage report."
 msgstr ""
 "Valida les dades de la taula de continguts (TOC) de WTHB emmagatzemades "
 "localment: comprovació de l'esquema i informe de cobertura."
+
+msgid ""
+"Update the route→help-URL mapping from the wt-modules docs site. Hash-based "
+"change detection; only downloads and imports when the data changed."
+msgstr ""
+"Actualitza la correspondència de rutes→URL d'ajuda des del lloc de "
+"documentació de wt-modules. Detecció de canvis basada en hash; només "
+"descarrega i importa quan les dades hagin canviat."
+
+msgid "Run even if auto-update is disabled (HELP_MAPPING_AUTO_UPDATE=0)."
+msgstr ""
+"Executa-ho encara que l'actualització automàtica estiga desactivada "
+"(HELP_MAPPING_AUTO_UPDATE=0)."
+
+msgid "Only clear the local cache, no download."
+msgstr "Només esborra la memòria cau local, sense cap descàrrega."
+
+msgid "Show current state (applied hash, bundled hash, auto-update toggle)."
+msgstr ""
+"Mostra l'estat actual (hash aplicat, hash agrupat, commutador "
+"d'actualització automàtica)."
+
+msgid ""
+"Max. random delay in seconds before refresh (default 30, env "
+"HELP_MAPPING_JITTER)."
+msgstr ""
+"Retard aleatori màxim, en segons, abans de l'actualització (per defecte: 30; "
+"variable d'entorn HELP_MAPPING_JITTER)."
 
 msgid "The link index is out of date."
 msgstr "L'índex d'enllaços està desactualitzat."
@@ -1459,6 +1490,9 @@ msgstr "Línia de dades"
 msgid "%1$s of %2$s assigned"
 msgstr "%1$s de %2$s assignats"
 
+msgid "Last written"
+msgstr "Darrera escriptura"
+
 msgid "truncate table before import routes or csv file"
 msgstr "retallar tabla abans d'importar rutes o arxiu CSV"
 
@@ -1481,11 +1515,40 @@ msgid "Automatically refresh data table when module is updated"
 msgstr ""
 "Actualitzar automàticament la taula de dades quan s'actualitza el mòdul"
 
+#. I18N: %s=list of filenames
+#, php-format
+msgid ""
+"Base URL of the help-mapping data (%s). Leave empty to use the built-in "
+"default. Useful for testing against a local server."
+msgstr ""
+"URL base de les dades de mapatge de l'ajuda (%s). Deixeu aquest camp buit "
+"per a utilitzar el valor predeterminat incorporat. Útil per a fer proves amb "
+"un servidor local."
+
+msgid "Downloads the latest route→help-URL mapping from the docs site."
+msgstr ""
+"Descarrega la darrera mapatge de ruta→URL d'ajuda del lloc de documentació."
+
+msgid "Feed version"
+msgstr "Versió del fluix"
+
+msgid "Matches the bundled version."
+msgstr "Coincideix amb la versió inclosa."
+
+#, php-format
+msgid "Newer than the bundled version (bundled: %s)."
+msgstr "Més recent que la versió inclosa (inclosa: %s)."
+
+msgid "No feed data cached yet. Use the button above to download it."
+msgstr ""
+"Les dades de la taula de continguts encara no estan a la memòria cau. Feu "
+"servir el botó \"%s\" de dalt per descarregar-lo."
+
 msgid ""
 "This renumbers the records whose XREF collides with another family tree, and "
 "keeps the linkenhancer links and the le_* index in sync."
 msgstr ""
-"Això renumera els registres els XREF dels quals xoquen amb un altre arbre "
+"Torna a numerar els registres els XREF dels quals xoquen amb un altre arbre "
 "genealògic, i manté en sincronització els enllaços LinkEnhancer i l'índex "
 "le_*."
 
