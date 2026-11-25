@@ -81,7 +81,7 @@ export const buildMenuHtml = (cfg, locationHref) => {
         const html = cfg.admin_settings
             .map(({ url, title }) =>
                 !locationHref.startsWith(url) ?
-                `<a class="dropdown-item menu-wthb" role="menuitem" class="le-admin-link" href="${url}"><i class="fa-solid fa-wrench fa-fw"></i>&nbsp;${title}</a>`
+                `<a class="dropdown-item menu-wthb le-admin-link" role="menuitem" href="${url}"><i class="fa-solid fa-wrench fa-fw"></i>&nbsp;${title}</a>`
                 : ''
             )
             .join("\n");
