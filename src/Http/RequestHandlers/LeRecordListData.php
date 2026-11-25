@@ -213,6 +213,7 @@ final class LeRecordListData implements RequestHandlerInterface
                 $byTable[$def['table']]['subtypes'][] = $t;
             }
         }
+        /** @var array<string, array{table: string, prefix: string, subtypes: list<string>}> $byTable */
         return array_values($byTable);
     }
 

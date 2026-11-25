@@ -212,7 +212,7 @@ final class LeImageRenderer implements NodeRendererInterface, XmlNodeRendererInt
                     $count = count($displayable);
                     $err = ($count === 0)
                         ? /*I18N: MD img error crossreference */ I18N::translate("There is no image file available for display.") . " - XREF $xref"
-                        : /*I18N: MD img error index out of bounds, %d=index %d=count %s=xref */ I18N::translate("Image %d is not available (only %d) - XREF %s", $img_index, $count, $xref);
+                        : /*I18N: MD img error index out of bounds, %d=index %d=count %s=xref */ I18N::translate("Image %d is not available (only %d) - XREF %s", (string) $img_index, (string) $count, $xref);
                     return view($this->module->name() . '::error-img-svg', [
                         'text' => $err,
                         'classnames' => $classnames,
