@@ -43,8 +43,7 @@ export const getLETargetCfg = (options, getLErecTypes) => {
             const base = `https://${subdomain}.wikipedia.org/wiki/`;
             const ref = parts.slice(1).join('/');
 
-
-            return mediawikiHandle({ base, title: `${title} (${subdomain}) - $ID`, ref})
+            return mediawikiHandle({ base, title: `${title} - $ID (${subdomain})`, ref, i18n: options.i18n.bind(options) })
         },
         cname: 'icon-wp',
         help: [
@@ -87,7 +86,7 @@ export const getLETargetCfg = (options, getLErecTypes) => {
         name: 'GenWiki - $ID',
         url: (id, title) => {
             const base = 'https://wiki.genealogy.net/';
-            return mediawikiHandle({ base, title, ref: id });
+            return mediawikiHandle({ base, title, ref: id, i18n: options.i18n.bind(options) });
         },
         cname: 'icon-compgen',
         help: [
@@ -192,7 +191,7 @@ export const getLETargetCfg = (options, getLErecTypes) => {
         name: 'Altes Köln - $ID',
         url: (id, title) => {
             const base = 'https://altes-koeln.de/wiki/';
-            return mediawikiHandle({ base, title, ref: id });
+            return mediawikiHandle({ base, title, ref: id, i18n: options.i18n.bind(options) });
         },
         cname: 'icon-altes-koeln',
         help: [

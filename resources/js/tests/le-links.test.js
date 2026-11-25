@@ -41,22 +41,22 @@ describe("external link types", () => {
         {
             key: "wp",
             param: "de/curid:1234",
-            expected: "de.wikipedia.org/?curid=1234"
+            expected: "de.wikipedia.org/wiki/?curid=1234"
         },
         {
             key: "wp",
             param: "de/Webtrees|curid:1234",
-            expected: "de.wikipedia.org/?curid=1234"
+            expected: "de.wikipedia.org/wiki/?curid=1234"
         },
         {
             key: "wp",
             param: "de/curid:1234|oldid:999",
-            expected: "de.wikipedia.org/?curid=1234&oldid=999"
+            expected: "de.wikipedia.org/wiki/?curid=1234&oldid=999"
         },
         {
             key: "wp",
             param: "de/diff:111.222",
-            expected: "de.wikipedia.org/?diff=111%7C222"
+            expected: "de.wikipedia.org/wiki/?diff=111%7C222"
         },
         {
             key: "wp",

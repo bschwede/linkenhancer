@@ -20,15 +20,23 @@ const ID_SEGMENTS = [
 
 const ID_PREFIX = /^(curid|oldid|diff):/;
 
-export const mediawikiHandle = ({ base, title, ref }) => {
+// base = prefix for both the legacy title path ("…/wiki/Title") and the
+//        ID/query path ("…/wiki/?curid=N"); both routes to index.php
+// i18n = the caller's i18n() for the syntax-error message
+export const mediawikiHandle = ({ base, title, ref, i18n }) => {
     let target = mediawikiTarget({ ref });
     if (!target) {
-        return { url: '', title: title + ' - ' + options.i18n('syntax error') + '!' };
+        return { url: '', title: title + ' - ' + i18n('syntax error') + '!' };
     }
+    // $ID resolves to the readable label (id access) or the title itself
+    // (legacy access); resolved here so the raw option (e.g. "de/Title")
+    // never leaks into the title via the processor's fallback replace.
+    const label = target.idish ? target.label : target.titleValue;
+    const resolvedTitle = title.replace(/\$ID/gi, label);
     if (!target.idish) { // legacy title path
-        return { url: base + encodeURIComponent(target.titleValue), title };
+        return { url: base + encodeURIComponent(target.titleValue), title: resolvedTitle };
     }
-    return { url: base + '?' + target.query, title: title.replace(/\$ID/gi, target.label) };
+    return { url: base + '?' + target.query, title: resolvedTitle };
 }
 
 export const mediawikiTarget = ({ ref }) => {
