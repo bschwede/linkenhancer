@@ -103,9 +103,11 @@ describe('openRefDialog', () => {
     })
 
     // mirror the real i18n-mixin (a method reading `this.I18N`) so a lost `this`
-    // binding (e.g. extracting `cfg.i18n` bare) is caught by the tests
+    // binding (e.g. extracting `cfg.i18n` bare) is caught by the tests.
+    // uidActive is enabled so the reference placeholder is the "XREF / UID" form
+    // (the source uses one shared "Reference (%s)" term for both link + image).
     const makeCfg = () => {
-        const cfg = { I18N: {} }
+        const cfg = { I18N: {}, uidActive: true }
         cfg.i18n = function (id) {
             return this.I18N[id] !== undefined ? this.I18N[id] : id
         }
@@ -206,7 +208,7 @@ describe('openRefDialog', () => {
         openRefDialog({ document, editor, cfg: makeCfg(), kind: 'image' })
         const dialog = document.querySelector('.wt-ref-dialog')
         dialog.querySelector('input[placeholder="Alt text"]').value = 'Foto'
-        dialog.querySelector('input[placeholder="Reference (Media XREF)"]').value = 'M1'
+        dialog.querySelector('input[placeholder="Reference (XREF / UID)"]').value = 'M1'
         dialog.querySelector('.btn-primary').click()
         expect(editor.paste.firstCall.args[0]).to.equal('![Foto](#@id=@M1@)')
     })
@@ -216,7 +218,7 @@ describe('openRefDialog', () => {
         openRefDialog({ document, editor, cfg: makeCfg(), kind: 'image' })
         const dialog = document.querySelector('.wt-ref-dialog')
         dialog.querySelector('input[placeholder="Alt text"]').value = 'Foto'
-        dialog.querySelector('input[placeholder="Reference (Media XREF)"]').value = 'M1'
+        dialog.querySelector('input[placeholder="Reference (XREF / UID)"]').value = 'M1'
         dialog.querySelector('input[placeholder="Image #"]').value = '2'
         dialog.querySelector('.btn-primary').click()
         expect(editor.paste.firstCall.args[0]).to.equal('![Foto](#@id=@M1@&img=2)')
@@ -277,7 +279,7 @@ describe('openRefDialog', () => {
     it('hides the whole media/public field (label + input) on a type switch', () => {
         openRefDialog({ document, editor: makeEditor(), cfg: makeCfg(), kind: 'image' })
         const dialog = document.querySelector('.wt-ref-dialog')
-        const mediaField = dialog.querySelector('input[placeholder="Reference (Media XREF)"]').closest('.wt-ref-ident').parentElement
+        const mediaField = dialog.querySelector('input[placeholder="Reference (XREF / UID)"]').closest('.wt-ref-ident').parentElement
         const pubField = dialog.querySelector('input[placeholder="Relative path"]').parentElement
         expect(mediaField.hidden).to.equal(false)
         expect(pubField.hidden).to.equal(true)
@@ -343,7 +345,7 @@ describe('openRefDialog', () => {
         const dialog = document.querySelector('.wt-ref-dialog')
         expect(dialog.querySelector('input[name="imgkind"][value="media"]')).to.not.equal(null)
         expect(dialog.querySelector('input[placeholder="Alt text"]').value).to.equal('Alt')
-        expect(dialog.querySelector('input[placeholder="Reference (Media XREF)"]').value).to.equal('M1')
+        expect(dialog.querySelector('input[placeholder="Reference (XREF / UID)"]').value).to.equal('M1')
     })
 
     it('auto-switches to the link dialog when the caret is on a link (command was insert-image)', () => {
@@ -360,12 +362,12 @@ describe('openRefDialog', () => {
         expect(dialog.querySelector('input[placeholder="Reference (XREF / UID)"]').value).to.equal('X')
     })
 
-    it('image dialog: the media reference label reads "Reference (Media XREF)"', () => {
+    it('image dialog: the media reference label reads "Reference (XREF / UID)"', () => {
         openRefDialog({ document, editor: makeEditor(), cfg: makeCfg(), kind: 'image' })
         const dialog = document.querySelector('.wt-ref-dialog')
-        const xref = dialog.querySelector('input[placeholder="Reference (Media XREF)"]')
+        const xref = dialog.querySelector('input[placeholder="Reference (XREF / UID)"]')
         const lbl = dialog.querySelector('label[for="' + xref.id + '"]')
-        expect(lbl.textContent).to.equal('Reference (Media XREF) *')
+        expect(lbl.textContent).to.equal('Reference (XREF / UID) *')
     })
 
     it('a11y: labels associate via for/id, required fields are marked, radios are a labelled group', () => {
@@ -554,7 +556,7 @@ describe('openRefDialog', () => {
             openRefDialog({ document, editor, cfg: makePickerCfg(), kind: 'image' })
             const dialog = document.querySelector('.wt-ref-dialog')
             dialog.querySelector('input[placeholder="Alt text"]').value = 'Foto'
-            const xref = dialog.querySelector('input[placeholder="Reference (Media XREF)"]')
+            const xref = dialog.querySelector('input[placeholder="Reference (XREF / UID)"]')
             xref.value = 'fo'
             xref.dispatchEvent(new window.Event('input'))
             await waitDebounce()
