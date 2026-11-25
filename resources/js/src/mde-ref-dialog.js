@@ -516,7 +516,7 @@ export function openRefDialog({ document, editor, cfg, kind }) {
     host.style.overflow = "hidden"
 
     let closed = false
-    const remove = () => {
+    const remove = (restoreCaret = true) => {
         if (closed) return
         closed = true
         document.removeEventListener("keydown", onKey, true)
@@ -524,6 +524,14 @@ export function openRefDialog({ document, editor, cfg, kind }) {
         root.remove()
         host.style.overflow = prevOverflow
         if (editor.e && editor.e.focus) editor.e.focus()
+        // when nothing was inserted, the caret must go back to where it was
+        // before the dialog opened: the dialog's input held the selection the
+        // whole time, so merely focusing the editor would collapse the caret
+        // to the top of the document. Restore it from the position captured on
+        // open (not via restoreLastSelection, whose state is clobbered by that
+        // very focus-collapse). On a successful insert the paste already set
+        // the caret, so it is left untouched.
+        if (restoreCaret && editor.setSelection) editor.setSelection(focus, anchor)
     }
     const onKey = (e) => {
         if (e.key === "Escape") {
@@ -532,12 +540,13 @@ export function openRefDialog({ document, editor, cfg, kind }) {
         }
     }
     document.addEventListener("keydown", onKey, true)
-    backdrop.addEventListener("click", remove)
-    cancelBtn.addEventListener("click", remove)
+    backdrop.addEventListener("click", () => remove())
+    cancelBtn.addEventListener("click", () => remove())
     okBtn.addEventListener("click", () => {
         const md = read()
-        if (md != null && repAnchor && repFocus) editor.paste(md, repAnchor, repFocus)
-        remove()
+        const didPaste = md != null && repAnchor && repFocus
+        if (didPaste) editor.paste(md, repAnchor, repFocus)
+        remove(!didPaste)
     })
 
     const first = root.querySelector("input, select, textarea")

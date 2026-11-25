@@ -127,6 +127,42 @@ describe('openRefDialog', () => {
         expect(document.querySelector('.wt-ref-dialog')).to.equal(null)
     })
 
+    it('cancel: restores the caret to its pre-dialog position (no insert)', () => {
+        const editor = {
+            e: document.getElementById('ed'),
+            lines: ['a', 'bc'],
+            getSelection: sinon.stub().returns({ row: 1, col: 1 }),
+            setSelection: sinon.stub(),
+            paste: sinon.stub()
+        }
+        openRefDialog({ document, editor, cfg: makeCfg(), kind: 'link' })
+        const dialog = document.querySelector('.wt-ref-dialog')
+        dialog.querySelector('.btn-secondary').click() // Cancel
+
+        expect(editor.paste.called).to.equal(false)
+        expect(editor.setSelection.calledOnce).to.equal(true)
+        expect(editor.setSelection.firstCall.args).to.deep.equal([{ row: 1, col: 1 }, { row: 1, col: 1 }])
+        expect(document.querySelector('.wt-ref-dialog')).to.equal(null)
+    })
+
+    it('OK with a valid insert: leaves the caret where the paste put it (no restore)', () => {
+        const editor = {
+            e: document.getElementById('ed'),
+            lines: ['a'],
+            getSelection: sinon.stub().returns({ row: 0, col: 0 }),
+            setSelection: sinon.stub(),
+            paste: sinon.stub()
+        }
+        openRefDialog({ document, editor, cfg: makeCfg(), kind: 'link' })
+        const dialog = document.querySelector('.wt-ref-dialog')
+        dialog.querySelector('input[placeholder="Link text"]').value = 'Mein Link'
+        dialog.querySelector('input[placeholder="Reference (XREF / UID)"]').value = 'INDI1'
+        dialog.querySelector('.btn-primary').click() // OK
+
+        expect(editor.paste.calledOnce).to.equal(true)
+        expect(editor.setSelection.called).to.equal(false)
+    })
+
     it('locks the host (editor modal) scroll while open and restores it on close', () => {
         // webtrees 2.3: the editor modal is the scroll container behind the
         // fixed backdrop - it must be locked while the reference dialog is open
