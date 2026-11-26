@@ -102,12 +102,26 @@ function makeIdSwitch(document, i18n, name, uidActive = true) {
         uidSelect.replaceChildren(...arr.map(u => makeEl(document, "option", { value: u, text: u })))
         sync()
     }
+    // programmatic selection (auto-mode). A programmatic .checked does not fire
+    // "change", so sync() is called explicitly to show/hide the UID selector.
+    const selectXref = () => {
+        idXref.checked = true
+        idUid.checked = false
+        sync()
+    }
+    const selectUid = (value) => {
+        if (idUid.disabled) { selectXref(); return }
+        idUid.checked = true
+        idXref.checked = false
+        if (value && [...uidSelect.options].some(o => o.value === value)) uidSelect.value = value
+        sync()
+    }
     const wrap = makeEl(document, "div", { class: "wt-ref-uidswitch" },
         makeEl(document, "div", { role: "radiogroup", "aria-label": i18n("Identifier"), class: (uidActive ?  'd-block' : 'd-none') },
             makeEl(document, "label", { class: "form-check" }, idXref, makeEl(document, "span", { text: "XREF" })),
             makeEl(document, "label", { class: "form-check" }, idUid, makeEl(document, "span", { text: "UID" }))),
         uidSelect)
-    return { wrap, setUids, chosen: (fallback) => (idUid.checked && uidSelect.value) ? uidSelect.value : fallback }
+    return { wrap, setUids, selectUid, selectXref, chosen: (fallback) => (idUid.checked && uidSelect.value) ? uidSelect.value : fallback }
 }
 
 /**
@@ -168,10 +182,19 @@ function buildLinkForm(document, i18n, container, cfg, existing) {
             // dropdown + status to the input's parent = this wrapper)
             const identWrap = makeEl(document, "div", { class: "wt-ref-ident" }, xrefInput)
             identWrap.append(idSwitch.wrap)
+            // explicit "look up identifier" button: forces an exact ?id= lookup,
+            // falling back to a ?q= text search (dropdown). Placed in the label
+            // row so it stays clear of the picker's absolutely-positioned overlay.
+            const lookupBtn = makeEl(document, "button", {
+                type: "button", class: "btn btn-sm btn-outline-secondary wt-ref-lookup",
+                "aria-label": i18n("Look up identifier"), title: i18n("Look up identifier")
+            }, makeEl(document, "i", { class: "fa-solid fa-magnifying-glass", "aria-hidden": "true" }))
+            const refLabelRow = makeEl(document, "div", { class: "d-flex justify-content-between align-items-center" },
+                label(document, i18n, refLabel, true, xrefInput), lookupBtn)
             // most-edited values first (XREF, tree); the rarely-changed record
             // type (default "auto") and the optional diagram link go last
             rowEl.append(
-                label(document, i18n, refLabel, true, xrefInput), identWrap,
+                refLabelRow, identWrap,
                 label(document, i18n, "Tree", false, treeInput), treeInput,
                 label(document, i18n, "Record type", false, typeSel), typeSel,
                 makeEl(document, "label", { class: "form-check" }, diaChk, makeEl(document, "span", { text: i18n("Interactive tree") }))
@@ -180,15 +203,26 @@ function buildLinkForm(document, i18n, container, cfg, existing) {
             // appends its dropdown + status to the input's parent = identWrap);
             // searches the tree from the "Tree" field (cross-tree, fallback =
             // current tree); the typed value stays the source of truth
+            // auto-mode: after each resolution store the resolved UIDs and pick
+            // the matching XREF/UID radio - UID when the field holds one of the
+            // resolved UIDs, else XREF (after a dropdown pick the field holds the
+            // XREF, so XREF is selected). Runs on both pick and resolve.
+            const applyPickerState = (r) => {
+                idSwitch.setUids(r.uids)
+                const v = normalizeId(xrefInput.value)
+                if (r.resolved && v && (r.uids || []).includes(v)) idSwitch.selectUid(v)
+                else idSwitch.selectXref()
+            }
             row.picker = attachRefPicker({
                 document, input: xrefInput, i18n,
                 fetcher: (q, { id } = {}) => fetchRefList(document, cfg.record_list, cfg.tree, treeInput.value.trim(), {
                     ...(typeSel.value ? { type: typeSel.value } : {}),
                     ...(id !== undefined ? { id } : { q })
                 }),
-                onSelect: r => idSwitch.setUids(r.uids),
-                onResolveState: r => idSwitch.setUids(r.uids)
+                onSelect: applyPickerState,
+                onResolveState: applyPickerState
             })
+            lookupBtn.addEventListener("click", () => { if (row.picker) row.picker.lookup() })
             // the diagram link is only rendered for individuals (le-link-processor.js:127):
             // checking it forces type "i"; switching away from "i" unchecks it again
             diaChk.addEventListener("change", () => { if (diaChk.checked) typeSel.value = "i" })
@@ -351,13 +385,21 @@ function buildImageForm(document, i18n, container, cfg, existing) {
     // dropdown + status to the input's parent = this wrapper)
     const identWrap = makeEl(document, "div", { class: "wt-ref-ident" }, xrefInput)
     identWrap.append(idSwitch.wrap)
+    // explicit "look up identifier" button: exact ?id= lookup, ?q= text-search
+    // fallback. Placed in the label row, clear of the picker overlay.
+    const lookupBtn = makeEl(document, "button", {
+        type: "button", class: "btn btn-sm btn-outline-secondary wt-ref-lookup",
+        "aria-label": i18n("Look up identifier"), title: i18n("Look up identifier")
+    }, makeEl(document, "i", { class: "fa-solid fa-magnifying-glass", "aria-hidden": "true" }))
+    const refLabelRow = makeEl(document, "div", { class: "d-flex justify-content-between align-items-center" },
+        label(document, i18n, refLabel, true, xrefInput), lookupBtn)
 
     const kind = () => (kindStd.checked ? "std" : kindPublic.checked ? "public" : "media")
     // each (label + input) is wrapped so the WHOLE field hides on a type
     // switch; width/height/classes only apply to the enhanced (media/public)
     // <img> - the plain "std" <img> fallback (LeImageRenderer) ignores them
     const mediaField = makeEl(document, "div", {},
-        label(document, i18n, refLabel, true, xrefInput), identWrap,
+        refLabelRow, identWrap,
         label(document, i18n, "Image #", false, imgInput), imgInput)
     const pubField = makeEl(document, "div", { hidden: true },
         label(document, i18n, "Relative path", true, relpathInput), relpathInput)
@@ -394,14 +436,23 @@ function buildImageForm(document, i18n, container, cfg, existing) {
 
     // attached AFTER the input is in the DOM (it appends its dropdown + hint
     // to the input's parent = the media field)
+    // auto-mode: same as the wt row - store UIDs, pick the matching radio (UID
+    // when the field holds a resolved UID, else XREF). Runs on pick and resolve.
+    const applyMediaState = (r) => {
+        idSwitch.setUids(r.uids)
+        const v = normalizeId(xrefInput.value)
+        if (r.resolved && v && (r.uids || []).includes(v)) idSwitch.selectUid(v)
+        else idSwitch.selectXref()
+    }
     const mediaPicker = attachRefPicker({
         document, input: xrefInput, i18n,
         fetcher: (q, { id } = {}) => fetchRefList(document, cfg.media_list, cfg.tree, cfg.tree, {
             ...(id !== undefined ? { id } : { q })
         }),
-        onSelect: r => idSwitch.setUids(r.uids),
-        onResolveState: r => idSwitch.setUids(r.uids)
+        onSelect: applyMediaState,
+        onResolveState: applyMediaState
     })
+    lookupBtn.addEventListener("click", () => { if (mediaPicker) mediaPicker.lookup() })
 
     if (existing) {
         altInput.value = existing.alt

@@ -611,9 +611,11 @@ describe('openRefDialog', () => {
             expect(ident).to.not.equal(null)
             expect(ident.querySelector('.wt-ref-uidswitch')).to.not.equal(null)      // XREF/UID switch inside
             expect(ident.querySelector('.wt-ref-unresolved-hint')).to.not.equal(null) // status line inside
-            // the reference label sits directly above the ident block (same parent = the row)
+            // the reference label now sits in a flex row (with the lookup button)
+            // that is a sibling of the ident block - both share the row as parent
             const lbl = dialog.querySelector('label[for="' + xref.id + '"]')
-            expect(lbl.parentElement).to.equal(ident.parentElement)
+            expect(lbl.parentElement.parentElement).to.equal(ident.parentElement)
+            expect(lbl.parentElement.querySelector('.wt-ref-lookup')).to.not.equal(null)
         })
 
         it('wt picker: the status line sits directly below the reference input (before the switch)', () => {
@@ -645,6 +647,87 @@ describe('openRefDialog', () => {
             idXref.checked = true
             idXref.dispatchEvent(new window.Event('change'))
             expect(uidSelect.hidden).to.equal(true)
+        })
+
+        it('wt auto-mode on open: a prefilled UID auto-selects the UID radio', async () => {
+            window.fetch = (url) => {
+                const u = new URL(url, 'http://x/')
+                const id = u.searchParams.get('id')
+                const items = id === 'UID1' ? [{ xref: 'I1', name: 'Anna', uids: ['UID1', 'UID2'] }] : []
+                return { ok: true, json: () => Promise.resolve({ items }) }
+            }
+            const editor = { e: document.getElementById('ed'), lines: ['[P](#@wt=@UID1@)'], getSelection: () => ({ row: 0, col: 4 }), paste: sinon.stub() }
+            openRefDialog({ document, editor, cfg: makePickerCfg(), kind: 'link' })
+            const dialog = document.querySelector('.wt-ref-dialog')
+            await tick(10) // let resolve-on-open settle
+            expect(dialog.querySelector('input[value="uid"]').checked).to.equal(true)
+            expect(dialog.querySelector('input[value="xref"]').checked).to.equal(false)
+            expect(dialog.querySelector('.wt-ref-uidswitch select').value).to.equal('UID1')
+            dialog.querySelector('.btn-primary').click()
+            expect(editor.paste.firstCall.args[0]).to.equal('[P](#@wt=@UID1@)')
+        })
+
+        it('wt auto-mode on open: a prefilled XREF keeps the XREF radio selected', async () => {
+            window.fetch = mockFetch
+            const editor = { e: document.getElementById('ed'), lines: ['[P](#@wt=@I1@)'], getSelection: () => ({ row: 0, col: 4 }), paste: sinon.stub() }
+            openRefDialog({ document, editor, cfg: makePickerCfg(), kind: 'link' })
+            const dialog = document.querySelector('.wt-ref-dialog')
+            await tick(10)
+            expect(dialog.querySelector('input[value="xref"]').checked).to.equal(true)
+            expect(dialog.querySelector('input[value="uid"]').checked).to.equal(false)
+        })
+
+        it('wt lookup button: strips @-wrapping and does an exact ?id= lookup (no ?q= fallback)', async () => {
+            const ids = []
+            window.fetch = (url) => {
+                const u = new URL(url, 'http://x/')
+                const id = u.searchParams.get('id')
+                if (id !== null) ids.push(id)
+                const items = id === 'I1' ? [{ xref: 'I1', name: 'Anna', uids: ['u-a'] }] : []
+                return { ok: true, json: () => Promise.resolve({ items }) }
+            }
+            const editor = makeEditor()
+            openRefDialog({ document, editor, cfg: makePickerCfg(), kind: 'link' })
+            const dialog = document.querySelector('.wt-ref-dialog')
+            dialog.querySelector('input[placeholder="Reference (XREF / UID)"]').value = '@I1@'
+            dialog.querySelector('.wt-ref-lookup').click()
+            await tick(10)
+            expect(ids).to.deep.equal(['I1'])
+        })
+
+        it('wt lookup button: falls back to a ?q= text search (dropdown) when not an exact id', async () => {
+            const reqs = []
+            window.fetch = (url) => {
+                const u = new URL(url, 'http://x/')
+                const id = u.searchParams.get('id')
+                const q = u.searchParams.get('q') || ''
+                reqs.push(id !== null ? 'id=' + id : 'q=' + q)
+                const items = id !== null ? [] : (q.indexOf('an') !== -1 ? [{ xref: 'I1', name: 'Anna', uids: ['u-a'] }] : [])
+                return { ok: true, json: () => Promise.resolve({ items }) }
+            }
+            const editor = makeEditor()
+            openRefDialog({ document, editor, cfg: makePickerCfg(), kind: 'link' })
+            const dialog = document.querySelector('.wt-ref-dialog')
+            dialog.querySelector('input[placeholder="Reference (XREF / UID)"]').value = 'an'
+            dialog.querySelector('.wt-ref-lookup').click()
+            await tick(10)
+            expect(reqs).to.deep.equal(['id=an', 'q=an'])
+            const list = dialog.querySelector('.wt-ref-picker__list')
+            expect(list.hidden).to.equal(false)
+            expect(list.children[0].textContent).to.equal('Anna (I1)')
+        })
+
+        it('media lookup button: an exact ?id= lookup resolves a media object (@-stripped)', async () => {
+            window.fetch = mockFetch
+            const editor = makeEditor()
+            openRefDialog({ document, editor, cfg: makePickerCfg(), kind: 'image' })
+            const dialog = document.querySelector('.wt-ref-dialog')
+            const xref = dialog.querySelector('input[placeholder="Reference (XREF / UID)"]')
+            xref.value = '@M1@'
+            dialog.querySelector('.wt-ref-lookup').click()
+            await tick(10)
+            expect(xref.classList.contains('wt-ref-unresolved')).to.equal(false)
+            expect(dialog.querySelector('.wt-ref-unresolved-hint').textContent).to.equal('Foto (M1)')
         })
     })
 })

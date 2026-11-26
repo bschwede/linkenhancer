@@ -134,6 +134,45 @@ describe('attachRefPicker', () => {
         expect(input.classList.contains('wt-ref-unresolved')).to.equal(false)
     })
 
+    it('search() strips @-wrapping before the ?q= text search', async () => {
+        const qs = []
+        attachRefPicker({ document, input, fetcher: q => { qs.push(q); return Promise.resolve([]) }, debounce: 0 })
+        input.value = '@an@'
+        input.dispatchEvent(new window.Event('input'))
+        await tick(5)
+        expect(qs).to.deep.equal(['an'])
+    })
+
+    it('lookup() does an exact ?id= resolve when the value is an exact identifier (no ?q= fallback)', async () => {
+        const calls = []
+        const fetcher = (q, { id } = {}) => {
+            calls.push(id !== undefined ? { id } : { q })
+            return Promise.resolve(id === 'I1' ? [{ xref: 'I1', name: 'Anna', uids: ['u-a'] }] : [])
+        }
+        let state = null
+        const picker = attachRefPicker({ document, input, fetcher, onResolveState: r => { state = r } })
+        input.value = '@I1@'
+        await picker.lookup()
+        expect(state.resolved).to.equal(true)
+        expect(state.uids).to.deep.equal(['u-a'])
+        expect(calls).to.deep.equal([{ id: 'I1' }])
+    })
+
+    it('lookup() falls back to a ?q= text search (dropdown) when the value is not an exact identifier', async () => {
+        const calls = []
+        const fetcher = (q, { id } = {}) => {
+            calls.push(id !== undefined ? { id } : { q })
+            return Promise.resolve(id !== undefined ? [] : (q === 'an' ? [{ xref: 'I1', name: 'Anna', uids: ['u-a'] }] : []))
+        }
+        const picker = attachRefPicker({ document, input, fetcher, debounce: 0 })
+        input.value = 'an'
+        await picker.lookup()
+        expect(calls).to.deep.equal([{ id: 'an' }, { q: 'an' }])
+        const list = document.querySelector('.wt-ref-picker__list')
+        expect(list.hidden).to.equal(false)
+        expect(list.children[0].textContent).to.equal('Anna (I1)')
+    })
+
     it('dispose() removes the dropdown and hint', () => {
         const picker = attachRefPicker({ document, input, fetcher: mockFetcher, debounce: 0 })
         expect(document.querySelector('.wt-ref-picker__list')).to.not.equal(null)

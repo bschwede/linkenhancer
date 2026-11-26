@@ -43,7 +43,7 @@ const DEFAULT_DEBOUNCE = 150
  *     Called after resolve() with the resolution state.
  * @param {(id: string) => string} [p.i18n]
  * @param {number} [p.debounce]
- * @returns {{resolve: () => void, dispose: () => void}}
+ * @returns {{resolve: () => void, lookup: () => void, dispose: () => void}}
  */
 export function attachRefPicker({ document, input, fetcher, onSelect = null, onResolveState = null, i18n = id => id, debounce = DEFAULT_DEBOUNCE }) {
     const list = document.createElement("div")
@@ -129,7 +129,7 @@ export function attachRefPicker({ document, input, fetcher, onSelect = null, onR
     }
 
     async function search() {
-        const q = input.value.trim()
+        const q = normalizeId(input.value)
         if (!q) { close(); setStatus("idle"); return }
         // the value is being (re)typed - any previous resolution is now stale
         setStatus("idle")
@@ -160,17 +160,32 @@ export function attachRefPicker({ document, input, fetcher, onSelect = null, onR
         hint.hidden = kind === "idle"
     }
 
-    async function resolve() {
+    // exact ?id= resolution: applies the status + onResolveState side effects and
+    // returns whether the value resolved, so lookup() can fall back to a text
+    // search. Any @-wrapping in the value is stripped by normalizeId.
+    async function doResolve() {
         const id = normalizeId(input.value)
-        if (!id) { setStatus("idle"); return }
+        if (!id) { setStatus("idle"); return false }
         const seq = ++resolveSeq
         let res = []
         try { res = (await fetcher("", { id })) || [] } catch (e) { res = [] }
-        if (disposed || seq !== resolveSeq) return
+        if (disposed || seq !== resolveSeq) return false
         const ok = res.length > 0
         const uids = ok ? (res[0].uids || []) : []
         if (onResolveState) onResolveState({ resolved: ok, uids, item: ok ? res[0] : null })
         setStatus(ok ? "resolved" : "unresolved", ok ? displayLabel(res[0]) : "")
+        return ok
+    }
+
+    async function resolve() {
+        return doResolve()
+    }
+
+    // explicit user request (the "look up" button): try an exact ?id= resolution
+    // first, then fall back to a ?q= text search (the dropdown) when the value
+    // is not an exact identifier. Both paths strip any @-wrapping (normalizeId).
+    async function lookup() {
+        if (!(await doResolve())) await search()
     }
 
     function onKeyDown(ev) {
@@ -189,6 +204,7 @@ export function attachRefPicker({ document, input, fetcher, onSelect = null, onR
 
     return {
         resolve,
+        lookup,
         dispose() {
             disposed = true
             if (timer) clearTimeout(timer)
