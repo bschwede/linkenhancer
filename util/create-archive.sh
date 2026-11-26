@@ -21,6 +21,8 @@ util/wt-patch/src/*/replacements.sed
 util/wt-patch/patch.log
 util/create-archive.sh
 util/update-po-files.sh
+util/gen-pot.sh
+util/check-pot.sh
 util/convert-po2mo.sh
 util/pre-commit.sh
 util/generate-class-hierarchy.php

@@ -21,6 +21,7 @@
     "build": "npx gulp build",
     "devbuild": "npx gulp devbuild",
     "updatepo": "npx gulp updatepo",
+    "install-hooks": "bash -c 'ln -sf \"$(git rev-parse --show-toplevel)/util/pre-commit.sh\" \"$(git rev-parse --show-toplevel)/.git/hooks/pre-commit\" && echo \"pre-commit hook installed -> .git/hooks/pre-commit\"'",
     "po2php": "npx gulp po2php",
     "syncversion": "npx gulp syncversion",
     "bumpversion": "npx gulp bumpversion",

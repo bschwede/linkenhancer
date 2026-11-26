@@ -20,6 +20,9 @@ if [[ ! -f ../../../vendor/autoload.php ]]; then
     exit 1
 fi
 
+echo "→ i18n POT up-to-date?"
+util/check-pot.sh || exit 1
+
 echo "→ PHPStan..."
 vendor/bin/phpstan analyse -c phpstan.neon --error-format=table || exit 1
 
