@@ -295,7 +295,9 @@ function printReport(r) {
 
 function hasBinary(bin) {
     try {
-        execFileSync('command', ['-v', bin], { stdio: 'pipe' });
+        execFileSync('sh', ['-c', `command -v -- ${JSON.stringify(bin)}`], {
+            stdio: 'pipe',
+        });
         return true;
     } catch {
         return false;
