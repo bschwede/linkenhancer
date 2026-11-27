@@ -102,6 +102,6 @@ for (const r of finalRows) {
     const descCol = r.desc
         .replace(/<a href="([^"]+)">([^<]+)<\/a>/g, '[$2]($1)')
         .replace(/\|/g, '\\|');
-    const syntaxCol = `\`${r.syntax}\``;
+    const syntaxCol = `\`${r.syntax.replace(/\|/g, '\\|')}\``;
     console.log(`| \`${r.key}\` | ${nameCol} | ${syntaxCol} | ${descCol} |`);
 }
