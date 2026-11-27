@@ -21,6 +21,8 @@ util/wt-patch/src/*/replacements.sed
 util/wt-patch/patch.log
 util/create-archive.sh
 util/update-po-files.sh
+util/gen-pot.sh
+util/check-pot.sh
 util/convert-po2mo.sh
 util/pre-commit.sh
 util/generate-class-hierarchy.php
@@ -28,6 +30,8 @@ util/export-le-i18n.php
 util/generate-link-params.mjs
 util/generate-cron-jobs-doc.php
 util/extract-po-json.mjs
+util/gen-pot-xlate.sh
+util/i18n-core-diff.mjs
 util/sync-docs-local.sh
 util/i18n-*.json
 util/le-i18n-*.json

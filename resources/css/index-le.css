@@ -54,6 +54,10 @@ mark.icon-wt-xref { font-weight: bold; } /* xref of actually displayed gedcom re
     background-image:
     url("./icons/wikitree_32x32.png");
 }
+.icon-altes-koeln {
+    background-image:
+        url("./icons/altes-koeln_32x35.png");
+}
 /* display faulty links */
 .icon-error {
     color: red;

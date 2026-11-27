@@ -38,6 +38,31 @@ describe("external link types", () => {
             param: "en/Topic/Subpage",
             expected: "en.wikipedia.org"
         },
+        {
+            key: "wp",
+            param: "de/curid:1234",
+            expected: "de.wikipedia.org/wiki/?curid=1234"
+        },
+        {
+            key: "wp",
+            param: "de/Webtrees|curid:1234",
+            expected: "de.wikipedia.org/wiki/?curid=1234"
+        },
+        {
+            key: "wp",
+            param: "de/curid:1234|oldid:999",
+            expected: "de.wikipedia.org/wiki/?curid=1234&oldid=999"
+        },
+        {
+            key: "wp",
+            param: "de/diff:111.222",
+            expected: "de.wikipedia.org/wiki/?diff=111%7C222"
+        },
+        {
+            key: "wp",
+            param: "de/curid:abc",
+            expected: "about:blank"
+        },
 
         {
             key: "ofb",
@@ -59,6 +84,21 @@ describe("external link types", () => {
             key: "gw",
             param: "Berlin",
             expected: "wiki.genealogy.net"
+        },
+        {
+            key: "gw",
+            param: "curid:1234",
+            expected: "wiki.genealogy.net/?curid=1234"
+        },
+        {
+            key: "gw",
+            param: "Berlin|oldid:999",
+            expected: "wiki.genealogy.net/?oldid=999"
+        },
+        {
+            key: "gw",
+            param: "curid:abc",
+            expected: "about:blank"
         },
 
         {
@@ -158,6 +198,105 @@ describe("external link types", () => {
 
         })
 
+    })
+
+})
+
+
+describe("external link title / aria-label (id access)", () => {
+
+    const options = Object.assign(getLEOptions(), {
+        I18N: {},
+        openInNewTab: true,
+        baseurl: "https://example.org/tree/main",
+        tree: "main",
+        urlmode: "pretty"
+    })
+    const cfg = getLETargetCfg(options, getLErecTypes);
+
+    const render = href => {
+        const dom = new JSDOM(`<body><a id="link" href="${href}">link</a></body>`)
+        processLinks(dom.window.document, cfg, options)
+        return dom.window.document.querySelector("#link")
+    }
+
+    it("wp title+curid keeps the title as label", () => {
+        const link = render("#@wp=de/Webtrees|curid:1234")
+        expect(link.getAttribute("aria-label")).to.equal("Wikipedia - Webtrees (de)")
+    })
+
+    it("wp curid only labels with the id", () => {
+        const link = render("#@wp=de/curid:1234")
+        expect(link.getAttribute("aria-label")).to.equal("Wikipedia - curid=1234 (de)")
+    })
+
+    it("wp legacy title unchanged", () => {
+        const link = render("#@wp=de/Webtrees")
+        expect(link.getAttribute("aria-label")).to.equal("Wikipedia - Webtrees (de)")
+    })
+
+    it("gw title+oldid keeps the title as label", () => {
+        const link = render("#@gw=Berlin|oldid:999")
+        expect(link.getAttribute("aria-label")).to.equal("GenWiki - Berlin")
+    })
+
+    it("gw curid only labels with the id", () => {
+        const link = render("#@gw=curid:1234")
+        expect(link.getAttribute("aria-label")).to.equal("GenWiki - curid=1234")
+    })
+
+    it("gw legacy title unchanged", () => {
+        const link = render("#@gw=Berlin")
+        expect(link.getAttribute("aria-label")).to.equal("GenWiki - Berlin")
+    })
+
+})
+
+
+describe("link target render order", () => {
+
+    const options = Object.assign(getLEOptions(), {
+        I18N: {},
+        openInNewTab: true,
+        baseurl: "https://example.org/tree/main",
+        tree: "main",
+        urlmode: "pretty"
+    })
+    const cfg = getLETargetCfg(options, getLErecTypes);
+
+    const OFB = "dornbirn/BDDBBFB7531C4A2EB0F56852BDD7720F8697A5";
+
+    // the base #link is always filled with the FIRST rendered target
+    const firstRendered = (href, targetOrder) => {
+        const opts = Object.assign({}, options, { targetOrder });
+        const dom = new JSDOM(`<body><a id="link" href="${href}">link</a></body>`)
+        processLinks(dom.window.document, cfg, opts)
+        return dom.window.document.querySelector("#link")
+    }
+
+    it("default order: wp renders before ofb (core order)", () => {
+        const base = firstRendered(`#@wp=de/Article&amp;ofb=${OFB}`, [])
+        expect(base.getAttribute("href")).to.contain("wikipedia.org")
+    })
+
+    it("configured order: ofb before wp", () => {
+        const base = firstRendered(`#@wp=de/Article&amp;ofb=${OFB}`, ["ofb"])
+        expect(base.getAttribute("href")).to.contain("ofb.genealogy.net")
+    })
+
+    it("wt is always rendered first, regardless of configured order", () => {
+        const base = firstRendered("#@wp=de/Article&amp;wt=n@I123@", ["wp"])
+        expect(base.classList.contains("icon-wt-xref")).to.equal(true)
+    })
+
+    it("missing targetOrder falls back to core order", () => {
+        const base = firstRendered(`#@wp=de/Article&amp;ofb=${OFB}`, undefined)
+        expect(base.getAttribute("href")).to.contain("wikipedia.org")
+    })
+
+    it("unknown keys in targetOrder are ignored", () => {
+        const base = firstRendered(`#@wp=de/Article&amp;ofb=${OFB}`, ["nope", "ofb"])
+        expect(base.getAttribute("href")).to.contain("ofb.genealogy.net")
     })
 
 })

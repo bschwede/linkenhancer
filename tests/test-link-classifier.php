@@ -77,6 +77,25 @@ function check(string $name, array $actual, array $expected): void {
     }
 }
 
+// Counts are a class=>int map whose key order is an implementation detail
+// (LINK_CLASSES); compare order-agnostically so the test does not pin it.
+function checkCounts(string $name, array $actual, array $expected): void {
+    global $failures, $total;
+    $total++;
+    $a = $actual;
+    ksort($a);
+    $e = $expected;
+    ksort($e);
+    if ($a === $e) {
+        echo "PASS  {$name}\n";
+    } else {
+        $failures++;
+        echo "FAIL  {$name}\n";
+        echo '  expected: ' . var_export($e, true) . "\n";
+        echo '  actual:   ' . var_export($a, true) . "\n";
+    }
+}
+
 // Expected values are [class, token] pairs in offset order; the snippet
 // (display context) is checked separately.
 $fixtures = [
@@ -222,7 +241,7 @@ foreach ($target_fixtures as $name => [$token, $expected]) {
 // ---------------------------------------------------------------------------
 $gedcom = "0 @I1@ INDI\n1 NOTE see [I2](#@wt=i@I3@tree1) and @I4@\n2 CONT plus @I5@";
 $inventory = XrefsService::classifyGedcomText($gedcom, TextTagCollector::DEFAULT_TAGS, 'INDI');
-check(
+checkCounts(
     'T20 classifyGedcomText counts',
     $inventory['counts'],
     ['ext' => 0, 'pic' => 0, 'xref' => 1, 'classic' => 2, 'other' => 0]
@@ -237,7 +256,7 @@ check(
     ]
 );
 check('T20c classifyGedcomText without links', XrefsService::classifyGedcomText("0 @I1@ INDI\n1 NAME x")['counts'], XrefsService::emptyCounts());
-check(
+checkCounts(
     'T30 pic link with id= parameter is classified as pic',
     XrefsService::classifyGedcomText("0 @I1@ INDI\n1 NOTE see ![pic](#@id=@M1@)", TextTagCollector::DEFAULT_TAGS, 'INDI')['counts'],
     ['ext' => 0, 'pic' => 1, 'xref' => 0, 'classic' => 0, 'other' => 0]
@@ -253,32 +272,32 @@ check(
     XrefsService::classifyGedcomText("0 @I1@ INDI\n1 NOTE @N5@", TextTagCollector::DEFAULT_TAGS, 'INDI')['counts'],
     XrefsService::emptyCounts()
 );
-check(
+checkCounts(
     'F7 NOTE with content before the pointer',
     XrefsService::classifyGedcomText("0 @I1@ INDI\n1 NOTE see @N5@", TextTagCollector::DEFAULT_TAGS, 'INDI')['counts'],
     ['ext' => 0, 'pic' => 0, 'xref' => 0, 'classic' => 1, 'other' => 0]
 );
-check(
+checkCounts(
     'F7 NOTE with content after the pointer',
     XrefsService::classifyGedcomText("0 @I1@ INDI\n1 NOTE @N5@ and more", TextTagCollector::DEFAULT_TAGS, 'INDI')['counts'],
     ['ext' => 0, 'pic' => 0, 'xref' => 0, 'classic' => 1, 'other' => 0]
 );
-check(
+checkCounts(
     'F7 naked TEXT ref stays a link',
     XrefsService::classifyGedcomText("0 @I1@ INDI\n1 TEXT @I2@", TextTagCollector::DEFAULT_TAGS, 'INDI')['counts'],
     ['ext' => 0, 'pic' => 0, 'xref' => 0, 'classic' => 1, 'other' => 0]
 );
-check(
+checkCounts(
     'F7 naked _TODO ref stays a link',
     XrefsService::classifyGedcomText("0 @I1@ INDI\n1 _TODO @I2@", TextTagCollector::DEFAULT_TAGS, 'INDI')['counts'],
     ['ext' => 0, 'pic' => 0, 'xref' => 0, 'classic' => 1, 'other' => 0]
 );
-check(
+checkCounts(
     'F7 shared-note level-0 text is not a pointer',
     XrefsService::classifyGedcomText("0 @N1@ NOTE @I5@", TextTagCollector::DEFAULT_TAGS, 'NOTE')['counts'],
     ['ext' => 0, 'pic' => 0, 'xref' => 0, 'classic' => 1, 'other' => 0]
 );
-check(
+checkCounts(
     'F7 pointer with CONT is classified on the PHP side (known R4 quirk)',
     XrefsService::classifyGedcomText("0 @I1@ INDI\n1 NOTE @N5@\n2 CONT x", TextTagCollector::DEFAULT_TAGS, 'INDI')['counts'],
     ['ext' => 0, 'pic' => 0, 'xref' => 0, 'classic' => 1, 'other' => 0]
@@ -320,7 +339,7 @@ check('T21 empty inventory html', [XrefsService::linkInventoryHtml([])], ['']);
 check(
     'T21b count summary html',
     [XrefsService::linkCountSummary(['ext' => 2, 'pic' => 0, 'xref' => 1, 'classic' => 0, 'other' => 0])],
-    ['<strong>3</strong><div class="text-muted"><small>ext: 2<br/>xref: 1</small></div>']
+    ['<strong>3</strong><div class="text-muted"><small>xref:&nbsp;1<br/>ext:&nbsp;2</small></div>']
 );
 
 // max_links (inventory cap) - semantics: >0 = cap + overflow counter, <=0 = all
@@ -447,7 +466,7 @@ check(
 check(
     'T37f inventory prefixes the tree name for a cross-tree target',
     [XrefsService::linkInventoryHtml([['path' => '', 'class' => 'xref', 'token' => '[see](#@wt=i@I5@other-tree)', 'snippet' => '[see](#@wt=i@I5@other-tree)']], 0, '', $target_linker)],
-    ['<ul class="le-xref-inventory"><li><u>Cross-references (xref: 1)</u><ol><li><code><strong>[see](#@wt=i@I5@other-tree)</strong></code><div class="le-target-links"><span class="le-cross-ref" title="Cross-reference">↪</span> <a href="/tree/t2/individual/I5">other-tree: Cross Person</a></div></li></ol></li></ul>']
+    ['<ul class="le-xref-inventory"><li><u>Cross-references (xref: 1)</u><ol><li><code><strong>[see](#@wt=i@I5@other-tree)</strong></code><div class="le-target-links"><span class="le-cross-ref" title="Cross-reference">↪</span> <span class="text-muted small">other-tree: </span> <a href="/tree/t2/individual/I5">Cross Person</a></div></li></ol></li></ul>']
 );
 check(
     'T37g inventory no reference links when the linker is null (default)',
@@ -529,7 +548,7 @@ $ambiguous_4 = static function (string $id, ?string $tree): ?array {
 check(
     'T51a a missing UID target found in other trees is shown as not-unique with links (<= 3)',
     [XrefsService::linkInventoryHtml([['path' => '', 'class' => 'xref', 'token' => '[see](#@wt=@aaaaaaaaaaaaaaaaaaaa@)', 'snippet' => '[see](#@wt=@aaaaaaaaaaaaaaaaaaaa@)']], 0, '', $target_linker, false, $ambiguous_2)],
-    ['<ul class="le-xref-inventory"><li><u>Cross-references (xref: 1)</u><ol><li><code><strong>[see](#@wt=@aaaaaaaaaaaaaaaaaaaa@)</strong></code><div class="le-target-links"><span class="le-target-ambiguous" title="target not unique - 2 matches in other trees">? 2 @aaaaaaaaaaaaaaaaaaaa@</span><br><span class="le-cross-ref" title="Cross-reference">↪</span> <a href="/tree/t1/individual/I10">tree-a: Person A</a><br><span class="le-cross-ref" title="Cross-reference">↪</span> <a href="/tree/t2/individual/I20">tree-b: Person B</a></div></li></ol></li></ul>']
+    ['<ul class="le-xref-inventory"><li><u>Cross-references (xref: 1)</u><ol><li><code><strong>[see](#@wt=@aaaaaaaaaaaaaaaaaaaa@)</strong></code><div class="le-target-links"><span class="le-target-ambiguous" title="target not unique - 2 matches in other trees">? 2 @aaaaaaaaaaaaaaaaaaaa@</span><br><span class="le-cross-ref" title="Cross-reference">↪</span> <span class="text-muted small">tree-a: </span> <a href="/tree/t1/individual/I10">Person A</a><br><span class="le-cross-ref" title="Cross-reference">↪</span> <span class="text-muted small">tree-b: </span> <a href="/tree/t2/individual/I20">Person B</a></div></li></ol></li></ul>']
 );
 check(
     'T51b a not-unique target with > 3 matches shows only a goto-id link (title = UID)',
@@ -557,7 +576,7 @@ check(
 check(
     'T51e the not-unique state is not wrapped in a problem mark even with highlight_problems',
     [XrefsService::linkInventoryHtml([['path' => '', 'class' => 'xref', 'token' => '[see](#@wt=@aaaaaaaaaaaaaaaaaaaa@)', 'snippet' => '[see](#@wt=@aaaaaaaaaaaaaaaaaaaa@)']], 0, '', $target_linker, true, $ambiguous_2)],
-    ['<ul class="le-xref-inventory"><li><u>Cross-references (xref: 1)</u><ol><li><code><strong>[see](#@wt=@aaaaaaaaaaaaaaaaaaaa@)</strong></code><div class="le-target-links"><span class="le-target-ambiguous" title="target not unique - 2 matches in other trees">? 2 @aaaaaaaaaaaaaaaaaaaa@</span><br><span class="le-cross-ref" title="Cross-reference">↪</span> <a href="/tree/t1/individual/I10">tree-a: Person A</a><br><span class="le-cross-ref" title="Cross-reference">↪</span> <a href="/tree/t2/individual/I20">tree-b: Person B</a></div></li></ol></li></ul>']
+    ['<ul class="le-xref-inventory"><li><u>Cross-references (xref: 1)</u><ol><li><code><strong>[see](#@wt=@aaaaaaaaaaaaaaaaaaaa@)</strong></code><div class="le-target-links"><span class="le-target-ambiguous" title="target not unique - 2 matches in other trees">? 2 @aaaaaaaaaaaaaaaaaaaa@</span><br><span class="le-cross-ref" title="Cross-reference">↪</span> <span class="text-muted small">tree-a: </span> <a href="/tree/t1/individual/I10">Person A</a><br><span class="le-cross-ref" title="Cross-reference">↪</span> <span class="text-muted small">tree-b: </span> <a href="/tree/t2/individual/I20">Person B</a></div></li></ol></li></ul>']
 );
 // T52 - $show_snippets = false (7th arg, the non-admin overview): the entry
 // renders the link token WITHOUT its raw GEDCOM context (privacy); the target

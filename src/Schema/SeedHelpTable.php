@@ -119,7 +119,6 @@ class SeedHelpTable implements SeedInterface
 
     /**
      *  Run the seeder.
-     * @param bool $end_transaction   explicit commit for cli call
      * @return void
      */
     public function run(): void
@@ -129,6 +128,7 @@ class SeedHelpTable implements SeedInterface
         $now = date('Y-m-d H:i:s');
 
 
+        $connection = null;
         if ($this->truncate) {
             $connection = DB::schema()->getConnection();
 
@@ -178,7 +178,7 @@ class SeedHelpTable implements SeedInterface
                 }
                 $rownum++;
             }
-            if (PHP_SAPI === 'cli' && $connection->transactionLevel() > 0) { // this is for CLI call
+            if (PHP_SAPI === 'cli' && $connection !== null && $connection->transactionLevel() > 0) { // this is for CLI call
                 $connection->commit();
             }            
         }

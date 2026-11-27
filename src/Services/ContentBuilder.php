@@ -9,6 +9,7 @@ use Fisharebest\Webtrees\FlashMessages;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Session;
+use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Validator;
 use Fisharebest\Webtrees\Module\ModuleTabInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -19,6 +20,8 @@ use Schwendinger\Webtrees\Module\LinkEnhancer\Http\RequestHandlers\GotoUidTreeAc
 use Schwendinger\Webtrees\Module\LinkEnhancer\Http\RequestHandlers\HelpMdAction;
 use Schwendinger\Webtrees\Module\LinkEnhancer\Http\RequestHandlers\HelpWtCoreAction;
 use Schwendinger\Webtrees\Module\LinkEnhancer\Http\RequestHandlers\HelpWthbAction;
+use Schwendinger\Webtrees\Module\LinkEnhancer\Http\RequestHandlers\LeMediaListData;
+use Schwendinger\Webtrees\Module\LinkEnhancer\Http\RequestHandlers\LeRecordListData;
 use Schwendinger\Webtrees\Module\LinkEnhancer\Http\RequestHandlers\XrefDetailData;
 use Schwendinger\Webtrees\Module\LinkEnhancer\LinkEnhancerModule;
 use Schwendinger\Webtrees\Module\LinkEnhancer\LinkEnhancerUtils as Utils;
@@ -109,7 +112,7 @@ final class ContentBuilder
 
                 if (class_exists('\Schwendinger\Webtrees\Module\Cronjob\CronjobModule')) {
                     $admin_settings[] = [
-                        'title' => MoreI18N::xlate('Cron Job Scheduler') . ' - ' . I18N::translate('Settings'),
+                        'title' => I18N::translate('Cron Job Scheduler') . ' - ' . I18N::translate('Settings'),
                         'url' => route(ClassName::get(ClassName::MODULE), ['module' => '_cronjob_', 'action' => 'Admin']),
                     ];
                 }
@@ -210,6 +213,7 @@ final class ContentBuilder
                 'tree'         => $treename,
                 'baseurl'      => route(ClassName::get(ClassName::TREE_PAGE), ['tree' => $treename]),
                 'urlmode'      => (Validator::attributes($request)->boolean('rewrite_urls', false) ? 'pretty' : 'default'),
+                'targetOrder'  => $module->getTargetOrderKeys(),
             ];
             $this->docReadyJs .= "LinkEnhMod.initLE($lecfg, " . json_encode($options) . ");";
 
@@ -255,7 +259,9 @@ final class ContentBuilder
                     $this->bundleShortcuts[] = 'mde';
 
                     $options = [
-                        'I18N'         => Utils::getJsI18N('mde', $module),
+                        // merge 'le' so the reference dialog can resolve the webtrees
+                        // cross-reference target name/help (getLETargetCfg uses 'le' keys)
+                        'I18N'         => array_merge(Utils::getJsI18N('le', $module), Utils::getJsI18N('mde', $module)),
                         'href'         => $cfg_link_active,
                         'src'          => $cfg_md_img_active,
                         'ext'          => $cfg_md_ext_active,
@@ -264,6 +270,19 @@ final class ContentBuilder
                         'ext_strike'   => $module->getPref(LinkEnhancerModule::PREF_MD_EXT_STRIKE_ACTIVE, true),
                         'query_filter' => $module->mde()->getElementFilter(),
                         'helpmd_url'   => route(HelpMdAction::class, ['language' => I18N::languageTag()]),
+                        // object picker (ref dialog): current tree + data endpoints + UID feature gate
+                        'tree'         => $tree->name(),
+                        'record_list'  => route(LeRecordListData::class, ['tree' => $tree->name()]),
+                        'media_list'   => route(LeMediaListData::class, ['tree' => $tree->name()]),
+                        'uidActive'    => $module->getPref(LinkEnhancerModule::PREF_UID_ACTIVE, true),
+                        // urlmode drives the client's tree-segment swap (pretty path vs default %2F query param)
+                        'urlmode'      => (Validator::attributes($request)->boolean('rewrite_urls', false) ? 'pretty' : 'default'),
+                        // available trees for the reference dialog's tree-input datalist
+                        'trees'        => Registry::container()->get(TreeService::class)
+                            ->all()
+                            ->map(static fn ($t) => ['name' => $t->name(), 'title' => $t->title()])
+                            ->values()
+                            ->all(),
                     ];
                     $this->docReadyJs .= "LinkEnhMod.installMDE(" . json_encode($options) . ");";
                 }

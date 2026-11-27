@@ -13,6 +13,7 @@ use Schwendinger\Webtrees\Module\LinkEnhancer\LinkEnhancerUtils as Utils;
  * @var array<string>           $prefs                  list of chapter objects
  * @var array<string>           $links                  links
  * @var string                  $jscode_linkpp          javascript code snippet from js-file, csv-export...
+ * @var list<string>            $target_keys            known LE link target keys (core + custom)
  */
 
 function getResetLinks(null|array $link_params, string $type, null|int $access_level) :array {
@@ -120,7 +121,7 @@ $link_params = is_array($links['resetaccess_params'] ?? null) ? (array) $links['
 
             <!-- links++ javascript --><?php $prefId = LinkEnhancerModule::PREF_LINKSPP_JS; ?>
             <label class="col-sm-3 col-form-label wt-page-options-label" for="<?= $prefId ?>">
-                <?= I18N::translate('JavaScript for additional link targets') . ' (' . MoreI18N::xlate('optional') . ')' ?>
+                <?= I18N::translate('JavaScript for additional link targets') . ' (' . I18N::translate('optional') . ')' ?>
             </label>
             <div class="col-sm-9 wt-page-options-value mt-2">
                 <textarea id="<?= $prefId ?>" name="<?= $prefId ?>" class="form-control font-monospace" dir="ltr" rows="5"><?= e($prefs[$prefId]) ?></textarea>
@@ -130,7 +131,28 @@ $link_params = is_array($links['resetaccess_params'] ?? null) ? (array) $links['
                     <p><?= /*I18N: Enhanced Links js */ I18N::translate('Any CSS rules required are best added via the “CSS and JS” module.') ?>
                        <?= /*I18N: Enhanced Links js */ I18N::translate('Only the definition of the icon as a background image is actually needed - referencing as data: URL.') ?> <?= I18N::translate('See also') ?>: <a href="https://developer.mozilla.org/en-US/docs/Web/URI/Reference/Schemes/data">mdn web docs - data: URLs</a>
                        <br />
-                       <code>.icon-whatever { background-image: url(...) }</code>
+                        <code>.icon-whatever { background-image: url(...) }</code>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- links++ target render order --><?php $prefId = LinkEnhancerModule::PREF_TARGET_ORDER; ?>
+            <label class="col-sm-3 col-form-label wt-page-options-label" for="<?= $prefId ?>">
+                <?= /*I18N: Enhanced Links target order */ I18N::translate('Render order of link targets') ?>
+            </label>
+            <div class="col-sm-9 wt-page-options-value mt-2">
+                <input type="text" id="<?= $prefId ?>" name="<?= $prefId ?>" class="form-control font-monospace" dir="ltr" spellcheck="false" placeholder="wp, www, ofb" value="<?= e($prefs[$prefId]) ?>">
+                <div class="form-text">
+                    <p>
+                        <?= /*I18N: Enhanced Links target order hint */ I18N::translate('Comma-separated list of target keys (spaces are also treated as separators). The order defines in which order the link targets are rendered.') ?>
+                        <?= /*I18N: Enhanced Links target order hint wt */ I18N::translate('The webtrees cross-reference target “wt” is always rendered first and cannot be moved.') ?>
+                        <?= /*I18N: Enhanced Links target order hint empty */ I18N::translate('Empty = default order. Targets not listed are appended at the end.') ?>
+                    </p>
+                    <p><strong><?= I18N::translate('Available keys') ?>:</strong>
+                        <code>wt</code> (<?= /*I18N: target order fixed marker */ I18N::translate('fixed, first') ?>),
+                        <?= implode(', ', array_map(fn($k) => '<code>' . e($k) . '</code>', array_diff($target_keys, ['wt']))) ?>
                     </p>
                 </div>
             </div>

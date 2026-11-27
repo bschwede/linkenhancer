@@ -78,11 +78,6 @@ parameters:
 			count: 1
 			path: src/Services/WthbService.php
 
-		-
-			message: '#^PHPDoc tag @var with type string is not subtype of native type Fisharebest\\Webtrees\\Module\\ModuleInterface\|null\.$#'
-			identifier: varTag.nativeType
-			count: 1
-			path: src/Services/WthbService.php
 
 		-
 			message: '#^Parameter \#1 \$data of class Schwendinger\\Webtrees\\Module\\LinkEnhancer\\Schema\\SeedHelpTable constructor expects array\<int, array\<string, string\|null\>\>, list\<array\<string, array\|string\>\> given\.$#'

@@ -23,7 +23,7 @@ describe("wthb-menu.js", () => {
         },
         wthb_url: "https://wiki.genealogy.net/Webtrees Handbuch",
         wiki_url: "https://wiki.genealogy.net",
-        admin_url: 'https://site/admin'
+        admin_settings: [{ url: 'https://site/admin', title: 'Admin settings' }]
     };
 
     beforeEach(() => {
@@ -73,17 +73,17 @@ describe("wthb-menu.js", () => {
 
         insertMenu(document, html);
 
-        const link = document.querySelector(`[href="${cfg.admin_url}"]`);
+        const link = document.querySelector(`[href="${cfg.admin_settings[0].url}"]`);
 
         expect(link).to.not.equal(null);
     });
 
     it("inserts NO admin menu item on admin url", () => {
-        const html = buildMenuHtml(cfg, cfg.admin_url);
+        const html = buildMenuHtml(cfg, cfg.admin_settings[0].url);
 
         insertMenu(document, html);
 
-        const link = document.querySelector(`[href="${cfg.admin_url}"]`);
+        const link = document.querySelector(`[href="${cfg.admin_settings[0].url}"]`);
 
         expect(link).to.equal(null);
     });

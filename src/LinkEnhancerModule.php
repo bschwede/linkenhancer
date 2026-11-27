@@ -71,6 +71,8 @@ use Schwendinger\Webtrees\Module\LinkEnhancer\Http\RequestHandlers\GotoXrefActio
 use Schwendinger\Webtrees\Module\LinkEnhancer\Http\RequestHandlers\HelpMdAction;
 use Schwendinger\Webtrees\Module\LinkEnhancer\Http\RequestHandlers\HelpWtCoreAction;
 use Schwendinger\Webtrees\Module\LinkEnhancer\Http\RequestHandlers\HelpWthbAction;
+use Schwendinger\Webtrees\Module\LinkEnhancer\Http\RequestHandlers\LeMediaListData;
+use Schwendinger\Webtrees\Module\LinkEnhancer\Http\RequestHandlers\LeRecordListData;
 use Schwendinger\Webtrees\Module\LinkEnhancer\Http\RequestHandlers\XrefDetailData;
 use Schwendinger\Webtrees\Module\LinkEnhancer\Http\RequestHandlers\XrefOverviewListData;
 use Schwendinger\Webtrees\Module\LinkEnhancer\Http\RequestHandlers\WthbAdminHandler;
@@ -168,6 +170,7 @@ class LinkEnhancerModule extends AbstractModule implements
     public const PREF_LINKSPP_OVERVIEW_ACCESS = 'LINKSPP_OVERVIEW_ACCESS'; // -1=Hidden, 0=Managers, 1=Members, 2=All
     public const PREF_LINKSPP_DETAIL_ACCESS = 'LINKSPP_DETAIL_ACCESS'; // -1=Hidden, 0=Managers, 1=Members, 2=All
     public const PREF_LINKSPP_DETAIL_INCLUDE_BLOCKS = 'LINKSPP_DETAIL_INCLUDE_BLOCKS'; // include block references in detail view
+    public const PREF_TARGET_ORDER = 'TARGET_ORDER'; // global render order of LE link targets (comma-separated keys, spaces accepted as separators; wt fixed first, not part of this value)
     public const PREF_DEBUG_LOG = 'DEBUG_LOG'; // PHP error_log debug output; 0=off, 1=on
 
     /**
@@ -287,6 +290,7 @@ class LinkEnhancerModule extends AbstractModule implements
         self::PREF_LINKSPP_OVERVIEW_ACCESS  => [ 'type' => 'int',    'default' => '1' ], // -1=Hidden, 0=Managers, 1=Members, 2=All
         self::PREF_LINKSPP_DETAIL_ACCESS    => [ 'type' => 'int',    'default' => '1' ], // -1=Hidden, 0=Managers, 1=Members, 2=All
         self::PREF_LINKSPP_DETAIL_INCLUDE_BLOCKS => [ 'type' => 'bool', 'default' => '0' ],
+        self::PREF_TARGET_ORDER              => [ 'type' => 'string', 'default' => '' ], // global LE target render order (comma-separated, spaces accepted; wt fixed first)
         self::PREF_UID_ACTIVE                => [ 'type' => 'bool',   'default' => '1' ],
         // markdown
         self::PREF_MD_ACTIVE                 => [ 'type' => 'bool',   'default' => '1' ],
@@ -448,6 +452,10 @@ class LinkEnhancerModule extends AbstractModule implements
             
             if ($this->getPref(self::PREF_MDE_ACTIVE, true)) { // markdown and links++ help
                 Functions::registerRoute('/helpmd/{language}', HelpMdAction::class);
+
+                // MDE object picker (Phase 2) - record/media list + exact-id resolve
+                Functions::registerRoute('/tree/{tree}/le-record-list', LeRecordListData::class);
+                Functions::registerRoute('/tree/{tree}/le-media-list', LeMediaListData::class);
             }
         }
 
@@ -581,12 +589,12 @@ class LinkEnhancerModule extends AbstractModule implements
             $svc     = $this->wthbToc();
             $results = $svc->refresh($svc->resolveLanguages(null));
             FlashMessages::addMessage(
-                MoreI18N::xlate('Table of contents data refreshed: %d file(s).', count($results)),
+                I18N::translate('Table of contents data refreshed: %d file(s).', (string) count($results)),
                 'success'
             );
         } catch (Exception $ex) {
             FlashMessages::addMessage(
-                MoreI18N::xlate('TOC refresh failed') . '<hr><samp dir="ltr">' . $ex->getMessage() . '</samp>',
+                I18N::translate('TOC refresh failed') . '<hr><samp dir="ltr">' . $ex->getMessage() . '</samp>',
                 'danger'
             );
         }
@@ -605,12 +613,12 @@ class LinkEnhancerModule extends AbstractModule implements
             $svc     = $this->helpMapping();
             $updated = $svc->refresh();
             FlashMessages::addMessage(
-                $updated ? MoreI18N::xlate('Help mapping data updated.') : MoreI18N::xlate('Help mapping already up to date.'),
+                $updated ? I18N::translate('Help mapping data updated.') : I18N::translate('Help mapping already up to date.'),
                 $updated ? 'success' : 'info'
             );
         } catch (Exception $ex) {
             FlashMessages::addMessage(
-                MoreI18N::xlate('Help mapping refresh failed') . '<hr><samp dir="ltr">' . $ex->getMessage() . '</samp>',
+                I18N::translate('Help mapping refresh failed') . '<hr><samp dir="ltr">' . $ex->getMessage() . '</samp>',
                 'danger'
             );
         }
@@ -637,6 +645,14 @@ class LinkEnhancerModule extends AbstractModule implements
             );
             foreach ($preferences as $preference) {
                 try {
+                    if ($preference === self::PREF_TARGET_ORDER) {
+                        $normalized = $this->normalizeTargetOrder(Validator::parsedBody($request)->string($preference));
+                        if ($normalized === null) {
+                            continue;
+                        }
+                        $this->setPref($preference, $normalized);
+                        continue;
+                    }
                     $value = trim(Validator::parsedBody($request)->string($preference));
                     $this->setPref($preference, $value);
                 } catch (Exception $ex) {
@@ -1066,9 +1082,86 @@ class LinkEnhancerModule extends AbstractModule implements
 
 
     public function canActivateHighlightExtension(): bool {
-        return ($this->getPref(self::PREF_MD_EXT_ACTIVE, true) 
+        return ($this->getPref(self::PREF_MD_EXT_ACTIVE, true)
             && $this->getPref(self::PREF_MD_EXT_MARK_ACTIVE, true)
             && class_exists('\\League\\CommonMark\\Extension\\Highlight\\HighlightExtension', true));
+    }
+
+
+    /**
+     * All known LE link target keys: the core targets (le-config.js) plus any
+     * user-defined targets from the LINKSPP_JS preference.
+     *
+     * The core list mirrors resources/js/src/le-config.js — keep in sync.
+     *
+     * @return array<int, string>
+     */
+    public function getKnownTargetKeys(): array
+    {
+        $core = ['wt', 'wp', 'www', 'ofb', 'gw', 'gov', 'gedbas', 'ewp', 'fsft', 'osm', 'wit', 'vl', 'ak'];
+
+        $custom = [];
+        $js = trim($this->getPref(self::PREF_LINKSPP_JS));
+        if ($js !== '') {
+            $decoded = json_decode($js, true);
+            if (is_array($decoded)) {
+                $custom = array_keys($decoded);
+            }
+        }
+
+        return array_values(array_unique(array_merge($core, $custom)));
+    }
+
+
+    /**
+     * Parse and validate the TARGET_ORDER value.
+     * Returns the normalized value (newline-separated keys, wt removed) or null on error.
+     */
+    public function normalizeTargetOrder(string $raw): string|null
+    {
+        $keys = array_values(array_filter(
+            array_map('trim', preg_split('/[\s,]+/', $raw)),
+            static fn(string $k): bool => $k !== ''
+        ));
+
+        // wt is always rendered first and is not part of the configurable order
+        $keys = array_values(array_filter($keys, static fn(string $k): bool => $k !== 'wt'));
+
+        $duplicates = array_values(array_unique(array_diff_assoc($keys, array_unique($keys))));
+        if ($duplicates !== []) {
+            FlashMessages::addMessage(
+                I18N::translate('Duplicate target keys: %s', implode(', ', $duplicates)),
+                'danger'
+            );
+            return null;
+        }
+
+        $known = array_diff($this->getKnownTargetKeys(), ['wt']);
+        $unknown = array_values(array_unique(array_diff($keys, $known)));
+        if ($unknown !== []) {
+            FlashMessages::addMessage(
+                I18N::translate('Unknown target keys: %s', implode(', ', $unknown)),
+                'danger'
+            );
+            return null;
+        }
+
+        return implode(', ', $keys);
+    }
+
+
+    /**
+     * The effective target render order (without wt) from the TARGET_ORDER pref.
+     * Empty list = core order (wt, wp, www, ...).
+     *
+     * @return array<int, string>
+     */
+    public function getTargetOrderKeys(): array
+    {
+        return array_values(array_filter(
+            array_map('trim', preg_split('/[\s,]+/', (string) $this->getPref(self::PREF_TARGET_ORDER))),
+            static fn(string $k): bool => $k !== '' && $k !== 'wt'
+        ));
     }
 
 

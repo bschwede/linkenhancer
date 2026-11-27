@@ -11,7 +11,6 @@ use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 use Schwendinger\Webtrees\Helpers\ClassName;
 use Schwendinger\Webtrees\Helpers\Functions;
-use Schwendinger\Webtrees\Helpers\MoreI18N;
 use Schwendinger\Webtrees\Module\LinkEnhancer\Services\IndexRebuildScheduler;
 
 use function response;
@@ -22,7 +21,7 @@ class DataFixRebuildIndexAction implements RequestHandlerInterface
     {
         if (!Auth::isAdmin()) {
             $class = ClassName::get(ClassName::EXCEPTION_HTTP_FORBIDDEN);
-            throw new $class(MoreI18N::xlate('Admin only action')); // in ModuleAction without translation
+            throw new $class('Admin only action'); // in ModuleAction without translation
         }
 
         $tree  = Validator::attributes($request)->tree();

@@ -233,6 +233,9 @@ final class HelpMappingService
         return ($content !== false && $content !== '') ? $content : null;
     }
 
+    /**
+     * @return array<int|string, mixed>
+     */
     private function downloadJson(string $filename): array
     {
         $content = $this->downloadFile($filename);
@@ -253,6 +256,9 @@ final class HelpMappingService
         file_put_contents($local, $content);
     }
 
+    /**
+     * @param array<int|string, mixed> $data
+     */
     private function saveLocalJson(string $filename, array $data): void
     {
         $this->saveLocal($filename, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));

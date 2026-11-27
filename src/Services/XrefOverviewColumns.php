@@ -30,6 +30,7 @@ use DomainException;
 use Fisharebest\Webtrees\Auth;
 use Fisharebest\Webtrees\DB;
 use Fisharebest\Webtrees\GedcomRecord;
+use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Tree;
@@ -375,7 +376,7 @@ final class XrefOverviewColumns
         $edit_url   = $with_edit_urls ? $this->blockEditUrl($tree, $module_name, $block_id, $user_id, $context_tree) : '';
         $xref_html  = ($edit_url ? '<a href="' . e($edit_url) . '">' . e($xref_label) . '</a>' : e($xref_label))
             . '<br><small class="text-muted">'
-            . e($tree !== null ? $tree->name() : MoreI18N::xlate('Global'))
+            . e($tree !== null ? $tree->name() : I18N::translate('Global'))
             . '</small>';
 
         $type_html = e(MoreI18N::xlate($block_def['title']));

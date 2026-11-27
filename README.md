@@ -45,7 +45,7 @@ Additionally there are some goodies more or less related with links:
 - The [**site title can be a link**](https://bschwede.codeberg.page/wt-modules/en/docs/linkenhancer/features/home-link/) to the tree homepage or the user my page.
 - A few minor [**patches**](https://bschwede.codeberg.page/wt-modules/en/docs/linkenhancer/features/patches/), that can be applied by bash script (not necessary for this module).
 
-> **Full documentation** (EN/DE): <https://bschwede.codeberg.page/wt-modules/docs/linkenhancer/>
+> **Full documentation** (EN/DE): <https://bschwede.codeberg.page/wt-modules/en/docs/linkenhancer/>
 
 ## Requirements
 

@@ -31,9 +31,16 @@ export const processLinks = (
 
         const params = new URLSearchParams(hash);
 
-        const matchingKeys =
-            Object.keys(LEtargets) // important to match against key order of target config, where wt-key is the first; only works, if there are no nnumeric keys!
-                .filter(k => params.has(k));
+        // Render order: wt first (fixed), then the admin-configured order
+        // (LEoptions.targetOrder), then any targets not listed (config order).
+        const configuredOrder =
+            (LEoptions.targetOrder || []).filter(k => typeof k === 'string' && k.length);
+        const orderedKeys = [
+            'wt',
+            ...configuredOrder,
+            ...Object.keys(LEtargets).filter(k => k !== 'wt' && !configuredOrder.includes(k))
+        ];
+        const matchingKeys = orderedKeys.filter(k => params.has(k));
 
         const unknownKeys = 
             [...new Set(

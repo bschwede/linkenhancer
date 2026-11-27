@@ -21,6 +21,9 @@
     "build": "npx gulp build",
     "devbuild": "npx gulp devbuild",
     "updatepo": "npx gulp updatepo",
+    "i18n:core-diff": "node util/i18n-core-diff.mjs",
+    "i18n:core-diff:strict": "node util/i18n-core-diff.mjs --strict",
+    "install-hooks": "bash -c 'ln -sf \"$(git rev-parse --show-toplevel)/util/pre-commit.sh\" \"$(git rev-parse --show-toplevel)/.git/hooks/pre-commit\" && echo \"pre-commit hook installed -> .git/hooks/pre-commit\"'",
     "po2php": "npx gulp po2php",
     "syncversion": "npx gulp syncversion",
     "bumpversion": "npx gulp bumpversion",
@@ -32,7 +35,8 @@
     "test:php": "bash -c 'fail=0; for f in tests/test-*.php; do echo \"--- $f\"; php \"$f\" || fail=1; done; exit $fail'"
   },
   "dependencies": {
-    "tiny-markdown-editor": "^0.2.35"
+    "tiny-markdown-editor": "^0.2.35",
+    "turndown": "^7.2.5"
   },
   "devDependencies": {
     "@rollup/plugin-babel": "^6.1.0",
