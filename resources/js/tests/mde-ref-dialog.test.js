@@ -677,6 +677,86 @@ describe('openRefDialog', () => {
             expect(dialog.querySelector('input[value="uid"]').checked).to.equal(false)
         })
 
+        // field is the source of truth; the radios are fill-helpers. A UID entry
+        // (uids [UID1,UID2], xref I1) auto-selects the UID radio on open.
+        const uidEntryFetch = (url) => {
+            const id = new URL(url, 'http://x/').searchParams.get('id')
+            const items = id === 'UID1' ? [{ xref: 'I1', name: 'Anna', uids: ['UID1', 'UID2'] }] : []
+            return { ok: true, json: () => Promise.resolve({ items }) }
+        }
+
+        it('wt: switching a UID entry to XREF auto-fills the field with the resolved XREF', async () => {
+            window.fetch = uidEntryFetch
+            const editor = { e: document.getElementById('ed'), lines: ['[P](#@wt=@UID1@)'], getSelection: () => ({ row: 0, col: 4 }), paste: sinon.stub() }
+            openRefDialog({ document, editor, cfg: makePickerCfg(), kind: 'link' })
+            const dialog = document.querySelector('.wt-ref-dialog')
+            await tick(10)
+            const xref = dialog.querySelector('input[placeholder="Reference (XREF / UID)"]')
+            const idXref = dialog.querySelector('input[value="xref"]')
+            expect(xref.value).to.equal('UID1')            // the stored UID before the flip
+            idXref.checked = true
+            idXref.dispatchEvent(new window.Event('change'))
+            expect(xref.value).to.equal('I1')              // auto-filled with the resolved XREF
+            dialog.querySelector('.btn-primary').click()
+            expect(editor.paste.firstCall.args[0]).to.equal('[P](#@wt=@I1@)')
+        })
+
+        it('wt: switching back from XREF to UID fills the field with the selected UID', async () => {
+            window.fetch = uidEntryFetch
+            const editor = { e: document.getElementById('ed'), lines: ['[P](#@wt=@UID1@)'], getSelection: () => ({ row: 0, col: 4 }), paste: sinon.stub() }
+            openRefDialog({ document, editor, cfg: makePickerCfg(), kind: 'link' })
+            const dialog = document.querySelector('.wt-ref-dialog')
+            await tick(10)
+            const xref = dialog.querySelector('input[placeholder="Reference (XREF / UID)"]')
+            const idXref = dialog.querySelector('input[value="xref"]')
+            const idUid = dialog.querySelector('input[value="uid"]')
+            idXref.checked = true; idXref.dispatchEvent(new window.Event('change'))
+            idUid.checked = true;  idUid.dispatchEvent(new window.Event('change'))
+            expect(xref.value).to.equal('UID1')            // the originally selected UID is restored
+            dialog.querySelector('.btn-primary').click()
+            expect(editor.paste.firstCall.args[0]).to.equal('[P](#@wt=@UID1@)')
+        })
+
+        it('wt: changing the UID selector mirrors the choice into the field', async () => {
+            window.fetch = uidEntryFetch
+            const editor = { e: document.getElementById('ed'), lines: ['[P](#@wt=@UID1@)'], getSelection: () => ({ row: 0, col: 4 }), paste: sinon.stub() }
+            openRefDialog({ document, editor, cfg: makePickerCfg(), kind: 'link' })
+            const dialog = document.querySelector('.wt-ref-dialog')
+            await tick(10)
+            const xref = dialog.querySelector('input[placeholder="Reference (XREF / UID)"]')
+            const uidSelect = dialog.querySelector('.wt-ref-uidswitch select')
+            expect(xref.value).to.equal('UID1')            // stored UID, UID mode active
+            uidSelect.value = 'UID2'
+            uidSelect.dispatchEvent(new window.Event('change'))
+            expect(xref.value).to.equal('UID2')            // mirrored into the field
+            dialog.querySelector('.btn-primary').click()
+            expect(editor.paste.firstCall.args[0]).to.equal('[P](#@wt=@UID2@)')
+        })
+
+        it('wt: a lookup does not re-derive the radio (no flip), the field is the source of truth', async () => {
+            window.fetch = (url) => {
+                const id = new URL(url, 'http://x/').searchParams.get('id')
+                // both the XREF and a UID resolve to the same object
+                const items = (id === 'I1' || id === 'UID1') ? [{ xref: 'I1', name: 'Anna', uids: ['UID1', 'UID2'] }] : []
+                return { ok: true, json: () => Promise.resolve({ items }) }
+            }
+            const editor = { e: document.getElementById('ed'), lines: ['[P](#@wt=@I1@)'], getSelection: () => ({ row: 0, col: 4 }), paste: sinon.stub() }
+            openRefDialog({ document, editor, cfg: makePickerCfg(), kind: 'link' })
+            const dialog = document.querySelector('.wt-ref-dialog')
+            await tick(10)
+            const xref = dialog.querySelector('input[placeholder="Reference (XREF / UID)"]')
+            const idXref = dialog.querySelector('input[value="xref"]')
+            const idUid = dialog.querySelector('input[value="uid"]')
+            expect(idXref.checked).to.equal(true)          // opened as XREF, radio derived once
+            xref.value = 'UID1'                            // type a UID, then run a lookup
+            dialog.querySelector('.wt-ref-lookup').click()
+            await tick(10)
+            expect(idXref.checked).to.equal(true)          // still XREF - not re-derived
+            expect(idUid.checked).to.equal(false)
+            dialog.querySelector('.btn-primary').click()
+            expect(editor.paste.firstCall.args[0]).to.equal('[P](#@wt=@UID1@)')  // field wins (fill-helper)
+        })
+
         it('wt lookup button: strips @-wrapping and does an exact ?id= lookup (no ?q= fallback)', async () => {
             const ids = []
             window.fetch = (url) => {
@@ -728,6 +808,26 @@ describe('openRefDialog', () => {
             await tick(10)
             expect(xref.classList.contains('wt-ref-unresolved')).to.equal(false)
             expect(dialog.querySelector('.wt-ref-unresolved-hint').textContent).to.equal('Foto (M1)')
+        })
+
+        it('media: switching a UID entry to XREF auto-fills the field with the resolved XREF', async () => {
+            window.fetch = (url) => {
+                const id = new URL(url, 'http://x/').searchParams.get('id')
+                const items = id === 'm-uid-1' ? [{ xref: 'M1', name: 'Foto', uids: ['m-uid-1'] }] : []
+                return { ok: true, json: () => Promise.resolve({ items }) }
+            }
+            const editor = { e: document.getElementById('ed'), lines: ['![alt](#@id=@m-uid-1@)'], getSelection: () => ({ row: 0, col: 4 }), paste: sinon.stub() }
+            openRefDialog({ document, editor, cfg: makePickerCfg(), kind: 'image' })
+            const dialog = document.querySelector('.wt-ref-dialog')
+            await tick(10)
+            const xref = dialog.querySelector('input[placeholder="Reference (XREF / UID)"]')
+            const idXref = dialog.querySelector('input[value="xref"]')
+            expect(xref.value).to.equal('m-uid-1')         // the stored UID before the flip
+            idXref.checked = true
+            idXref.dispatchEvent(new window.Event('change'))
+            expect(xref.value).to.equal('M1')              // auto-filled with the resolved XREF
+            dialog.querySelector('.btn-primary').click()
+            expect(editor.paste.firstCall.args[0]).to.equal('![alt](#@id=@M1@)')
         })
     })
 })

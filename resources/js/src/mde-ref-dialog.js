@@ -86,20 +86,39 @@ async function fetchRefList(document, baseUrl, homeTree, targetTree, params) {
     }
 }
 
-// "Identifier: XREF / UID" switch + uid selector. chosen(fallback) returns the
-// identifier to store: a selected UID when UID mode is on, else the fallback
-// (the typed/picked XREF). The UID radio is disabled when the UID feature is off.
-function makeIdSwitch(document, i18n, name, uidActive = true) {
+// "Identifier: XREF / UID" switch + uid selector. The reference field is the single
+// source of truth (chosen() reads it); the radios are fill-helpers that pre-fill the
+// field with the object's XREF (XREF mode) or a chosen UID (UID mode) when toggled.
+// reflect(r) mirrors a picker resolution into the switch and - the first time, only if
+// the user has not chosen yet - derives the radio from the stored value. The UID radio
+// is disabled when the UID feature is off.
+function makeIdSwitch(document, i18n, name, uidActive = true, fieldEl = null) {
     const idXref = makeEl(document, "input", { type: "radio", name, value: "xref", checked: true })
     const idUid = makeEl(document, "input", { type: "radio", name, value: "uid", disabled: !uidActive })
     const uidSelect = makeEl(document, "select", { class: "form-select form-select-sm uid-select", hidden: true })
     const sync = () => { uidSelect.hidden = !(idUid.checked && uidSelect.options.length) }
-    // both radios: picking XREF again must hide the UID select too
-    for (const r of [idXref, idUid]) r.addEventListener("change", sync)
+    let lastXref = ""
+    let userTouched = false
+    let reflected = false
+    // user-driven radio change (a programmatic .checked in selectUid/selectXref does not
+    // fire "change"): fill the field with the chosen identifier
+    const onRadioChange = () => {
+        userTouched = true
+        sync()
+        if (!fieldEl) return
+        if (idXref.checked && lastXref) fieldEl.value = lastXref
+        else if (idUid.checked && uidSelect.value) fieldEl.value = uidSelect.value
+    }
+    idXref.addEventListener("change", onRadioChange)
+    idUid.addEventListener("change", onRadioChange)
+    // user picks another UID from the selector -> mirror it into the field
+    uidSelect.addEventListener("change", () => { if (fieldEl && idUid.checked) fieldEl.value = uidSelect.value })
     const setUids = (list) => {
+        const prev = uidSelect.value
         const arr = Array.isArray(list) ? list.filter(Boolean) : []
         // spread: replaceChildren() takes a list of nodes, not a single array
         uidSelect.replaceChildren(...arr.map(u => makeEl(document, "option", { value: u, text: u })))
+        if (prev && [...uidSelect.options].some(o => o.value === prev)) uidSelect.value = prev
         sync()
     }
     // programmatic selection (auto-mode). A programmatic .checked does not fire
@@ -116,12 +135,25 @@ function makeIdSwitch(document, i18n, name, uidActive = true) {
         if (value && [...uidSelect.options].some(o => o.value === value)) uidSelect.value = value
         sync()
     }
+    // mirror a picker resolution: keep the uid selector + last resolved XREF fresh, and
+    // (the first time, only if the user has not chosen yet) derive the radio from the
+    // stored value - afterwards the user's radio choice is respected
+    const reflect = (r) => {
+        setUids(r.uids)
+        if (r.item && r.item.xref) lastXref = normalizeId(r.item.xref) || lastXref
+        if (!reflected && !userTouched) {
+            reflected = true
+            const v = fieldEl ? normalizeId(fieldEl.value) : ""
+            if (r.resolved && v && (r.uids || []).includes(v)) selectUid(v)
+            else selectXref()
+        }
+    }
     const wrap = makeEl(document, "div", { class: "wt-ref-uidswitch" },
         makeEl(document, "div", { role: "radiogroup", "aria-label": i18n("Identifier"), class: (uidActive ?  'd-block' : 'd-none') },
             makeEl(document, "label", { class: "form-check" }, idXref, makeEl(document, "span", { text: "XREF" })),
             makeEl(document, "label", { class: "form-check" }, idUid, makeEl(document, "span", { text: "UID" }))),
         uidSelect)
-    return { wrap, setUids, selectUid, selectXref, chosen: (fallback) => (idUid.checked && uidSelect.value) ? uidSelect.value : fallback }
+    return { wrap, reflect, chosen: (fallback) => normalizeId(fieldEl ? fieldEl.value : "") || fallback }
 }
 
 /**
@@ -176,7 +208,7 @@ function buildLinkForm(document, i18n, container, cfg, existing) {
             const xrefInput = makeEl(document, "input", { type: "text", class: "form-control w-75", required: true, placeholder: refLabel })
             const treeInput = makeEl(document, "input", { type: "text", class: "form-control", placeholder: i18n("Tree") })
             const diaChk = makeEl(document, "input", { type: "checkbox", class: "form-check-input" })
-            const idSwitch = makeIdSwitch(document, i18n, "idsw-" + nextRefId(), !!cfg.uidActive)
+            const idSwitch = makeIdSwitch(document, i18n, "idsw-" + nextRefId(), !!cfg.uidActive, xrefInput)
             // group the reference input with its XREF/UID switch + picker status
             // line in one block directly under the label (the picker appends its
             // dropdown + status to the input's parent = this wrapper)
@@ -203,16 +235,10 @@ function buildLinkForm(document, i18n, container, cfg, existing) {
             // appends its dropdown + status to the input's parent = identWrap);
             // searches the tree from the "Tree" field (cross-tree, fallback =
             // current tree); the typed value stays the source of truth
-            // auto-mode: after each resolution store the resolved UIDs and pick
-            // the matching XREF/UID radio - UID when the field holds one of the
-            // resolved UIDs, else XREF (after a dropdown pick the field holds the
-            // XREF, so XREF is selected). Runs on both pick and resolve.
-            const applyPickerState = (r) => {
-                idSwitch.setUids(r.uids)
-                const v = normalizeId(xrefInput.value)
-                if (r.resolved && v && (r.uids || []).includes(v)) idSwitch.selectUid(v)
-                else idSwitch.selectXref()
-            }
+            // mirror the picker resolution into the id switch (uid selector + last
+            // resolved XREF); the radio is derived once from the stored value, then
+            // the user's choice is respected (a lookup no longer re-flips it)
+            const applyPickerState = (r) => idSwitch.reflect(r)
             row.picker = attachRefPicker({
                 document, input: xrefInput, i18n,
                 fetcher: (q, { id } = {}) => fetchRefList(document, cfg.record_list, cfg.tree, treeInput.value.trim(), {
@@ -379,7 +405,7 @@ function buildImageForm(document, i18n, container, cfg, existing) {
 
     // object picker: media objects in the CURRENT tree only (the image "id"
     // has no tree parameter); the typed value stays the source of truth
-    const idSwitch = makeIdSwitch(document, i18n, "idsw-" + nextRefId(), !!cfg.uidActive)
+    const idSwitch = makeIdSwitch(document, i18n, "idsw-" + nextRefId(), !!cfg.uidActive, xrefInput)
     // group the media reference input with its XREF/UID switch + picker status
     // line in one block directly under the label (the picker appends its
     // dropdown + status to the input's parent = this wrapper)
@@ -436,14 +462,8 @@ function buildImageForm(document, i18n, container, cfg, existing) {
 
     // attached AFTER the input is in the DOM (it appends its dropdown + hint
     // to the input's parent = the media field)
-    // auto-mode: same as the wt row - store UIDs, pick the matching radio (UID
-    // when the field holds a resolved UID, else XREF). Runs on pick and resolve.
-    const applyMediaState = (r) => {
-        idSwitch.setUids(r.uids)
-        const v = normalizeId(xrefInput.value)
-        if (r.resolved && v && (r.uids || []).includes(v)) idSwitch.selectUid(v)
-        else idSwitch.selectXref()
-    }
+    // mirror the picker resolution into the id switch (same as the wt row)
+    const applyMediaState = (r) => idSwitch.reflect(r)
     const mediaPicker = attachRefPicker({
         document, input: xrefInput, i18n,
         fetcher: (q, { id } = {}) => fetchRefList(document, cfg.media_list, cfg.tree, cfg.tree, {
