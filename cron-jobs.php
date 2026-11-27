@@ -129,7 +129,7 @@ return [
                 [
                     'name'        => '--clear',
                     'optional'    => true,
-                    'description' => MoreI18N::translate('Only clear the local cache, no download.'),
+                    'description' => MoreI18N::translate('Only clear the cache, no download.'),
                 ],
                 [
                     'name'        => '--status',
