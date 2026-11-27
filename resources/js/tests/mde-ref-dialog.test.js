@@ -6,7 +6,7 @@ import {
     normalizeId, buildWtValue, buildEnhancedHref, buildPlainHref, splitLinkDest, buildImageHref,
     parseLinkSelection, parseEnhancedHref, parseWtValue, parseImageSelection, parseImageHref
 } from '../src/mde-ref-builders.js'
-import { openRefDialog } from '../src/mde-ref-dialog.js'
+import { openRefDialog, swapTree } from '../src/mde-ref-dialog.js'
 
 describe('mde-ref-builders', () => {
 
@@ -83,6 +83,32 @@ describe('mde-ref-builders', () => {
     })
 })
 
+describe('swapTree', () => {
+    it('pretty mode: swaps the /tree/<name> path segment', () => {
+        expect(swapTree('/tree/Home/le-record-list', 'Home', 'Away', 'pretty')).to.equal('/tree/Away/le-record-list')
+    })
+
+    it('default mode: swaps the %2F-encoded tree segment in the route query param', () => {
+        expect(swapTree('/index.php?route=%2Ftree%2FHome%2Fle-record-list', 'Home', 'Away', 'default'))
+            .to.equal('/index.php?route=%2Ftree%2FAway%2Fle-record-list')
+    })
+
+    it('same tree is a no-op (both modes)', () => {
+        expect(swapTree('/tree/Home/le-record-list', 'Home', 'Home', 'pretty')).to.equal('/tree/Home/le-record-list')
+        expect(swapTree('/index.php?route=%2Ftree%2FHome%2Fle-record-list', 'Home', 'Home', 'default'))
+            .to.equal('/index.php?route=%2Ftree%2FHome%2Fle-record-list')
+    })
+
+    it('empty/missing target or url is a no-op', () => {
+        expect(swapTree('/tree/Home/le-record-list', 'Home', '', 'pretty')).to.equal('/tree/Home/le-record-list')
+        expect(swapTree('', 'Home', 'Away', 'pretty')).to.equal('')
+    })
+
+    it('defaults to pretty mode when urlmode is omitted', () => {
+        expect(swapTree('/tree/Home/le-record-list', 'Home', 'Away')).to.equal('/tree/Away/le-record-list')
+    })
+})
+
 describe('openRefDialog', () => {
 
     let dom
@@ -127,6 +153,32 @@ describe('openRefDialog', () => {
         expect(editor.paste.calledOnce).to.equal(true)
         expect(editor.paste.firstCall.args[0]).to.equal('[Mein Link](#@wt=@INDI1@)')
         expect(document.querySelector('.wt-ref-dialog')).to.equal(null)
+    })
+
+    it('link dialog: tree input is an unbound datalist of the site trees, unknown values amber-flagged', () => {
+        const editor = makeEditor()
+        const cfg = makeCfg()
+        cfg.trees = [{ name: 'Home', title: 'Home' }, { name: 'Away', title: 'Away' }]
+        openRefDialog({ document, editor, cfg, kind: 'link' })
+        const dialog = document.querySelector('.wt-ref-dialog')
+
+        const dl = dialog.querySelector('datalist#wt-tree-list')
+        expect(dl).to.not.equal(null)
+        expect([...dl.querySelectorAll('option')].map(o => o.value)).to.deep.equal(['Home', 'Away'])
+
+        const tree = dialog.querySelector('input[placeholder="Tree"]')
+        expect(tree).to.not.equal(null)
+        expect(tree.getAttribute('list')).to.equal('wt-tree-list')
+        expect(tree.type).to.equal('text') // stays a free-text input (unbound)
+
+        tree.value = 'Away'; tree.dispatchEvent(new window.Event('input'))
+        expect(tree.classList.contains('wt-tree-unresolved')).to.equal(false) // known tree
+
+        tree.value = 'External'; tree.dispatchEvent(new window.Event('input'))
+        expect(tree.classList.contains('wt-tree-unresolved')).to.equal(true) // out-of-list -> amber, still allowed
+
+        tree.value = ''; tree.dispatchEvent(new window.Event('input'))
+        expect(tree.classList.contains('wt-tree-unresolved')).to.equal(false) // empty -> neutral
     })
 
     it('cancel: restores the caret to its pre-dialog position (no insert)', () => {

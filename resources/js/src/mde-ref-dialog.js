@@ -57,15 +57,19 @@ function label(document, i18n, key, req = false, forEl = null) {
     return makeEl(document, "label", attrs)
 }
 
-// swap the tree segment of a route-built endpoint URL to (possibly) another tree
-function swapTree(url, from, to) {
+// swap the tree segment of a route-built endpoint URL to (possibly) another tree.
+// urlmode-aware: pretty URLs carry the tree as a path segment (/tree/<name>), while
+// default (non-rewritten) URLs carry the route in the "route" query param with slashes
+// encoded as %2F (cf. RouteFactory::route() and le-link-processor.js's separator map).
+export function swapTree(url, from, to, urlmode = "pretty") {
     if (!url || !to || to === from) return url
-    return url.replace("/tree/" + encodeURIComponent(from), "/tree/" + encodeURIComponent(to))
+    const sep = urlmode === "pretty" ? "/" : "%2F"
+    return url.replace(`/tree/${from}`.replaceAll("/", sep), `/tree/${to}`.replaceAll("/", sep))
 }
 
 // fetch a picker data endpoint (?type=&q= for search, ?id= for exact resolve);
 // returns [{xref, name, uids}] (empty = not resolvable / no fetch available)
-async function fetchRefList(document, baseUrl, homeTree, targetTree, params) {
+async function fetchRefList(document, baseUrl, homeTree, targetTree, urlmode, params) {
     if (!baseUrl) return []
     const fetchFn = (document.defaultView && document.defaultView.fetch)
         || (typeof fetch !== "undefined" ? fetch : null)
@@ -74,7 +78,7 @@ async function fetchRefList(document, baseUrl, homeTree, targetTree, params) {
     for (const [k, v] of Object.entries(params || {})) {
         if (v !== undefined && v !== null && v !== "") qs.set(k, v)
     }
-    const base = swapTree(baseUrl, homeTree, targetTree)
+    const base = swapTree(baseUrl, homeTree, targetTree, urlmode)
     const url = base + (base.includes("?") ? "&" : "?") + qs.toString()
     try {
         const res = await fetchFn(url, { headers: { Accept: "application/json" } })
@@ -182,6 +186,22 @@ function buildLinkForm(document, i18n, container, cfg, existing) {
     // shared "Reference" label, target-specific term substituted
     const refLabel = i18n("Reference (%s)").replace("%s", (!!cfg.uidActive ? "XREF / UID" : "XREF"))
 
+    // tree-input datalist: suggests the site's trees but stays unbound - any value
+    // is allowed (a cross-reference may point at a tree on another instance). One
+    // shared <datalist> per dialog; every wt tree input references it by id.
+    const treeList = Array.isArray(cfg.trees) ? cfg.trees : []
+    const treeNames = new Set(treeList.map(t => (t && t.name) ? String(t.name).toLowerCase() : "").filter(Boolean))
+    const treeDatalist = treeNames.size
+        ? makeEl(document, "datalist", { id: "wt-tree-list" },
+            treeList.filter(t => t && t.name).map(t => makeEl(document, "option", { value: t.name })))
+        : null
+    if (treeDatalist) container.append(treeDatalist)
+    // flag a non-empty tree value that is not one of the known trees (amber)
+    const markTree = input => {
+        const v = (input.value || "").trim()
+        input.classList.toggle("wt-tree-unresolved", v !== "" && !treeNames.has(v.toLowerCase()))
+    }
+
     const textInput = makeEl(document, "input", { type: "text", class: "form-control", placeholder: i18n("Link text") })
     const modeEnh = makeEl(document, "input", { type: "radio", name: "refmode", value: "enh", checked: true })
     const modePlain = makeEl(document, "input", { type: "radio", name: "refmode", value: "plain" })
@@ -206,7 +226,7 @@ function buildLinkForm(document, i18n, container, cfg, existing) {
                 makeEl(document, "option", { value: "", text: i18n("Auto") }),
                 Object.entries(recTypes).map(([k, lbl]) => makeEl(document, "option", { value: k, text: lbl })))
             const xrefInput = makeEl(document, "input", { type: "text", class: "form-control w-75", required: true, placeholder: refLabel })
-            const treeInput = makeEl(document, "input", { type: "text", class: "form-control", placeholder: i18n("Tree") })
+            const treeInput = makeEl(document, "input", { type: "text", class: "form-control", placeholder: i18n("Tree"), list: treeDatalist ? "wt-tree-list" : null })
             const diaChk = makeEl(document, "input", { type: "checkbox", class: "form-check-input" })
             const idSwitch = makeIdSwitch(document, i18n, "idsw-" + nextRefId(), !!cfg.uidActive, xrefInput)
             // group the reference input with its XREF/UID switch + picker status
@@ -241,7 +261,7 @@ function buildLinkForm(document, i18n, container, cfg, existing) {
             const applyPickerState = (r) => idSwitch.reflect(r)
             row.picker = attachRefPicker({
                 document, input: xrefInput, i18n,
-                fetcher: (q, { id } = {}) => fetchRefList(document, cfg.record_list, cfg.tree, treeInput.value.trim(), {
+                fetcher: (q, { id } = {}) => fetchRefList(document, cfg.record_list, cfg.tree, treeInput.value.trim(), cfg.urlmode, {
                     ...(typeSel.value ? { type: typeSel.value } : {}),
                     ...(id !== undefined ? { id } : { q })
                 }),
@@ -254,6 +274,9 @@ function buildLinkForm(document, i18n, container, cfg, existing) {
             diaChk.addEventListener("change", () => { if (diaChk.checked) typeSel.value = "i" })
             typeSel.addEventListener("change", () => { if (typeSel.value !== "i" && diaChk.checked) diaChk.checked = false })
             xrefInput.addEventListener("blur", () => { xrefInput.value = normalizeId(xrefInput.value) })
+            // keep the amber "unknown tree" flag in sync as the value changes
+            treeInput.addEventListener("input", () => markTree(treeInput))
+            treeInput.addEventListener("change", () => markTree(treeInput))
             row.toPair = () => {
                 const x = normalizeId(xrefInput.value)
                 if (!x) return null
@@ -263,7 +286,7 @@ function buildLinkForm(document, i18n, container, cfg, existing) {
             }
             if (preset.letter) typeSel.value = preset.letter
             if (preset.xref) xrefInput.value = preset.xref
-            if (preset.newtree) treeInput.value = preset.newtree
+            if (preset.newtree) { treeInput.value = preset.newtree; markTree(treeInput) }
             if (preset.dia) {
                 diaChk.checked = true
                 typeSel.value = "i"
@@ -466,7 +489,7 @@ function buildImageForm(document, i18n, container, cfg, existing) {
     const applyMediaState = (r) => idSwitch.reflect(r)
     const mediaPicker = attachRefPicker({
         document, input: xrefInput, i18n,
-        fetcher: (q, { id } = {}) => fetchRefList(document, cfg.media_list, cfg.tree, cfg.tree, {
+        fetcher: (q, { id } = {}) => fetchRefList(document, cfg.media_list, cfg.tree, cfg.tree, cfg.urlmode, {
             ...(id !== undefined ? { id } : { q })
         }),
         onSelect: applyMediaState,

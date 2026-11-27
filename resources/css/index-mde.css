@@ -227,6 +227,11 @@
   border-color: #fd7e14 !important;
   box-shadow: 0 0 0 .15rem rgba(253, 126, 20, .25);
 }
+/* amber marker for a tree value that is not one of the site's trees (kept as-is) */
+.wt-tree-unresolved {
+  border-color: #fd7e14 !important;
+  box-shadow: 0 0 0 .15rem rgba(253, 126, 20, .25);
+}
 /* picker status line: neutral (resolved - shows the display name) by default */
 .wt-ref-unresolved-hint {
   color: #6c757d;

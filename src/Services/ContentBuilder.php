@@ -9,6 +9,7 @@ use Fisharebest\Webtrees\FlashMessages;
 use Fisharebest\Webtrees\I18N;
 use Fisharebest\Webtrees\Registry;
 use Fisharebest\Webtrees\Session;
+use Fisharebest\Webtrees\Services\TreeService;
 use Fisharebest\Webtrees\Validator;
 use Fisharebest\Webtrees\Module\ModuleTabInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -274,6 +275,14 @@ final class ContentBuilder
                         'record_list'  => route(LeRecordListData::class, ['tree' => $tree->name()]),
                         'media_list'   => route(LeMediaListData::class, ['tree' => $tree->name()]),
                         'uidActive'    => $module->getPref(LinkEnhancerModule::PREF_UID_ACTIVE, true),
+                        // urlmode drives the client's tree-segment swap (pretty path vs default %2F query param)
+                        'urlmode'      => (Validator::attributes($request)->boolean('rewrite_urls', false) ? 'pretty' : 'default'),
+                        // available trees for the reference dialog's tree-input datalist
+                        'trees'        => Registry::container()->get(TreeService::class)
+                            ->all()
+                            ->map(static fn ($t) => ['name' => $t->name(), 'title' => $t->title()])
+                            ->values()
+                            ->all(),
                     ];
                     $this->docReadyJs .= "LinkEnhMod.installMDE(" . json_encode($options) . ");";
                 }
