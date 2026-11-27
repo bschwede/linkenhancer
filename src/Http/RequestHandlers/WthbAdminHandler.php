@@ -9,7 +9,6 @@ use Fisharebest\Webtrees\FlashMessages;
 use Fisharebest\Webtrees\I18N;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
-use Schwendinger\Webtrees\Helpers\MoreI18N;
 use Schwendinger\Webtrees\Module\LinkEnhancer\LinkEnhancerModule;
 use Schwendinger\Webtrees\Module\LinkEnhancer\Services\WthbService;
 
@@ -62,7 +61,7 @@ final class WthbAdminHandler
             return $this->wthb->exportCmmCsvAction($filename, $request);
         } catch (Exception $ex) {
             FlashMessages::addMessage(
-                MoreI18N::xlate('Export failed') . ' - Custom Module Manager config<hr><samp dir="ltr">' . $ex->getMessage() . '</samp>',
+                I18N::translate('Export failed') . ' - Custom Module Manager config<hr><samp dir="ltr">' . $ex->getMessage() . '</samp>',
                 'danger'
             );
             return redirect($this->module->getConfigLink());
@@ -76,7 +75,7 @@ final class WthbAdminHandler
             return $this->wthb->exportCsvAction($filename, $request);
         } catch (Exception $ex) {
             FlashMessages::addMessage(
-                MoreI18N::xlate('Export failed') . '<hr><samp dir="ltr">' . $ex->getMessage() . '</samp>',
+                I18N::translate('Export failed') . '<hr><samp dir="ltr">' . $ex->getMessage() . '</samp>',
                 'danger'
             );
             return redirect($this->module->getConfigLink());
@@ -89,7 +88,7 @@ final class WthbAdminHandler
             $this->wthb->importCsvAction($request);
         } catch (Exception $ex) {
             FlashMessages::addMessage(
-                MoreI18N::xlate('Import failed') . '<hr><samp dir="ltr">' . $ex->getMessage() . '</samp>',
+                I18N::translate('Import failed') . '<hr><samp dir="ltr">' . $ex->getMessage() . '</samp>',
                 'danger'
             );
         }

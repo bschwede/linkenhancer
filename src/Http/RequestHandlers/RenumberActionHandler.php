@@ -110,13 +110,13 @@ final class RenumberActionHandler
             + ($tree_id > 0 ? ['target_tree' => $tree_id] : []));
 
         if ($tree === null) {
-            FlashMessages::addMessage(MoreI18N::xlate('No valid tree selected.'), 'danger');
+            FlashMessages::addMessage(I18N::translate('No valid tree selected.'), 'danger');
             return redirect($redirect);
         }
 
         if ($tree->hasPendingEdit()) {
             FlashMessages::addMessage(
-                MoreI18N::xlate('You need to accept or reject all pending changes before renumbering.'),
+                I18N::translate('You need to accept or reject all pending changes before renumbering.'),
                 'danger'
             );
             return redirect($redirect);
@@ -147,18 +147,18 @@ final class RenumberActionHandler
     private function summary(array $report): string
     {
         if (!empty($report['timed_out'])) {
-            return MoreI18N::xlate('The time limit was reached; no changes were made.');
+            return I18N::translate('The time limit was reached; no changes were made.');
         }
 
-        $message = MoreI18N::xlate(
+        $message = I18N::translate(
             'Renumbered %1$d conflicting record(s) and updated %2$d le-link reference(s).',
-            (int) $report['count'],
-            (int) $report['links']
+            (string) $report['count'],
+            (string) $report['links']
         );
 
         $message .= $report['defer_index']
-            ? ' ' . MoreI18N::xlate('The le_* index will be refreshed by the cron job.')
-            : ' ' . MoreI18N::xlate('The le_* index was updated inline.');
+            ? ' ' . I18N::translate('The le_* index will be refreshed by the cron job.')
+            : ' ' . I18N::translate('The le_* index was updated inline.');
 
         return $message;
     }

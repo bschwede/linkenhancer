@@ -121,7 +121,7 @@ $link_params = is_array($links['resetaccess_params'] ?? null) ? (array) $links['
 
             <!-- links++ javascript --><?php $prefId = LinkEnhancerModule::PREF_LINKSPP_JS; ?>
             <label class="col-sm-3 col-form-label wt-page-options-label" for="<?= $prefId ?>">
-                <?= I18N::translate('JavaScript for additional link targets') . ' (' . MoreI18N::xlate('optional') . ')' ?>
+                <?= I18N::translate('JavaScript for additional link targets') . ' (' . I18N::translate('optional') . ')' ?>
             </label>
             <div class="col-sm-9 wt-page-options-value mt-2">
                 <textarea id="<?= $prefId ?>" name="<?= $prefId ?>" class="form-control font-monospace" dir="ltr" rows="5"><?= e($prefs[$prefId]) ?></textarea>

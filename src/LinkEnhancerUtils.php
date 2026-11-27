@@ -157,7 +157,7 @@ class LinkEnhancerUtils { // misc helper functions
                     'Standard (URL)'    => /*I18N: JS MDE ref dialog */ I18N::translate('Standard (URL)'),
                     'Relative path'    => /*I18N: JS MDE ref dialog */ I18N::translate('Relative path'),
                     'Width'            => /*I18N: JS MDE ref dialog */ I18N::translate('Width'),
-                    'Height'           => /*I18N: JS MDE ref dialog */ I18N::translate('Height'),
+                    'Height'           => /*I18N: JS MDE ref dialog */ MoreI18N::xlate('Height'),
                     'CSS classes (space-separated)' => /*I18N: JS MDE ref dialog */ I18N::translate('CSS classes (space-separated)'),
                     'Image #'           => /*I18N: JS MDE ref dialog - 1-based index of the media object's image */ I18N::translate('Image #'),
                     'No object was found with this identifier. The value is kept as-is.' => /*I18N: JS MDE ref dialog - picker, unresolvable reference */ I18N::translate('No object was found with this identifier. The value is kept as-is.'),

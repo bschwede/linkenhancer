@@ -589,12 +589,12 @@ class LinkEnhancerModule extends AbstractModule implements
             $svc     = $this->wthbToc();
             $results = $svc->refresh($svc->resolveLanguages(null));
             FlashMessages::addMessage(
-                MoreI18N::xlate('Table of contents data refreshed: %d file(s).', count($results)),
+                I18N::translate('Table of contents data refreshed: %d file(s).', (string) count($results)),
                 'success'
             );
         } catch (Exception $ex) {
             FlashMessages::addMessage(
-                MoreI18N::xlate('TOC refresh failed') . '<hr><samp dir="ltr">' . $ex->getMessage() . '</samp>',
+                I18N::translate('TOC refresh failed') . '<hr><samp dir="ltr">' . $ex->getMessage() . '</samp>',
                 'danger'
             );
         }
@@ -613,12 +613,12 @@ class LinkEnhancerModule extends AbstractModule implements
             $svc     = $this->helpMapping();
             $updated = $svc->refresh();
             FlashMessages::addMessage(
-                $updated ? MoreI18N::xlate('Help mapping data updated.') : MoreI18N::xlate('Help mapping already up to date.'),
+                $updated ? I18N::translate('Help mapping data updated.') : I18N::translate('Help mapping already up to date.'),
                 $updated ? 'success' : 'info'
             );
         } catch (Exception $ex) {
             FlashMessages::addMessage(
-                MoreI18N::xlate('Help mapping refresh failed') . '<hr><samp dir="ltr">' . $ex->getMessage() . '</samp>',
+                I18N::translate('Help mapping refresh failed') . '<hr><samp dir="ltr">' . $ex->getMessage() . '</samp>',
                 'danger'
             );
         }

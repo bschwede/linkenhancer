@@ -119,7 +119,7 @@ function prefixKeysToValues(array $data, string $separator = ': '): array
                             'options' => [
                                 MoreI18N::xlate('no'),
                                 /*I18N: */ I18N::translate('available') . ' (' . I18N::translate('disabled') . ')',
-                                /*I18N: */ I18N::translate('available') . ' (' . I18N::translate('enabled') . ')',
+                                /*I18N: */ I18N::translate('available') . ' (' . MoreI18N::xlate('Enabled') . ')',
                             ],
                             'selected' => (int) $prefs[$prefId]
                         ]) ?>

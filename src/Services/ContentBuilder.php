@@ -112,7 +112,7 @@ final class ContentBuilder
 
                 if (class_exists('\Schwendinger\Webtrees\Module\Cronjob\CronjobModule')) {
                     $admin_settings[] = [
-                        'title' => MoreI18N::xlate('Cron Job Scheduler') . ' - ' . I18N::translate('Settings'),
+                        'title' => I18N::translate('Cron Job Scheduler') . ' - ' . I18N::translate('Settings'),
                         'url' => route(ClassName::get(ClassName::MODULE), ['module' => '_cronjob_', 'action' => 'Admin']),
                     ];
                 }
