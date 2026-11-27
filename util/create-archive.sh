@@ -30,6 +30,8 @@ util/export-le-i18n.php
 util/generate-link-params.mjs
 util/generate-cron-jobs-doc.php
 util/extract-po-json.mjs
+util/gen-pot-xlate.sh
+util/i18n-core-diff.mjs
 util/sync-docs-local.sh
 util/i18n-*.json
 util/le-i18n-*.json

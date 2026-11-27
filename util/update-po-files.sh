@@ -8,9 +8,10 @@
 #
 # Strings already covered by the webtrees core POT are NOT extracted: the code
 # wraps them in MoreI18N::xlate() (same runtime behaviour, different name ->
-# invisible to xgettext). After a core update, compare
-# resources/lang/messages.pot with the core POT and mask any newly covered
-# msgids with MoreI18N::xlate() in the code.
+# invisible to xgettext). After a core update, run `npm run i18n:core-diff`
+# (util/i18n-core-diff.mjs) to compare resources/lang/messages.pot against the
+# core POT and to check that every MoreI18N::xlate() string is still carried by
+# core (mode 3); mask any newly covered msgids with MoreI18N::xlate() in the code.
 #
 # The xgettext parameters live in util/gen-pot.sh (single source of truth,
 # shared with the pre-commit drift guard util/check-pot.sh).
