@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 17:25+0100\n"
+"POT-Creation-Date: 2026-11-27 18:50+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1046,12 +1046,8 @@ msgid ""
 "type/tree filters to narrow the scan."
 msgstr ""
 
-#: cron-jobs.php:99
+#: cron-jobs.php:99 cron-jobs.php:132
 msgid "Only clear the cache, no download."
-msgstr ""
-
-#: cron-jobs.php:132
-msgid "Only clear the local cache, no download."
 msgstr ""
 
 #. I18N: MD img error public file
