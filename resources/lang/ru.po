@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: modules_v 4\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-17 18:36+0100\n"
+"POT-Creation-Date: 2026-11-27 18:50+0100\n"
 "PO-Revision-Date: 2026-09-27 16:25+0000\n"
 "Last-Translator: Xapitonov <xapitonov@noreply.codeberg.org>\n"
 "Language-Team: Russian <https://translate.codeberg.org/projects/wt-modules/"
@@ -21,503 +21,346 @@ msgstr ""
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;\n"
 "X-Generator: Weblate 2026.9.1\n"
 
-msgid "XREF ⇄ UID reference swap"
-msgstr ""
-
-#, fuzzy
-#| msgid "Update the UID index"
-msgid "Report duplicate UIDs in index"
-msgstr "Обновить индекс UID"
-
-msgid ""
-"This fix reports UIDs that are assigned to multiple records in the UID "
-"index. No changes are made (report-only)."
-msgstr ""
-
-msgid "No duplicate UIDs found for this record."
-msgstr ""
-
-#, php-format
-msgid "%d duplicate UID(s) on this record:"
-msgstr ""
-
-msgid "Fix wt= type letter (set/repair/remove)"
-msgstr ""
-
-#, fuzzy
-#| msgid "JavaScript for additional link targets"
-msgid "Report dangling link targets"
-msgstr "JavaScript для дополнительных целей ссылок"
-
-msgid ""
-"This fix reports linkenhancer links whose target record does not exist. No "
-"changes are made (report-only)."
-msgstr ""
-
-#. I18N: 1=xref, 2=tree name
-#, fuzzy, php-format
-#| msgid "UID %s was found in another tree."
-msgid "no record %1$s in tree \"%2$s\""
-msgstr "UID %s найден в другом дереве."
-
-#, fuzzy, php-format
-#| msgid "UID %s was found in another tree."
-msgid "UID not found in tree \"%s\""
-msgstr "UID %s найден в другом дереве."
-
-msgid "No dangling links found."
-msgstr ""
-
-#, php-format
-msgid "%d missing target(s):"
-msgstr ""
-
-msgid "Report ambiguous UID targets"
-msgstr ""
-
-msgid ""
-"This fix reports UID targets that resolve to multiple records (ambiguous). "
-"No changes are made (report-only)."
-msgstr ""
-
-msgid "No ambiguous UIDs found."
-msgstr ""
-
-#, php-format
-msgid "%d ambiguous UID target(s):"
-msgstr ""
-
-#, php-format
-msgid "Renumbered @%1$s@ → @%2$s@ (%3$s, %4$d core rows, %5$d links)"
-msgstr ""
-
-msgid "Cross-references"
-msgstr "Перекрёстные ссылки"
-
-msgid "External links"
-msgstr "Внешние ссылки"
-
-msgid "Pictures"
-msgstr "Изображения"
-
-msgid "Classic cross-references"
-msgstr "Классические перекрёстные ссылки"
-
-msgid "Other - maybe damaged - links"
-msgstr "Другие — возможно, повреждённые — ссылки"
-
-msgid "target not found"
-msgstr "цель не найдена"
-
-#. I18N: JS enhanced link
-msgid "Cross-reference"
-msgstr "Перекрёстная ссылка"
-
-#, php-format
-msgid "expected %1$s, is %2$s"
-msgstr "ожидалось %1$s, получено %2$s"
-
-msgid "target not unique"
-msgstr "цель не уникальна"
-
+#: src/Services/LinkRenderer.php:167
 #, php-format
 msgid "%1$s - %2$d matches in other trees"
 msgstr "%1$s — совпадений в других деревьях: %2$d"
 
-msgid "Option is disabled"
-msgstr "Опция отключена"
-
-#. I18N: Settings - section title
-msgid "Markdown enhancements"
-msgstr "Улучшения Markdown"
-
-msgid "Markdown editor for note textareas"
-msgstr "Редактор Markdown для текстовых полей заметок"
-
-#. I18N: MDE
+#. I18N: WTHB Link table rows assigned/total
+#: resources/views/settings-wthb.phtml:393
 #, php-format
-msgid "Precondition: Tree preference '%s' need to be set to markdown."
-msgstr ""
-"Предварительное условие: для настройки дерева «%s» должно быть установлено "
-"значение Markdown."
+msgid "%1$s of %2$s assigned"
+msgstr "Назначено: %1$s из %2$s"
 
-msgid "Settings"
-msgstr "Настройки"
-
-msgid "Home link - JSON with CSS rules seems to be invalid."
-msgstr "Домашняя ссылка — JSON с правилами CSS недействителен."
-
-#. I18N: Settings - section title
-msgid "Webtrees manual"
-msgstr "Руководство webtrees"
-
-msgid "Error occurred"
-msgstr "Произошла ошибка"
-
-#. I18N: csv import
-msgid "empty rows"
-msgstr "пустые строки"
-
-#. I18N: csv import
-msgid "rows whose number of fields differs from the header row"
-msgstr "строки, в которых количество полей отличается от строки заголовка"
-
-#. I18N: data import with seeder
-msgid "rows in which at least one required field is not set"
-msgstr "строки, в которых хотя бы одно обязательное поле не задано"
-
-#. I18N: data import with seeder
-msgid "rows in which the maximum field value length has been exceeded"
-msgstr "строки, в которых превышена максимальная длина значения поля"
-
-msgid "Routes imported"
-msgstr "Маршруты импортированы"
-
-#. I18N: wthb import skipped rows
-msgid "Skipped"
-msgstr "Пропущено"
-
-msgid "CSV-Import"
-msgstr "Импорт CSV"
-
-msgid "Table for context help is missing - fallback to standard url"
-msgstr ""
-"Таблица для контекстной справки отсутствует — используется стандартный URL"
-
-msgid "Table for context help is missing - nothing to do."
-msgstr "Таблица для контекстной справки отсутствует — нечего делать."
-
-msgid "No data available for export."
-msgstr "Нет данных для экспорта."
-
-msgid "No CSV file was received."
-msgstr "CSV-файл не получен."
-
-msgid "Separator is not set."
-msgstr "Разделитель не задан."
-
-msgid "For the separator is only a single character allowed."
-msgstr "Для разделителя допускается только один символ."
-
-msgid "webtrees FAQ"
-msgstr "Часто задаваемые вопросы webtrees"
-
-msgid "webtrees Forum"
-msgstr "Форум webtrees"
-
-msgid "ask a question (account necessary)"
-msgstr "задать вопрос (необходима учётная запись)"
-
-msgid "CompGen Discourse"
-msgstr "CompGen Discourse"
-
-msgid "GitHub - webtrees issues"
-msgstr "GitHub — проблемы webtrees"
-
-msgid "GitHub - webtrees related projects"
-msgstr "GitHub — связанные проекты webtrees"
-
-#. I18N: JS MDE
-msgid "bold"
-msgstr "полужирный"
-
-#. I18N: JS MDE
-msgid "italic"
-msgstr "курсив"
-
-#. I18N: JS MDE
-msgid "strikethrough"
-msgstr "зачёркивание"
-
-#. I18N: JS MDE
-msgid "format as code"
-msgstr "форматировать как код"
-
-#. I18N: JS MDE
-msgid "highlight"
-msgstr "выделение"
-
-#. I18N: JS MDE
+#: src/DataFix/Handlers/AmbiguousUidFix.php:109
 #, php-format
-msgid "Level %s heading"
-msgstr "Заголовок уровня %s"
-
-#. I18N: JS MDE
-msgid "Bulleted list"
-msgstr "Маркированный список"
-
-#. I18N: JS MDE
-msgid "Numbered list"
-msgstr "Нумерованный список"
-
-#. I18N: JS MDE blockquote
-msgid "quote"
-msgstr "цитата"
-
-#. I18N: JS MDE
-msgid "Insert link"
-msgstr "Вставить ссылку"
-
-#. I18N: JS MDE
-msgid "Insert image"
-msgstr "Вставить изображение"
-
-#. I18N: JS MDE
-msgid "Horizontal rule"
-msgstr "Горизонтальная линия"
-
-#. I18N: JS MDE
-msgid "Undo"
-msgstr "Отменить"
-
-#. I18N: JS MDE
-msgid "Redo"
-msgstr "Повторить"
-
-#. I18N: JS MDE
-msgid "Link destination"
-msgstr "Назначение ссылки"
-
-#. I18N: JS MDE
-msgid "Insert table"
-msgstr "Вставить таблицу"
-
-#. I18N: JS MDE
-msgid ""
-"How many columns and rows should the table have (input: [number] [number])?"
+msgid "%d ambiguous UID target(s):"
 msgstr ""
-"Сколько столбцов и строк должна иметь таблица (введите: [число] [число])?"
 
-#. I18N: JS enhanced link, %s name of location
+#: src/DataFix/Handlers/DuplicateUidFix.php:78
 #, php-format
-msgid "Online Local heritage book of %s at CompGen"
-msgstr "Онлайн-книга местной истории %s на CompGen"
+msgid "%d duplicate UID(s) on this record:"
+msgstr ""
 
-#. I18N: JS enhanced link
-msgid "Historic Geo Information System (GOV)"
-msgstr "Историческая геоинформационная система (GOV)"
-
-#. I18N: JS enhanced link
-msgid "GEDBAS (Genealogical Database - collected personal data)"
-msgstr "GEDBAS (генеалогическая база данных — собранные персональные данные)"
-
-#. I18N: JS enhanced link
-msgid "wer-wir-waren.at"
-msgstr "wer-wir-waren.at"
-
-#. I18N: JS enhanced link
-msgid "Residents database - Family research in West Prussia"
-msgstr "База данных жителей — генеалогические исследования в Западной Пруссии"
-
-#. I18N: JS enhanced link
-msgid "Syntax error"
-msgstr "Синтаксическая ошибка"
-
-#. I18N: JS enhanced link
-msgid "Unknown parameter keys"
-msgstr "Неизвестные ключи параметров"
-
-#. I18N: JS enhanced link wt1 - %s=rectypes
+#: src/DataFix/Handlers/DanglingLinksFix.php:94
 #, php-format
-msgid ""
-"standard link to note (available record types: %s) with XREF in active tree"
+msgid "%d missing target(s):"
 msgstr ""
-"стандартная ссылка на заметку (доступные типы записей: %s) с XREF в активном "
-"дереве"
-
-#. I18N: JS enhanced link wt2
-msgid ""
-"link to record type individual with XREF from \"othertree\" and also link to"
-msgstr ""
-"ссылка на запись типа «персона» с XREF из \"othertree\" и также ссылка на"
-
-#. I18N: JS enhanced link wt3
-msgid "link to record without given record type - access via redirect url"
-msgstr ""
-"ссылка на запись без указанного типа записи — доступ через URL "
-"перенаправления"
-
-#. I18N: JS enhanced link osm1
-msgid "zoom/lat/lon for locating map"
-msgstr "масштаб/широта/долгота для определения местоположения на карте"
-
-#. I18N: JS enhanced link osm2
-msgid "same as before with additional marker"
-msgstr "то же, что и ранее, с дополнительным маркером"
-
-#. I18N: JS enhanced link osm3
-msgid "show also node/way/relation, see also"
-msgstr "также отображать узел/путь/связь, см. также"
-
-#. I18N: JS enhanced link osm4
-msgid "show also node/way/relation - alternative notation"
-msgstr "также отображать узел/путь/связь — альтернативная запись"
-
-#. I18N: JS enhanced link ofb1
-msgid "link to Online Local heritage book at CompGen with given uid"
-msgstr "ссылка на онлайн-книгу местной истории на CompGen с указанным uid"
-
-#. I18N: JS enhanced link wp1
-msgid "open the article in the german wikipedia"
-msgstr "открыть статью в немецкой Википедии"
-
-#. I18N: JS enhanced link wp2
-msgid "open the english version of the article"
-msgstr "открыть английскую версию статьи"
-
-#. I18N: JS enhanced link wp3
-msgid "you can address every subdomain instance of wikipedia.org"
-msgstr "можно обращаться к любому экземпляру поддомена wikipedia.org"
-
-#. I18N: JS enhanced link gedbas1
-msgid "open person record with given number"
-msgstr "открыть запись персоны с указанным номером"
-
-#. I18N: JS enhanced link gedbas2
-#. I18N: JS enhanced link gedbas3
-msgid "open person record with UID"
-msgstr "открыть запись персоны по UID"
-
-msgid "without database number"
-msgstr "без номера базы данных"
-
-msgid "Data Entry System (DES)"
-msgstr "Система ввода данных (DES)"
-
-msgid "Casualty lists"
-msgstr "Списки погибших"
-
-#. I18N: wthb link user setting title
-msgid "Webtrees manual link - user setting"
-msgstr "ссылка на руководство webtrees — пользовательская настройка"
-
-msgid "Full-text search"
-msgstr "Полнотекстовый поиск"
-
-msgid "Table of contents"
-msgstr "Оглавление"
-
-msgid "webtrees help topics (included)"
-msgstr "разделы справки webtrees (включены)"
-
-msgid "start page"
-msgstr "начальная страница"
-
-msgid "Limit cell height"
-msgstr "Ограничить высоту ячейки"
-
-#, php-format
-msgid "and so on until level %s"
-msgstr "и так далее до уровня %s"
-
-msgid "Term"
-msgstr "Термин"
-
-msgid "Text with a footnote reference"
-msgstr "Текст со ссылкой на сноску"
-
-msgid "Footnote text"
-msgstr "Текст сноски"
-
-msgid "list without marker"
-msgstr "список без маркера"
-
-#. I18N::translate('Insert at the very top of the document, before any content'),
-msgid "Insert just before the very first heading"
-msgstr "Вставить непосредственно перед самым первым заголовком"
-
-msgid "Location is manually defined by a placeholder"
-msgstr "Расположение задаётся вручную с помощью заполнителя"
-
-msgid "applies nesting, but handles edge cases"
-msgstr "применяет вложенность, но обрабатывает особые случаи"
-
-msgid "a flat, single-level list"
-msgstr "плоский одноуровневый список"
-
-msgid "inline"
-msgstr "встроенный"
-
-msgid "nesting exactly as headings occur within the document"
-msgstr "вложенность точно соответствует расположению заголовков в документе"
-
-msgid "Permalink"
-msgstr "Постоянная ссылка"
 
 #. I18N: renumber xrefs
+#: src/Http/RequestHandlers/RenumberActionHandler.php:81
 #, php-format
 msgid "%s (with links)"
 msgstr ""
 
+#: resources/views/renumber-with-links.phtml:153
 #, php-format
-msgid "No record for %s was found."
-msgstr "Запись для %s не найдена."
+msgid "%s inbound link"
+msgid_plural "%s inbound links"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
 
+#: src/Http/RequestHandlers/GotoIdAction.php:82
 #, php-format
 msgid "%s was found in another tree."
 msgstr "%s найдена в другом дереве."
 
-#, php-format
-msgid "Multiple records for %s"
-msgstr "Несколько записей для %s"
-
-msgid "Import registered routes"
-msgstr "Импорт зарегистрированных маршрутов"
-
-#, php-format
+#: resources/views/help-wthb.phtml:64
 msgid ""
-"No record with UID %s was found. The UID index may not be available yet."
-msgstr "Запись с UID %s не найдена. Индекс UID, возможно, ещё недоступен."
-
-#, php-format
-msgid "UID %s was found in another tree."
-msgstr "UID %s найден в другом дереве."
-
-#, php-format
-msgid "Multiple records for UID %s"
-msgstr "Несколько записей для UID %s"
-
-#. I18N: MD img error precondition
-msgid ""
-"Neither a media object nor a file from the public directory was specified."
-msgstr "Не указан ни медиаобъект, ни файл из общедоступного каталога."
-
-#. I18N: MD img error precondition
-msgid ""
-"Only one media object OR one file from the public directory can be specified."
+"A local copy of the table of contents does not appear to be available. "
+"Please visit the website directly."
 msgstr ""
-"Можно указать только один медиаобъект ИЛИ один файл из общедоступного "
-"каталога."
+"Локальная копия оглавления, по-видимому, недоступна. Посетите веб-сайт "
+"напрямую."
 
-#. I18N: MD img error crossreference
-msgid "There is no image file available for display."
-msgstr "Нет доступного файла изображения для отображения."
+#. I18N: Settings - section title
+#: resources/views/settings.phtml:106
+msgid "Activate Support"
+msgstr "Активировать поддержку"
 
-#. I18N: MD img error public folder
-msgid "The public folder does not exist."
-msgstr "Общедоступная папка не существует."
+#: resources/views/settings-main.phtml:31
+msgid "Activate enhanced links?"
+msgstr "Активировать расширенные ссылки?"
 
-#. I18N: MD img error public file, %s the relative filename
-#, php-format
-msgid "File ‘%s’ does not exist in the public folder"
-msgstr "Файл «%s» не существует в общедоступной папке"
+#: resources/views/settings-md.phtml:34
+msgid "Activate markdown image tweak?"
+msgstr "Активировать обработку изображений Markdown?"
 
-#. I18N: MD img error public file
-msgid "Only files within the public folder are supported"
-msgstr "Поддерживаются только файлы внутри общедоступной папки"
-
-#. I18N: MD img error public file, %s1=rel. filename, %s2=mimetype
-#, php-format
-msgid "File '%1$s' in the public folder is not an image but '%2$s'"
+#: resources/views/settings-wthb.phtml:211
+msgid "Active in webtrees"
 msgstr ""
-"Файл «%1$s» в общедоступной папке не является изображением, а имеет тип "
-"«%2$s»"
 
-#. I18N: Module title
-msgid "Link-Enhancer"
-msgstr "Расширение ссылок"
+#: resources/views/settings-wthb.phtml:189
+msgid "Active webtrees languages only"
+msgstr ""
+
+#: resources/views/settings-md.phtml:238
+msgid "Add hr-tag at the beginning of the footnote container"
+msgstr "Добавить тег hr в начало контейнера сносок"
+
+#. I18N: JS MDE ref dialog
+#: src/LinkEnhancerUtils.php:148
+msgid "Add target"
+msgstr ""
+
+#: resources/views/settings-wthb.phtml:99
+msgid "Additional help links"
+msgstr "Дополнительные ссылки на справку"
+
+#. I18N: JS MDE ref dialog
+#: src/LinkEnhancerUtils.php:149
+#, fuzzy
+#| msgid "Additional help links"
+msgid "Additional key=value pairs (raw)"
+msgstr "Дополнительные ссылки на справку"
+
+#: resources/views/datafix-wt-type-options.phtml:12
+msgid ""
+"Adds the correct type letter to wt= targets that have none (e.g. wt=@SOUR1@ "
+"→ wt=s@SOUR1@)."
+msgstr ""
+
+#: resources/views/renumber-with-links.phtml:162
+msgid "After the renumber the le_* index will be refreshed by the cron job."
+msgstr ""
+
+#: resources/views/renumber-with-links.phtml:163
+msgid "After the renumber the le_* index will be updated inline."
+msgstr ""
+
+#: resources/views/xref-overview-list.phtml:91
+#: resources/views/xref-overview.phtml:110
+msgid "All Block records"
+msgstr "Все записи блоков"
+
+#: resources/views/xref-overview-list.phtml:90
+#: resources/views/xref-overview.phtml:109
+msgid "All GEDCOM records"
+msgstr "Все записи GEDCOM"
+
+#: resources/views/settings-wthb.phtml:188
+msgid "All available languages"
+msgstr ""
+
+#: resources/views/xref-overview.phtml:125
+msgid "All trees"
+msgstr "Все деревья"
+
+#: resources/views/xref-overview-list.phtml:89
+#: resources/views/xref-overview.phtml:108
+msgid "All types"
+msgstr "Все типы"
+
+#: resources/views/settings-main.phtml:119
+#, php-format
+msgid "Allow resolving UID tags (%s) to the corresponding records."
+msgstr "Разрешить сопоставление тегов UID (%s) с соответствующими записями."
+
+#: resources/views/settings.phtml:143
+msgid "Also enabled per-request with ?debug=1 (non-sensitive info only)"
+msgstr ""
+
+#. I18N: JS MDE ref dialog
+#: src/LinkEnhancerUtils.php:154
+msgid "Alt text"
+msgstr ""
+
+#: resources/views/settings-wthb.phtml:36
+msgid ""
+"An entry is added to the top menu, which provides access to a context-"
+"sensitive help link for the current page."
+msgstr ""
+"В верхнее меню добавляется пункт, обеспечивающий доступ к контекстной ссылке "
+"на справку для текущей страницы."
+
+#. I18N: Enhanced Links js
+#: resources/views/settings-le.phtml:131
+msgid "Any CSS rules required are best added via the “CSS and JS” module."
+msgstr ""
+"Все необходимые правила CSS лучше всего добавлять с помощью модуля «CSS и "
+"JS»."
+
+#: resources/views/help-wthb-toc.phtml:30
+#, php-format
+msgid "As of %s"
+msgstr ""
+
+#: resources/views/settings-wthb.phtml:330
+msgid "As they are frequently used, this module first attempts this approach."
+msgstr ""
+"Поскольку они часто используются, этот модуль сначала пытается применить "
+"такой подход."
+
+#. I18N: JS MDE ref dialog
+#: src/LinkEnhancerUtils.php:150
+msgid "Auto"
+msgstr ""
+
+#: resources/views/settings-wthb.phtml:150
+#: resources/views/settings-wthb.phtml:480
+msgid "Auto-update"
+msgstr ""
+
+#: resources/views/settings-wthb.phtml:468
+msgid "Automatically refresh data table when module is updated"
+msgstr "Автоматически обновлять таблицу данных при обновлении модуля"
+
+#: resources/views/settings-le.phtml:153
+#, fuzzy
+#| msgid "available"
+msgid "Available keys"
+msgstr "доступно"
+
+#: resources/views/settings-md.phtml:251
+msgid "Backreference symbol"
+msgstr "Символ обратной ссылки"
+
+#. I18N: %s=list of filenames
+#: resources/views/settings-wthb.phtml:498
+#, php-format
+msgid ""
+"Base URL of the help-mapping data (%s). Leave empty to use the built-in "
+"default. Useful for testing against a local server."
+msgstr ""
+
+#. I18N: %s=list of filenames
+#: resources/views/settings-wthb.phtml:170
+#, php-format
+msgid ""
+"Base URL of the table of contents data (%s). Leave empty to use the built-in "
+"default. Useful for testing against a local server."
+msgstr ""
+
+#: resources/views/datafix-options.phtml:59
+#, fuzzy
+#| msgid "All Block records"
+msgid "Block modules"
+msgstr "Все записи блоков"
+
+#. I18N: JS MDE
+#: src/Factories/CustomMarkdownFactory.php:72 src/LinkEnhancerUtils.php:126
+#: src/LinkEnhancerUtils.php:286 src/LinkEnhancerUtils.php:287
+msgid "Bulleted list"
+msgstr "Маркированный список"
+
+#. I18N: Enhanced Links
+#. I18N: Settings - prologue sentence 3
+#: resources/views/help-md.phtml:71 resources/views/settings.phtml:70
+msgid ""
+"By linking the notes to the GEDCOM data records (persons, families, sources, "
+"etc.) from the text makes story telling much easier and thus also save this "
+"information in the GEDCOM file."
+msgstr ""
+"Связывание заметок с записями данных GEDCOM (персонами, семьями, источниками "
+"и т. д.) непосредственно из текста значительно упрощает создание историй и "
+"позволяет сохранять эту информацию в файле GEDCOM."
+
+#: resources/views/xref-overview-list.phtml:84
+#: resources/views/xref-overview.phtml:103
+msgid "Bypass the link index and scan the GEDCOM tables live"
+msgstr "Обойти индекс ссылок и сканировать таблицы GEDCOM в реальном времени"
+
+#: resources/views/help-md.phtml:89 resources/views/settings-md.phtml:57
+#: resources/views/settings-md.phtml:342
+msgid "CSS class name(s)"
+msgstr "Имя класса CSS"
+
+#. I18N: JS MDE ref dialog
+#. I18N: JS MDE ref dialog
+#: src/LinkEnhancerUtils.php:161
+#, fuzzy
+#| msgid "CSS class name(s)"
+msgid "CSS classes (space-separated)"
+msgstr "Имя класса CSS"
+
+#: resources/views/settings-wthb.phtml:446
+msgid "CSV import file"
+msgstr "Файл импорта CSV"
+
+#: resources/views/settings-wthb.phtml:431
+msgid "CSV-Export"
+msgstr "Экспорт CSV"
+
+#: resources/views/settings-wthb.phtml:419 src/Services/WthbService.php:167
+msgid "CSV-Import"
+msgstr "Импорт CSV"
+
+#: src/LinkEnhancerUtils.php:202
+msgid "Casualty lists"
+msgstr "Списки погибших"
+
+#: resources/views/settings-md.phtml:138
+msgid "Checkbox always visible"
+msgstr "Флажок всегда виден"
+
+#: src/Services/LinkRenderer.php:43
+msgid "Classic cross-references"
+msgstr "Классические перекрёстные ссылки"
+
+#. I18N: Enhanced Links target order hint
+#: resources/views/settings-le.phtml:149
+msgid ""
+"Comma-separated list of target keys (spaces are also treated as separators). "
+"The order defines in which order the link targets are rendered."
+msgstr ""
+
+#: src/LinkEnhancerUtils.php:103 src/LinkEnhancerUtils.php:104
+msgid "CompGen Discourse"
+msgstr "CompGen Discourse"
+
+#: resources/views/settings-le.phtml:215
+msgid "Confirmation Prompt - Do you really want to perform this action?"
+msgstr "Запрос подтверждения — действительно выполнить это действие?"
+
+#. I18N:
+#: resources/views/settings-main.phtml:81
+msgid ""
+"Context sensitive help links to the german webtrees manual can be activated "
+"in the small menu at the top of the page and for subcontext topics on the "
+"page."
+msgstr ""
+"Контекстные ссылки на справку немецкого руководства webtrees можно "
+"активировать в небольшом меню в верхней части страницы и для подтем на "
+"странице."
+
+#: resources/views/xref-detail-tab.phtml:24
+#: resources/views/xref-detail-tab.phtml:31
+msgid "Copy to clipboard"
+msgstr ""
+
+#: resources/views/datafix-wt-type-options.phtml:13
+msgid ""
+"Corrects the type letter when it does not match the resolved target record "
+"(e.g. wt=i@SOUR1@ → wt=s@SOUR1@)."
+msgstr ""
+
+#: resources/views/settings-wthb.phtml:250
+msgid "Coverage"
+msgstr ""
+
+#: src/Services/ContentBuilder.php:115
+msgid "Cron Job Scheduler"
+msgstr ""
+
+#: resources/views/settings.phtml:80 src/LinkEnhancerModule.php:723
+#: src/LinkEnhancerModule.php:915 src/LinkEnhancerModule.php:1059
+msgid "Cross-Reference Overview"
+msgstr "Обзор перекрёстных ссылок"
+
+#. I18N: JS enhanced link
+#: resources/views/help-wt-helptext.phtml:16 src/LinkEnhancerUtils.php:174
+#: src/Services/LinkRenderer.php:145 src/Services/LinkRenderer.php:175
+#: src/Services/LinkRenderer.php:178
+msgid "Cross-reference"
+msgstr "Перекрёстная ссылка"
+
+#: src/LinkEnhancerModule.php:950 src/Services/LinkRenderer.php:40
+msgid "Cross-references"
+msgstr "Перекрёстные ссылки"
 
 #. I18N: Module description
+#: src/LinkEnhancerModule.php:371
 msgid ""
 "Cross-references to Gedcom datasets, Markdown editor, context-sensitive link "
 "to the GenWiki webtrees manual"
@@ -525,100 +368,450 @@ msgstr ""
 "Перекрёстные ссылки на наборы данных Gedcom, редактор Markdown, контекстная "
 "ссылка на руководство GenWiki по webtrees"
 
-msgid "Some settings could not be saved."
+#: resources/views/settings-wthb.phtml:201
+msgid "Custom languages (comma separated)"
 msgstr ""
 
-msgid "Cross-Reference Overview"
-msgstr "Обзор перекрёстных ссылок"
-
-msgid "Update the link index"
-msgstr "Обновить индекс ссылок"
-
-msgid "Update the UID index"
-msgstr "Обновить индекс UID"
-
-msgid "Refresh Webtrees manual table of contents translations"
-msgstr ""
-
+#: resources/views/settings-wthb.phtml:190
 #, fuzzy
-#| msgid "Update the link index"
-msgid "Update help mapping data"
-msgstr "Обновить индекс ссылок"
+#| msgid "Casualty lists"
+msgid "Custom list"
+msgstr "Списки погибших"
 
-msgid "Rebuild the link index incrementally."
-msgstr "Перестроить индекс ссылок поэтапно."
+#: src/LinkEnhancerUtils.php:202
+msgid "Data Entry System (DES)"
+msgstr "Система ввода данных (DES)"
 
-msgid "max records per run"
-msgstr "максимальное количество записей за один запуск"
+#. I18N: WTHB Link table rows
+#: resources/views/settings-wthb.phtml:392
+msgid "Data rows"
+msgstr "Строки данных"
 
-msgid "number of the tree to be scanned - all if not set"
-msgstr "номер дерева для сканирования — все деревья, если не задано"
+#: resources/views/settings-wthb.phtml:384
+msgid "Data table"
+msgstr "Таблица данных"
 
-msgid "force a full rebuild"
-msgstr "принудительно выполнить полную перестройку"
+#: resources/views/settings-md.phtml:100
+msgid "Debug info - registered custom modules"
+msgstr "Отладочная информация — зарегистрированные пользовательские модули"
 
-msgid "empty the index and exit"
-msgstr "очистить индекс и завершить работу"
+#: resources/views/settings-md.phtml:196
+msgid "Description list"
+msgstr "Список определений"
 
-msgid "Rebuild the UID index incrementally."
-msgstr "Перестроить индекс UID поэтапно."
+#. I18N: Enhanced Links
+#: resources/views/help-md.phtml:72
+msgid ""
+"Different destinations can be addressed with one link definition, whereby "
+"the internal cross-reference is always the first link and the other external "
+"targets are represented by attached clickable icons."
+msgstr ""
+"С помощью одного определения ссылки можно обращаться к разным назначениям: "
+"внутренняя перекрёстная ссылка всегда является первой, а остальные внешние "
+"цели представлены прикреплёнными кликабельными значками."
 
+#: resources/views/datafix-xref-uid-swap-options.phtml:37
+msgid "Direction"
+msgstr ""
+
+#: resources/views/settings-md.phtml:409
+msgid "Double quotation marks"
+msgstr "Двойные кавычки"
+
+#: cron-jobs.php:84
 msgid ""
 "Download/refresh WTHB TOC translations from Codeberg Pages. Scope is read "
 "from the module settings (all / active / custom)."
 msgstr ""
 
-msgid "Override: download all available languages."
+#: resources/views/settings-wthb.phtml:516
+msgid "Downloads the latest route→help-URL mapping from the docs site."
 msgstr ""
 
-msgid "Override: download specific languages (comma-separated)."
-msgstr ""
-
-msgid "Only clear the cache, no download."
-msgstr ""
-
-msgid "Run even if auto-update is disabled (WTHB_TOC_AUTO_UPDATE=0)."
-msgstr ""
-
+#: resources/views/settings-wthb.phtml:231
 msgid ""
-"Max. random delay in seconds before refresh (default 30, env "
-"WTHB_TOC_JITTER)."
+"Downloads the latest structure, translations and version info from the feed."
 msgstr ""
 
-msgid "Validate locally cached WTHB TOC data: schema check + coverage report."
+#: src/LinkEnhancerModule.php:1133
+#, php-format
+msgid "Duplicate target keys: %s"
 msgstr ""
 
+#. I18N: JS MDE ref dialog title (edit mode)
+#: src/LinkEnhancerUtils.php:132
+#, fuzzy
+#| msgid "Cross-references"
+msgid "Edit image reference"
+msgstr "Перекрёстные ссылки"
+
+#. I18N: JS MDE ref dialog title (edit mode)
+#: src/LinkEnhancerUtils.php:131
+#, fuzzy
+#| msgid "Cross-references"
+msgid "Edit link reference"
+msgstr "Перекрёстные ссылки"
+
+#. I18N: Enhanced Links target order hint empty
+#: resources/views/settings-le.phtml:151
+msgid "Empty = default order. Targets not listed are appended at the end."
+msgstr ""
+
+#: resources/views/settings.phtml:138
+msgid "Enable PHP debug log output"
+msgstr ""
+
+#: resources/views/settings-jscss.phtml:446
+msgid "Enable for more options"
+msgstr "Включить дополнительные параметры"
+
+#. I18N: JS MDE ref dialog
+#: src/LinkEnhancerUtils.php:147
+msgid "Enhanced (webtrees link)"
+msgstr ""
+
+#. I18N: help md - section title
+#. I18N: Settings - section title
+#: resources/views/help-md.phtml:70 resources/views/settings.phtml:171
+msgid "Enhanced Link Support"
+msgstr "Расширенная поддержка ссылок"
+
+#: src/Services/WthbService.php:115
+msgid "Error occurred"
+msgstr "Произошла ошибка"
+
+#. I18N: Home link js
+#: resources/views/settings-home.phtml:58 resources/views/settings-md.phtml:70
+#: resources/views/settings-md.phtml:82 resources/views/settings-md.phtml:258
+#: resources/views/settings-md.phtml:334 resources/views/settings-md.phtml:348
+#: resources/views/settings-md.phtml:363 resources/views/settings-md.phtml:400
+#: resources/views/settings-wthb.phtml:121
+msgid "Example"
+msgstr "Пример"
+
+#: src/Http/RequestHandlers/WthbAdminHandler.php:64
+#: src/Http/RequestHandlers/WthbAdminHandler.php:78
+#, fuzzy
+#| msgid "CSV import file"
+msgid "Export failed"
+msgstr "Файл импорта CSV"
+
+#: src/Services/LinkRenderer.php:41
+msgid "External links"
+msgstr "Внешние ссылки"
+
+#: resources/views/settings-wthb.phtml:342
+msgid "Fallback patch for admin layout view"
+msgstr "Запасное исправление для представления административного интерфейса"
+
+#: resources/views/settings-wthb.phtml:522
+msgid "Feed version"
+msgstr ""
+
+#. I18N: JS MDE ref dialog
+#. I18N: JS MDE ref dialog
+#: src/LinkEnhancerUtils.php:169
+msgid "Fields marked with * are required"
+msgstr ""
+
+#. I18N: MD img error public file, %s1=rel. filename, %s2=mimetype
+#: src/CommonMark/LeImageRenderer.php:262
+#, php-format
+msgid "File '%1$s' in the public folder is not an image but '%2$s'"
+msgstr ""
+"Файл «%1$s» в общедоступной папке не является изображением, а имеет тип "
+"«%2$s»"
+
+#. I18N: MD img error public file, %s the relative filename
+#: src/CommonMark/LeImageRenderer.php:247
+#, php-format
+msgid "File ‘%s’ does not exist in the public folder"
+msgstr "Файл «%s» не существует в общедоступной папке"
+
+#: resources/views/datafix-options.phtml:36
+msgid "Fix type"
+msgstr ""
+
+#: src/DataFix/Handlers/WtTypeFix.php:55
+msgid "Fix wt= type letter (set/repair/remove)"
+msgstr ""
+
+#: src/LinkEnhancerUtils.php:307 src/LinkEnhancerUtils.php:308
+msgid "Footnote text"
+msgstr "Текст сноски"
+
+#: resources/views/settings-md.phtml:226
+msgid "Footnotes"
+msgstr "Сноски"
+
+#: resources/views/help-md.phtml:52
+msgid "For more depth of detail"
+msgstr "Для более подробной информации"
+
+#: src/Services/WthbService.php:575
+msgid "For the separator is only a single character allowed."
+msgstr "Для разделителя допускается только один символ."
+
+#: resources/views/xref-overview-list.phtml:84
+#: resources/views/xref-overview.phtml:103
+msgid "Force live scan"
+msgstr "Принудительное сканирование в реальном времени"
+
+#: resources/views/settings-wthb.phtml:229
+#: resources/views/settings-wthb.phtml:513
+msgid "Force refresh data"
+msgstr ""
+
+#: resources/views/help-wthb.phtml:37 resources/views/settings-wthb.phtml:75
+#: src/LinkEnhancerUtils.php:211
+msgid "Full-text search"
+msgstr "Полнотекстовый поиск"
+
+#: resources/views/help-wt-helptext.phtml:148
+msgid "Further information can be found on a separate help page."
+msgstr "Дополнительную информацию можно найти на отдельной странице справки."
+
+#. I18N: JS enhanced link
+#: src/LinkEnhancerUtils.php:177
+msgid "GEDBAS (Genealogical Database - collected personal data)"
+msgstr "GEDBAS (генеалогическая база данных — собранные персональные данные)"
+
+#. I18N: JS MDE ref dialog
+#: src/LinkEnhancerUtils.php:155
+#, fuzzy
+#| msgid "GEDCOM records"
+msgid "GEDCOM Media"
+msgstr "Записи GEDCOM"
+
+#: resources/views/xref-overview-list.phtml:92
+#: resources/views/xref-overview.phtml:111
+msgid "GEDCOM records"
+msgstr "Записи GEDCOM"
+
+#: src/LinkEnhancerUtils.php:105
+msgid "GitHub - webtrees issues"
+msgstr "GitHub — проблемы webtrees"
+
+#: src/LinkEnhancerUtils.php:106
+msgid "GitHub - webtrees related projects"
+msgstr "GitHub — связанные проекты webtrees"
+
+#: src/Services/XrefOverviewColumns.php:379
+msgid "Global"
+msgstr ""
+
+#: resources/views/help-wthb.phtml:33
+msgid "Goto section"
+msgstr "Перейти к разделу"
+
+#: resources/views/md-toc-dropdown.phtml:19
+msgid "Goto top of cell content"
+msgstr "Перейти к началу содержимого ячейки"
+
+#: resources/views/settings-wthb.phtml:280
+msgid "Help link for subcontext topics"
+msgstr "Ссылка на справку для подтем"
+
+#: resources/views/settings-wthb.phtml:325
+msgid "Help link in the admin backend"
+msgstr "Ссылка на справку в административной части"
+
+#: src/LinkEnhancerModule.php:616
+msgid "Help mapping already up to date."
+msgstr ""
+
+#: src/LinkEnhancerModule.php:616
+#, fuzzy
+#| msgid "Update the link index"
+msgid "Help mapping data updated."
+msgstr "Обновить индекс ссылок"
+
+#: src/LinkEnhancerModule.php:621
+msgid "Help mapping refresh failed"
+msgstr ""
+
+#: resources/views/settings-md.phtml:211
+msgid "Highlight"
+msgstr "Выделение"
+
+#. I18N: JS enhanced link
+#: src/LinkEnhancerUtils.php:176
+msgid "Historic Geo Information System (GOV)"
+msgstr "Историческая геоинформационная система (GOV)"
+
+#. I18N: user defined url
+#. I18N: Settings - section title
+#: resources/views/settings-home.phtml:17 resources/views/settings.phtml:203
+msgid "Home link"
+msgstr "Домашняя ссылка"
+
+#: src/Services/ContentBuilder.php:403
+msgid "Home link - JSON with CSS rules seems to be invalid."
+msgstr "Домашняя ссылка — JSON с правилами CSS недействителен."
+
+#. I18N: JS MDE
+#: src/LinkEnhancerUtils.php:133 src/LinkEnhancerUtils.php:323
+#: src/LinkEnhancerUtils.php:324
+msgid "Horizontal rule"
+msgstr "Горизонтальная линия"
+
+#. I18N: JS MDE
+#: src/LinkEnhancerUtils.php:139
 msgid ""
-"Update the route→help-URL mapping from the wt-modules docs site. Hash-based "
-"change detection; only downloads and imports when the data changed."
+"How many columns and rows should the table have (input: [number] [number])?"
+msgstr ""
+"Сколько столбцов и строк должна иметь таблица (введите: [число] [число])?"
+
+#. I18N: JS MDE ref dialog - picker, XREF/UID choice (radiogroup aria-label)
+#: src/LinkEnhancerUtils.php:164
+msgid "Identifier"
 msgstr ""
 
-msgid "Run even if auto-update is disabled (HELP_MAPPING_AUTO_UPDATE=0)."
-msgstr ""
-
-msgid "Only clear the local cache, no download."
-msgstr ""
-
-msgid "Show current state (applied hash, bundled hash, auto-update toggle)."
-msgstr ""
-
+#: resources/views/settings-md.phtml:166
 msgid ""
-"Max. random delay in seconds before refresh (default 30, env "
-"HELP_MAPPING_JITTER)."
+"If the library used to render markdown in HTML needs to be changed for any "
+"reason, there is a possibility that not all of the extended markup used here "
+"will be supported."
+msgstr ""
+"Если по какой-либо причине библиотеку, используемую для отображения Markdown "
+"в HTML, потребуется заменить, существует вероятность, что не вся "
+"используемая здесь расширенная разметка будет поддерживаться."
+
+#. I18N: JS MDE ref dialog - 1-based index of the media object's image
+#: src/LinkEnhancerUtils.php:162
+msgid "Image #"
 msgstr ""
 
-msgid "The link index is out of date."
-msgstr "Индекс ссылок устарел."
+#. I18N: MD img error index out of bounds, %d=index %d=count %s=xref
+#: src/CommonMark/LeImageRenderer.php:215
+#, php-format
+msgid "Image %d is not available (only %d) - XREF %s"
+msgstr ""
 
-msgid "The UID index is out of date."
-msgstr "Индекс UID устарел."
+#. I18N: JS MDE ref dialog (radiogroup aria-label)
+#: src/LinkEnhancerUtils.php:145
+msgid "Image source"
+msgstr ""
 
+#: src/Http/RequestHandlers/WthbAdminHandler.php:91
+#, fuzzy
+#| msgid "CSV import file"
+msgid "Import failed"
+msgstr "Файл импорта CSV"
+
+#: resources/views/settings-wthb.phtml:404
+#: src/Http/RequestHandlers/WthbAdminHandler.php:46
+msgid "Import registered routes"
+msgstr "Импорт зарегистрированных маршрутов"
+
+#: resources/views/settings-le.phtml:196
+msgid "Include block references"
+msgstr ""
+
+#: resources/views/xref-detail-tab.phtml:43
+#, fuzzy
+#| msgid "Cross-references"
+msgid "Incoming references"
+msgstr "Перекрёстные ссылки"
+
+#: resources/views/renumber-with-links.phtml:91
+msgid "Index"
+msgstr ""
+
+#: resources/views/datafix-index-status.phtml:50
+msgid "Index source (link-index scan) not available."
+msgstr "Источник индекса (сканирование индекса ссылок) недоступен."
+
+#: resources/views/datafix-index-status.phtml:32
+msgid "Index status"
+msgstr ""
+
+#: resources/views/settings-jscss.phtml:74
+msgid "Input required"
+msgstr "Требуется ввод"
+
+#. I18N: JS MDE ref dialog
+#. I18N: JS MDE ref dialog
+#: src/LinkEnhancerUtils.php:167
+#, fuzzy
+#| msgid "Insert link"
+msgid "Insert"
+msgstr "Вставить ссылку"
+
+#. I18N: JS MDE
+#: src/LinkEnhancerUtils.php:130 src/LinkEnhancerUtils.php:318
+#: src/LinkEnhancerUtils.php:319
+msgid "Insert image"
+msgstr "Вставить изображение"
+
+#. I18N::translate('Insert at the very top of the document, before any content'),
+#: src/Factories/CustomMarkdownFactory.php:79
+#: src/Factories/CustomMarkdownFactory.php:80
+msgid "Insert just before the very first heading"
+msgstr "Вставить непосредственно перед самым первым заголовком"
+
+#. I18N: JS MDE
+#: src/LinkEnhancerUtils.php:129 src/LinkEnhancerUtils.php:314
+#: src/LinkEnhancerUtils.php:315
+msgid "Insert link"
+msgstr "Вставить ссылку"
+
+#. I18N: JS MDE
+#: src/LinkEnhancerUtils.php:138 src/LinkEnhancerUtils.php:327
+msgid "Insert table"
+msgstr "Вставить таблицу"
+
+#: resources/views/settings-jscss.phtml:353 resources/views/settings.phtml:48
+msgid "JSON export"
+msgstr "Экспорт JSON"
+
+#: resources/views/settings-home.phtml:45
+msgid "JSON for home link styling"
+msgstr "JSON для оформления домашней ссылки"
+
+#: resources/views/settings-jscss.phtml:358 resources/views/settings.phtml:49
+msgid "JSON import"
+msgstr "Импорт JSON"
+
+#: resources/views/settings-jscss.phtml:33
+msgid "JSON is invalid"
+msgstr "JSON недействителен"
+
+#. I18N: Home link js
+#: resources/views/settings-home.phtml:52
 msgid ""
-"List all records that contain cross-references (XREFs) or linkenhancer links."
+"JSON object that can be used to dynamically apply CSS styles for the home "
+"link that match the current theme."
 msgstr ""
-"Показать все записи, содержащие перекрёстные ссылки (XREF) или ссылки Link-"
-"Enhancer."
+"Объект JSON, который можно использовать для динамического применения стилей "
+"CSS к домашней ссылке в соответствии с текущей темой."
 
+#: resources/views/settings-le.phtml:124
+msgid "JavaScript for additional link targets"
+msgstr "JavaScript для дополнительных целей ссылок"
+
+#: resources/views/settings-jscss.phtml:35
+msgid "Javascript is invalid"
+msgstr "JavaScript недействителен"
+
+#: resources/views/settings-wthb.phtml:395
+msgid "Last written"
+msgstr ""
+
+#. I18N: JS MDE
+#: src/LinkEnhancerUtils.php:125 src/LinkEnhancerUtils.php:277
+#: src/LinkEnhancerUtils.php:278 src/LinkEnhancerUtils.php:281
+#: src/LinkEnhancerUtils.php:283
+#, php-format
+msgid "Level %s heading"
+msgstr "Заголовок уровня %s"
+
+#: src/LinkEnhancerUtils.php:217
+msgid "Limit cell height"
+msgstr "Ограничить высоту ячейки"
+
+#: resources/views/xref-overview-list.phtml:48
+#: resources/views/xref-overview.phtml:65
 msgid ""
 "Limited mode: this database engine has no regex support - the table is "
 "scanned live with a LIKE filter on every request, which can be slow on large "
@@ -629,12 +822,60 @@ msgstr ""
 "каждом запросе, что может быть медленно для больших деревьев. Индекс ссылок "
 "недоступен в этом движке."
 
+#. I18N: JS MDE
+#: src/LinkEnhancerUtils.php:137
+msgid "Link destination"
+msgstr "Назначение ссылки"
+
+#. I18N: Enhanced Links code example 1
+#: resources/views/help-md.phtml:75
+msgid "Link display title"
+msgstr "Отображаемый заголовок ссылки"
+
+#. I18N: JS MDE ref dialog (radiogroup aria-label)
+#: src/LinkEnhancerUtils.php:144
+msgid "Link format"
+msgstr ""
+
+#: resources/views/xref-overview-list.phtml:54
+#: resources/views/xref-overview.phtml:71
 #, php-format
 msgid "Link index active: %1$s scanned records, last verified %2$s."
 msgstr ""
 "Индекс ссылок активен: просканировано записей: %1$s, последняя проверка: "
 "%2$s."
 
+#: resources/views/datafix-index-status.phtml:36
+#, fuzzy, php-format
+#| msgid "Index status: %1$s rows, last built: %2$s"
+msgid "Link index: %1$s rows, last built: %2$s"
+msgstr "Состояние индекса: строк: %1$s, последнее построение: %2$s"
+
+#. I18N: JS MDE ref dialog
+#: src/LinkEnhancerUtils.php:143
+msgid "Link text"
+msgstr ""
+
+#: resources/views/settings-wthb.phtml:356
+msgid "Link to GenWiki"
+msgstr "Ссылка на GenWiki"
+
+#. I18N: Module title
+#: src/LinkEnhancerModule.php:361
+msgid "Link-Enhancer"
+msgstr "Расширение ссылок"
+
+#: resources/views/settings.phtml:84
+#: resources/views/xref-overview-list.phtml:43
+#: resources/views/xref-overview.phtml:60
+msgid ""
+"List all records that contain cross-references (XREFs) or linkenhancer links."
+msgstr ""
+"Показать все записи, содержащие перекрёстные ссылки (XREF) или ссылки Link-"
+"Enhancer."
+
+#: resources/views/xref-overview-list.phtml:58
+#: resources/views/xref-overview.phtml:75
 msgid ""
 "Live scan forced - the link index is bypassed for this view, which can be "
 "slow on large trees."
@@ -642,182 +883,188 @@ msgstr ""
 "Принудительное сканирование в реальном времени — индекс ссылок для этого "
 "представления не используется, что может быть медленно для больших деревьев."
 
-msgid ""
-"No fresh link index - the table below scans the GEDCOM tables live, which "
-"can be slow on large trees. Build the index with the CLI script (see "
-"README.md, \"CLI scripts & maintenance\")."
+#: src/Factories/CustomMarkdownFactory.php:81
+msgid "Location is manually defined by a placeholder"
+msgstr "Расположение задаётся вручную с помощью заполнителя"
+
+#. I18N: JS MDE ref dialog - picker, exact lookup button (label/aria-label)
+#: src/LinkEnhancerUtils.php:165
+msgid "Look up identifier"
 msgstr ""
-"Нет свежего индекса ссылок — таблицы GEDCOM ниже сканируются в реальном "
-"времени, что может быть медленно для больших деревьев. Создайте индекс с "
-"помощью CLI-скрипта (см. README.md, \"CLI-скрипты и обслуживание\")."
 
-msgid ""
-"Only broken targets: every matching record is loaded and its targets "
-"resolved on the server, which can be slow on large trees. Combine with the "
-"type filter to narrow the scan."
-msgstr ""
-"Только повреждённые цели: каждая подходящая запись загружается, а её цели "
-"разрешаются на сервере, что может быть медленно для больших деревьев. "
-"Используйте вместе с фильтром типов, чтобы сузить область сканирования."
+#. I18N: help md - section title
+#: resources/views/help-md.phtml:83
+msgid "Markdown Image Support"
+msgstr "Поддержка изображений Markdown"
 
-msgid "referencing XREF"
-msgstr "ссылающийся XREF"
+#: resources/views/help-md.phtml:60 resources/views/settings-md.phtml:94
+#: src/Services/MarkdownEditorActivationService.php:195
+msgid "Markdown editor for note textareas"
+msgstr "Редактор Markdown для текстовых полей заметок"
 
-msgid "Bypass the link index and scan the GEDCOM tables live"
-msgstr "Обойти индекс ссылок и сканировать таблицы GEDCOM в реальном времени"
-
-msgid "Force live scan"
-msgstr "Принудительное сканирование в реальном времени"
-
-msgid "Record types"
-msgstr "Типы записей"
-
-msgid "All types"
-msgstr "Все типы"
-
-msgid "All GEDCOM records"
-msgstr "Все записи GEDCOM"
-
-msgid "All Block records"
-msgstr "Все записи блоков"
-
-msgid "GEDCOM records"
-msgstr "Записи GEDCOM"
-
-msgid "links per class"
-msgstr "ссылок на класс"
-
-msgid "Only rows with a missing or wrong-type target are shown"
-msgstr ""
-"Показывать только строки с отсутствующей целью или целью неправильного типа"
-
-msgid "Only broken targets"
-msgstr "Только повреждённые цели"
-
-msgid "The target type differs from the declaration"
-msgstr "Тип цели отличается от объявления"
-
-msgid "XREF"
-msgstr "XREF"
-
-#. I18N: user defined url
 #. I18N: Settings - section title
-msgid "Home link"
-msgstr "Домашняя ссылка"
+#: resources/views/settings-main.phtml:47 resources/views/settings.phtml:181
+#: src/Services/MarkdownEditorActivationService.php:191
+msgid "Markdown enhancements"
+msgstr "Улучшения Markdown"
 
-#. I18N: see also fancy-research-links
-msgid "Open links in a new tab"
-msgstr "Открывать ссылки в новой вкладке"
+#: resources/views/settings-md.phtml:155
+msgid "Markdown extensions"
+msgstr "Расширения Markdown"
 
-msgid "JSON for home link styling"
-msgstr "JSON для оформления домашней ссылки"
+#: resources/views/help-md.phtml:90 resources/views/settings-md.phtml:64
+msgid "Markdown image container"
+msgstr "контейнер изображения Markdown"
 
-#. I18N: Home link js
-msgid ""
-"JSON object that can be used to dynamically apply CSS styles for the home "
-"link that match the current theme."
+#: resources/views/help-md.phtml:93 resources/views/settings-md.phtml:75
+msgid "Markdown image title container"
+msgstr "контейнер заголовка изображения Markdown"
+
+#: resources/views/settings-wthb.phtml:528
+msgid "Matches the bundled version."
 msgstr ""
-"Объект JSON, который можно использовать для динамического применения стилей "
-"CSS к домашней ссылке в соответствии с текущей темой."
 
-#. I18N: Home link js
-msgid "Standard CSS class name"
-msgstr "Стандартное имя класса CSS"
+#: resources/views/settings-le.phtml:170
+msgid "Max rows"
+msgstr "Максимальное количество строк"
 
-#. I18N: Home link js
-msgid "Example"
-msgstr "Пример"
-
-msgid "Activate enhanced links?"
-msgstr "Активировать расширенные ссылки?"
-
-#. I18N: Enhanced Links
+#: cron-jobs.php:142
 msgid ""
-"This function is implemented via Javascript and only affects links in notes "
-"and HTML blocks on the client side."
+"Max. random delay in seconds before refresh (default 30, env "
+"HELP_MAPPING_JITTER)."
 msgstr ""
-"Эта функция реализована с помощью JavaScript и влияет только на ссылки в "
-"заметках и HTML-блоках на стороне клиента."
 
-#. I18N: MD img - sentence 1
-msgid "Only works in notes that are formatted with Markdown."
-msgstr "Работает только с заметками, отформатированными с помощью Markdown."
-
-msgid "Show Help Link"
-msgstr "Показывать ссылку на справку"
-
-#. I18N:
+#: cron-jobs.php:109
 msgid ""
-"Context sensitive help links to the german webtrees manual can be activated "
-"in the small menu at the top of the page and for subcontext topics on the "
-"page."
+"Max. random delay in seconds before refresh (default 30, env "
+"WTHB_TOC_JITTER)."
 msgstr ""
-"Контекстные ссылки на справку немецкого руководства webtrees можно "
-"активировать в небольшом меню в верхней части страницы и для подтем на "
-"странице."
 
-msgid "Site title as home link"
-msgstr "Название сайта как домашняя ссылка"
+#: resources/views/datafix-wt-type-options.phtml:18
+msgid "Mode"
+msgstr ""
 
-#. I18N: home link
-msgid "home page of the current tree"
-msgstr "домашняя страница текущего дерева"
+#. I18N: Settings - section title
+#: resources/views/settings.phtml:117
+msgid "More options"
+msgstr "Дополнительные параметры"
 
-#. I18N: home link
-msgid "my page of the registered user"
-msgstr "моя страница зарегистрированного пользователя"
-
-#. I18N:
-#. I18N: wthb translate
-#. I18N:
-msgid "user defined"
-msgstr "определяется пользователем"
-
-msgid "UID lookup"
-msgstr "Поиск UID"
-
+#: src/Http/RequestHandlers/GotoIdAction.php:100
 #, php-format
-msgid "Allow resolving UID tags (%s) to the corresponding records."
-msgstr "Разрешить сопоставление тегов UID (%s) с соответствующими записями."
+msgid "Multiple records for %s"
+msgstr "Несколько записей для %s"
 
+#: src/Http/RequestHandlers/GotoUidAction.php:95
 #, php-format
-msgid "As of %s"
-msgstr ""
+msgid "Multiple records for UID %s"
+msgstr "Несколько записей для UID %s"
 
+#: resources/views/goto-uid-select.phtml:21
 #, php-format
 msgid ""
 "Multiple records match UID %s. Please choose the one you are looking for."
 msgstr "Несколько записей соответствуют UID %s. Выберите нужную запись."
 
+#. I18N: MD img error precondition
+#: src/CommonMark/LeImageRenderer.php:139
 msgid ""
-"Webtrees uses a CommonMark implementation and supports a subset of the markup"
+"Neither a media object nor a file from the public directory was specified."
+msgstr "Не указан ни медиаобъект, ни файл из общедоступного каталога."
+
+#: resources/views/renumber-with-links.phtml:87
+#, fuzzy
+#| msgid "XREF"
+msgid "New XREF"
+msgstr "XREF"
+
+#: resources/views/settings-wthb.phtml:529
+#, php-format
+msgid "Newer than the bundled version (bundled: %s)."
 msgstr ""
-"Webtrees использует реализацию CommonMark и поддерживает подмножество "
-"разметки"
 
-msgid "See also"
-msgstr "См. также"
+#: src/Services/WthbService.php:554
+msgid "No CSV file was received."
+msgstr "CSV-файл не получен."
 
-msgid "The following overview only briefly lists common formatting options"
+#: src/DataFix/Handlers/AmbiguousUidFix.php:105
+msgid "No ambiguous UIDs found."
 msgstr ""
-"В следующем обзоре кратко перечислены распространённые параметры "
-"форматирования"
 
-msgid "Rendered output"
-msgstr "Отображаемый результат"
+#: resources/views/xref-detail-tab.phtml:80
+#, fuzzy
+#| msgid "Cross-references"
+msgid "No cross-references found."
+msgstr "Перекрёстные ссылки"
 
-msgid "For more depth of detail"
-msgstr "Для более подробной информации"
+#: src/DataFix/Handlers/DanglingLinksFix.php:90
+msgid "No dangling links found."
+msgstr ""
+
+#: src/Services/WthbService.php:516
+msgid "No data available for export."
+msgstr "Нет данных для экспорта."
+
+#: src/DataFix/Handlers/DuplicateUidFix.php:74
+msgid "No duplicate UIDs found for this record."
+msgstr ""
+
+#: resources/views/settings-wthb.phtml:535
+msgid "No feed data cached yet. Use the button above to download it."
+msgstr ""
+
+#: resources/views/xref-overview-list.phtml:62
+#: resources/views/xref-overview.phtml:79
+msgid ""
+"No fresh link index - the table below scans the GEDCOM tables live, which "
+"can be slow on large trees. Build the index with the CLI script (see README."
+"md, \"CLI scripts & maintenance\")."
+msgstr ""
+"Нет свежего индекса ссылок — таблицы GEDCOM ниже сканируются в реальном "
+"времени, что может быть медленно для больших деревьев. Создайте индекс с "
+"помощью CLI-скрипта (см. README.md, \"CLI-скрипты и обслуживание\")."
+
+#: resources/views/settings-wthb.phtml:262
+msgid "No language data cached yet."
+msgstr ""
+
+#. I18N: JS MDE ref dialog - picker, unresolvable reference
+#: src/LinkEnhancerUtils.php:163
+msgid "No object was found with this identifier. The value is kept as-is."
+msgstr ""
+
+#: src/Http/RequestHandlers/GotoIdAction.php:76
+#, php-format
+msgid "No record for %s was found."
+msgstr "Запись для %s не найдена."
+
+#: src/Http/RequestHandlers/GotoUidAction.php:82
+#, php-format
+msgid ""
+"No record with UID %s was found. The UID index may not be available yet."
+msgstr "Запись с UID %s не найдена. Индекс UID, возможно, ещё недоступен."
+
+#. I18N: %s=CLI scriptname
+#: resources/views/settings-wthb.phtml:268
+#, php-format
+msgid ""
+"No table of contents data is cached yet. Run the \"%s\" command to download "
+"it."
+msgstr ""
+
+#: src/Http/RequestHandlers/RenumberActionHandler.php:113
+msgid "No valid tree selected."
+msgstr ""
+
+#: resources/views/settings-le.phtml:163
+msgid "Non-admin cross-reference overview"
+msgstr "Обзор перекрёстных ссылок для пользователей без прав администратора"
+
+#: resources/views/settings-md.phtml:283
+msgid "Normalize"
+msgstr "Нормализация"
 
 #. I18N: MDE
-msgid ""
-"The project “TinyMDE - A tiny, dependency-free embeddable HTML/JavaScript "
-"Markdown editor” is used"
-msgstr ""
-"Используется проект «TinyMDE — небольшой встраиваемый редактор Markdown на "
-"HTML/JavaScript без зависимостей»"
-
-#. I18N: MDE
+#: resources/views/help-md.phtml:67
 msgid ""
 "Note: Unfortunately, the on-screen keyboard does NOT work as before with the "
 "previous text input field. The selected characters end up as an intermediate "
@@ -829,171 +1076,54 @@ msgstr ""
 "промежуточного шага в небольшое текстовое поле под редактором Markdown, "
 "после чего их необходимо вручную скопировать в нужное место."
 
-#. I18N: help md - section title
-#. I18N: Settings - section title
-msgid "Enhanced Link Support"
-msgstr "Расширенная поддержка ссылок"
-
-#. I18N: Enhanced Links
-#. I18N: Settings - prologue sentence 3
+#: resources/views/datafix-xref-uid-swap-options.phtml:27
+#, php-format
 msgid ""
-"By linking the notes to the GEDCOM data records (persons, families, sources, "
-"etc.) from the text makes story telling much easier and thus also save this "
-"information in the GEDCOM file."
+"Note: the current setting \"%s\" is OFF. You should enable this option for "
+"the links to resolve correctly."
 msgstr ""
-"Связывание заметок с записями данных GEDCOM (персонами, семьями, источниками "
-"и т. д.) непосредственно из текста значительно упрощает создание историй и "
-"позволяет сохранять эту информацию в файле GEDCOM."
 
-#. I18N: Enhanced Links
+#: resources/views/datafix-xref-uid-swap-options.phtml:31
+#, php-format
 msgid ""
-"Different destinations can be addressed with one link definition, whereby "
-"the internal cross-reference is always the first link and the other external "
-"targets are represented by attached clickable icons."
+"Note: the current setting \"%s\" is ON. After converting UIDs to XREFs, you "
+"can disable this option if the index is not used otherwise."
 msgstr ""
-"С помощью одного определения ссылки можно обращаться к разным назначениям: "
-"внутренняя перекрёстная ссылка всегда является первой, а остальные внешние "
-"цели представлены прикреплёнными кликабельными значками."
 
-#. I18N: Enhanced Links code example 1
-msgid "Link display title"
-msgstr "Отображаемый заголовок ссылки"
+#. I18N: JS MDE
+#: src/Factories/CustomMarkdownFactory.php:73 src/LinkEnhancerUtils.php:127
+#: src/LinkEnhancerUtils.php:290 src/LinkEnhancerUtils.php:291
+msgid "Numbered list"
+msgstr "Нумерованный список"
 
-#. I18N: Enhanced Links code
-msgid "The following parameters can be used"
-msgstr "Можно использовать следующие параметры"
+#: resources/views/renumber-with-links.phtml:86
+#, fuzzy
+#| msgid "XREF"
+msgid "Old XREF"
+msgstr "XREF"
 
-#. I18N: Enhanced Links
-msgid "The parameter definitions will be inserted by a javascript routine"
-msgstr "Определения параметров будут вставлены процедурой JavaScript"
+#. I18N: JS enhanced link, %s name of location
+#: src/LinkEnhancerUtils.php:175
+#, php-format
+msgid "Online Local heritage book of %s at CompGen"
+msgstr "Онлайн-книга местной истории %s на CompGen"
 
-#. I18N: Enhanced Links
+#: resources/views/xref-overview-list.phtml:114
+#: resources/views/xref-overview.phtml:141
+msgid "Only broken targets"
+msgstr "Только повреждённые цели"
+
+#: resources/views/xref-overview-list.phtml:68
 msgid ""
-"The existence of the linked data records is not checked in advance. Errors "
-"only appear when the link is clicked."
+"Only broken targets: every matching record is loaded and its targets "
+"resolved on the server, which can be slow on large trees. Combine with the "
+"type filter to narrow the scan."
 msgstr ""
-"Существование связанных записей данных заранее не проверяется. Ошибки "
-"появляются только при переходе по ссылке."
+"Только повреждённые цели: каждая подходящая запись загружается, а её цели "
+"разрешаются на сервере, что может быть медленно для больших деревьев. "
+"Используйте вместе с фильтром типов, чтобы сузить область сканирования."
 
-#. I18N: help md - section title
-msgid "Markdown Image Support"
-msgstr "Поддержка изображений Markdown"
-
-#. I18N: MD img - sentence 1
-msgid ""
-"This option allows you to easily embed images from GEDCOM media records or "
-"from the public directory into notes."
-msgstr ""
-"Эта опция позволяет легко вставлять в заметки изображения из медиа-записей "
-"GEDCOM или из общедоступного каталога."
-
-#. I18N: MD img - sentence 2
-msgid ""
-"Technically the images are packed into a div container together with an "
-"image subtitle - which is also a link to the media data set for GEDCOM "
-"objects."
-msgstr ""
-"Технически изображения помещаются в контейнер div вместе с подписью к "
-"изображению, которая также является ссылкой на набор медиа-данных для "
-"объектов GEDCOM."
-
-#. I18N: MD img - sentence 3
-msgid ""
-"The display can be customized as required using the following standard CSS "
-"classes or additional CSS classes."
-msgstr ""
-"Отображение можно настроить по мере необходимости с помощью следующих "
-"стандартных классов CSS или дополнительных классов CSS."
-
-msgid "CSS class name(s)"
-msgstr "Имя класса CSS"
-
-msgid "Markdown image container"
-msgstr "контейнер изображения Markdown"
-
-msgid "not defined"
-msgstr "не определено"
-
-msgid "Markdown image title container"
-msgstr "контейнер заголовка изображения Markdown"
-
-#. I18N: MD img code example 1
-msgid "alternate text for gedcom object"
-msgstr "альтернативный текст для объекта gedcom"
-
-#. I18N: MD img code example 2
-msgid "alternate text for picture in public folder"
-msgstr "альтернативный текст для изображения в общедоступной папке"
-
-#. I18N: MD img code example 3
-msgid "picture with defined height, width and additional css class"
-msgstr "изображение с заданной высотой, шириной и дополнительным классом CSS"
-
-msgid "stale"
-msgstr ""
-
-msgid "Index status"
-msgstr ""
-
-#, fuzzy, php-format
-#| msgid "Index status: %1$s rows, last built: %2$s"
-msgid "Link index: %1$s rows, last built: %2$s"
-msgstr "Состояние индекса: строк: %1$s, последнее построение: %2$s"
-
-msgid "Trigger link index rebuild"
-msgstr ""
-
-msgid "Rebuild"
-msgstr ""
-
-#, fuzzy, php-format
-#| msgid "Index status: %1$s rows, last built: %2$s"
-msgid "UID index: %1$s rows, last built: %2$s"
-msgstr "Состояние индекса: строк: %1$s, последнее построение: %2$s"
-
-msgid "Index source (link-index scan) not available."
-msgstr "Источник индекса (сканирование индекса ссылок) недоступен."
-
-msgid "Trigger UID index rebuild"
-msgstr ""
-
-msgid "queued"
-msgstr ""
-
-msgid "The context help topics provided by webtrees are listed below."
-msgstr ""
-"Ниже перечислены разделы контекстной справки, предоставляемые webtrees."
-
-msgid "Further information can be found on a separate help page."
-msgstr "Дополнительную информацию можно найти на отдельной странице справки."
-
-msgid ""
-"Adds the correct type letter to wt= targets that have none (e.g. wt=@SOUR1@ "
-"→ wt=s@SOUR1@)."
-msgstr ""
-
-msgid ""
-"Corrects the type letter when it does not match the resolved target record "
-"(e.g. wt=i@SOUR1@ → wt=s@SOUR1@)."
-msgstr ""
-
-msgid ""
-"Removes ALL type letters from wt= targets (e.g. wt=i@INDI1@ → wt=@INDI1@). "
-"The letters were originally only needed for JavaScript routing."
-msgstr ""
-
-msgid "Mode"
-msgstr ""
-
-msgid "Set — add missing type letters"
-msgstr ""
-
-msgid "Repair — correct wrong type letters"
-msgstr ""
-
-msgid "Remove — strip all type letters"
-msgstr ""
-
+#: resources/views/xref-overview.phtml:85
 msgid ""
 "Only broken targets: every matching record is loaded and its targets "
 "resolved on the server, which can be slow on large trees. Combine with the "
@@ -1004,59 +1134,120 @@ msgstr ""
 "Используйте вместе с фильтрами типов и деревьев, чтобы сузить область "
 "сканирования."
 
-msgid "All trees"
-msgstr "Все деревья"
-
-msgid "Goto top of cell content"
-msgstr "Перейти к началу содержимого ячейки"
-
-msgid "Select search engine"
-msgstr "Выбрать поисковую систему"
-
-msgid "Goto section"
-msgstr "Перейти к разделу"
-
-msgid ""
-"A local copy of the table of contents does not appear to be available. "
-"Please visit the website directly."
+#: cron-jobs.php:99 cron-jobs.php:132
+msgid "Only clear the cache, no download."
 msgstr ""
-"Локальная копия оглавления, по-видимому, недоступна. Посетите веб-сайт "
-"напрямую."
 
-msgid "Activate markdown image tweak?"
-msgstr "Активировать обработку изображений Markdown?"
+#. I18N: MD img error public file
+#: src/CommonMark/LeImageRenderer.php:254
+msgid "Only files within the public folder are supported"
+msgstr "Поддерживаются только файлы внутри общедоступной папки"
 
-msgid "Debug info - registered custom modules"
-msgstr "Отладочная информация — зарегистрированные пользовательские модули"
-
-msgid "Table cell height control"
-msgstr "Управление высотой ячеек таблицы"
-
-#. I18N:
-msgid "available"
-msgstr "доступно"
-
-msgid "disabled"
-msgstr "отключено"
-
-msgid "enabled"
-msgstr "включено"
-
+#. I18N: MD img error precondition
+#: src/CommonMark/LeImageRenderer.php:145
 msgid ""
-"Toggle checkbox in order to set max-height and make longer content scrollable"
+"Only one media object OR one file from the public directory can be specified."
 msgstr ""
-"Установите флажок, чтобы задать максимальную высоту и сделать более длинное "
-"содержимое прокручиваемым"
+"Можно указать только один медиаобъект ИЛИ один файл из общедоступного "
+"каталога."
 
-msgid "Checkbox always visible"
-msgstr "Флажок всегда виден"
+#: resources/views/xref-overview-list.phtml:113
+#: resources/views/xref-overview.phtml:140
+msgid "Only rows with a missing or wrong-type target are shown"
+msgstr ""
+"Показывать только строки с отсутствующей целью или целью неправильного типа"
 
-msgid "Markdown extensions"
-msgstr "Расширения Markdown"
+#. I18N: Enhanced Links js
+#: resources/views/settings-le.phtml:132
+msgid ""
+"Only the definition of the icon as a background image is actually needed - "
+"referencing as data: URL."
+msgstr ""
+"Фактически требуется только определение значка в качестве фонового "
+"изображения — со ссылкой в виде URL data:."
 
-msgid "Warning"
-msgstr "Предупреждение"
+#. I18N: MD img - sentence 1
+#: resources/views/settings-main.phtml:52
+msgid "Only works in notes that are formatted with Markdown."
+msgstr "Работает только с заметками, отформатированными с помощью Markdown."
 
+#. I18N: see also fancy-research-links
+#: resources/views/settings-home.phtml:32 resources/views/settings-le.phtml:113
+#: resources/views/settings-md.phtml:47 resources/views/settings-wthb.phtml:314
+#: resources/views/settings.phtml:153
+msgid "Open links in a new tab"
+msgstr "Открывать ссылки в новой вкладке"
+
+#. I18N: wthb link setting option
+#: resources/views/settings-wthb.phtml:292 resources/views/wthb-modal.phtml:22
+msgid "Open webtrees manual URL with Google Translate?"
+msgstr "Открывать URL руководства webtrees с помощью Google Переводчика?"
+
+#: src/Services/MarkdownEditorActivationService.php:191
+#: src/Services/MarkdownEditorActivationService.php:195
+msgid "Option is disabled"
+msgstr "Опция отключена"
+
+#: src/Services/LinkRenderer.php:44
+msgid "Other - maybe damaged - links"
+msgstr "Другие — возможно, повреждённые — ссылки"
+
+#: resources/views/xref-detail-tab.phtml:38
+#, fuzzy
+#| msgid "Cross-references"
+msgid "Outgoing references"
+msgstr "Перекрёстные ссылки"
+
+#: resources/views/settings.phtml:124
+msgid "Output of debug information on the JS console"
+msgstr "Вывод отладочной информации в консоль JS"
+
+#: cron-jobs.php:89
+msgid "Override: download all available languages."
+msgstr ""
+
+#: cron-jobs.php:94
+msgid "Override: download specific languages (comma-separated)."
+msgstr ""
+
+#. I18N: JS MDE
+#: src/LinkEnhancerUtils.php:140
+msgid "Paste (flatten lines)"
+msgstr ""
+
+#. I18N: JS MDE
+#: src/LinkEnhancerUtils.php:141
+msgid "Paste as Markdown"
+msgstr ""
+
+#: resources/views/settings-le.phtml:70
+#, fuzzy
+#| msgid "Per-tree overrides are available  in the control panel"
+msgid "Per-tree overrides are available in the control panel"
+msgstr "Переопределения для отдельных деревьев доступны на панели управления"
+
+#: src/Factories/CustomMarkdownFactory.php:213
+msgid "Permalink"
+msgstr "Постоянная ссылка"
+
+#: resources/views/settings-md.phtml:355
+msgid "Permalink symbol"
+msgstr "Символ постоянной ссылки"
+
+#: src/Services/LinkRenderer.php:42
+msgid "Pictures"
+msgstr "Изображения"
+
+#: resources/views/settings-md.phtml:328
+msgid "Placeholder"
+msgstr "Заполнитель"
+
+#. I18N: JS MDE ref dialog
+#: src/LinkEnhancerUtils.php:146
+msgid "Plain URL"
+msgstr ""
+
+#: resources/views/settings-md.phtml:165
 msgid ""
 "Please keep in mind when using this extensions, you are deviating from the "
 "smallest common markdown dialect set."
@@ -1064,116 +1255,337 @@ msgstr ""
 "Помните, что при использовании этих расширений вы отклоняетесь от "
 "минимального общего набора диалектов Markdown."
 
+#. I18N: wthb link user setting prologue
+#: resources/views/wthb-modal.phtml:18
 msgid ""
-"If the library used to render markdown in HTML needs to be changed for any "
-"reason, there is a possibility that not all of the extended markup used here "
-"will be supported."
+"Please select whether you want to access the help page directly or via a "
+"translation service."
 msgstr ""
-"Если по какой-либо причине библиотеку, используемую для отображения Markdown "
-"в HTML, потребуется заменить, существует вероятность, что не вся "
-"используемая здесь расширенная разметка будет поддерживаться."
+"Выберите, хотите ли вы открыть страницу справки напрямую или через службу "
+"перевода."
 
-msgid "Strikethrough"
-msgstr "Зачёркивание"
-
-msgid "Description list"
-msgstr "Список определений"
-
-msgid "Highlight"
-msgstr "Выделение"
-
-msgid "Footnotes"
-msgstr "Сноски"
-
-msgid "Add hr-tag at the beginning of the footnote container"
-msgstr "Добавить тег hr в начало контейнера сносок"
-
-msgid "Backreference symbol"
-msgstr "Символ обратной ссылки"
-
-msgid "Normalize"
-msgstr "Нормализация"
-
-msgid "Style"
-msgstr "Стиль"
-
+#: resources/views/settings-md.phtml:313
 msgid "Position"
 msgstr "Положение"
 
-msgid "Placeholder"
-msgstr "Заполнитель"
+#: resources/views/settings-wthb.phtml:46
+msgid "Precede the top menu link with an icon"
+msgstr "Предварять ссылку в верхнем меню значком"
 
-msgid "Permalink symbol"
-msgstr "Символ постоянной ссылки"
+#. I18N: MDE
+#: resources/views/settings-main.phtml:54
+#: src/Services/MarkdownEditorActivationService.php:200
+#, php-format
+msgid "Precondition: Tree preference '%s' need to be set to markdown."
+msgstr ""
+"Предварительное условие: для настройки дерева «%s» должно быть установлено "
+"значение Markdown."
 
+#: resources/views/datafix-options.phtml:62
+msgid "Process block modules"
+msgstr ""
+
+#. I18N: JS MDE ref dialog
+#: src/LinkEnhancerUtils.php:156
+msgid "Public file (relative path)"
+msgstr ""
+
+#: resources/views/settings-md.phtml:376
 msgid "Punctuation"
 msgstr "Пунктуация"
 
-msgid ""
-"The SmartPunctExtension intelligently converts ASCII quotes, dashes, and "
-"ellipses to their Unicode equivalents."
+#: resources/views/datafix-index-status.phtml:40
+#: resources/views/datafix-index-status.phtml:55
+msgid "Rebuild"
 msgstr ""
-"Расширение SmartPunct интеллектуально преобразует кавычки, тире и многоточия "
-"ASCII в соответствующие эквиваленты Unicode."
 
-msgid ""
-"The quotation marks are automatically replaced in accordance with the "
-"conventions of the selected language."
+#: cron-jobs.php:73
+msgid "Rebuild the UID index incrementally."
+msgstr "Перестроить индекс UID поэтапно."
+
+#: cron-jobs.php:63
+msgid "Rebuild the link index incrementally."
+msgstr "Перестроить индекс ссылок поэтапно."
+
+#: resources/views/settings-le.phtml:185
+#, fuzzy
+#| msgid "Classic cross-references"
+msgid "Record detail cross-references"
+msgstr "Классические перекрёстные ссылки"
+
+#. I18N: JS MDE ref dialog
+#. I18N: JS MDE ref dialog
+#: src/LinkEnhancerUtils.php:153
+#, fuzzy
+#| msgid "Record types"
+msgid "Record type"
+msgstr "Типы записей"
+
+#: resources/views/datafix-xref-uid-swap-options.phtml:49
+#: resources/views/xref-overview-list.phtml:88
+#: resources/views/xref-overview.phtml:107
+msgid "Record types"
+msgstr "Типы записей"
+
+#. I18N: JS MDE
+#: src/LinkEnhancerUtils.php:135
+msgid "Redo"
+msgstr "Повторить"
+
+#. I18N: JS MDE ref dialog - %s = target-specific term, substituted in JS (XREF / UID)
+#: src/LinkEnhancerUtils.php:151
+#, fuzzy, php-format
+#| msgid "Cross-references"
+msgid "Reference (%s)"
+msgstr "Перекрёстные ссылки"
+
+#: cron-jobs.php:36
+msgid "Refresh Webtrees manual table of contents translations"
 msgstr ""
-"Кавычки автоматически заменяются в соответствии с правилами выбранного языка."
 
+#. I18N: JS MDE ref dialog
+#: src/LinkEnhancerUtils.php:158
+msgid "Relative path"
+msgstr ""
+
+#: resources/views/datafix-wt-type-options.phtml:23
+msgid "Remove — strip all type letters"
+msgstr ""
+
+#: resources/views/datafix-wt-type-options.phtml:14
 msgid ""
-"You can specify replacement characters for the beginning and end of the "
-"quoted text."
-msgstr "Можно указать символы, заменяющие начало и конец цитируемого текста."
+"Removes ALL type letters from wt= targets (e.g. wt=i@INDI1@ → wt=@INDI1@). "
+"The letters were originally only needed for JavaScript routing."
+msgstr ""
 
-msgid "Double quotation marks"
-msgstr "Двойные кавычки"
+#. I18N: Enhanced Links target order
+#: resources/views/settings-le.phtml:143
+#, fuzzy
+#| msgid "JavaScript for additional link targets"
+msgid "Render order of link targets"
+msgstr "JavaScript для дополнительных целей ссылок"
 
+#: resources/views/help-md.phtml:33
+msgid "Rendered output"
+msgstr "Отображаемый результат"
+
+#: resources/views/renumber-with-links.phtml:77
+msgid "Renumber completed successfully."
+msgstr ""
+
+#: src/Http/RequestHandlers/RenumberActionHandler.php:154
+#, php-format
+msgid ""
+"Renumbered %1$d conflicting record(s) and updated %2$d le-link reference(s)."
+msgstr ""
+
+#: src/Services/RenumberWithLinksService.php:150
+#, php-format
+msgid "Renumbered @%1$s@ → @%2$s@ (%3$s, %4$d core rows, %5$d links)"
+msgstr ""
+
+#: resources/views/datafix-wt-type-options.phtml:22
+msgid "Repair — correct wrong type letters"
+msgstr ""
+
+#: resources/views/settings-md.phtml:421 resources/views/settings-md.phtml:440
 #, php-format
 msgid "Replacement for the %s character"
 msgstr "Замена символа %s"
 
-msgid "Single quotation marks"
-msgstr "Одинарные кавычки"
+#: src/DataFix/Handlers/AmbiguousUidFix.php:35
+msgid "Report ambiguous UID targets"
+msgstr ""
 
-msgid "JSON is invalid"
-msgstr "JSON недействителен"
+#: src/DataFix/Handlers/DanglingLinksFix.php:35
+#, fuzzy
+#| msgid "JavaScript for additional link targets"
+msgid "Report dangling link targets"
+msgstr "JavaScript для дополнительных целей ссылок"
 
-msgid "Javascript is invalid"
-msgstr "JavaScript недействителен"
+#: src/DataFix/Handlers/DuplicateUidFix.php:26
+#, fuzzy
+#| msgid "Update the UID index"
+msgid "Report duplicate UIDs in index"
+msgstr "Обновить индекс UID"
 
-msgid "Input required"
-msgstr "Требуется ввод"
-
-msgid "JSON export"
-msgstr "Экспорт JSON"
-
-msgid "JSON import"
-msgstr "Импорт JSON"
-
-msgid "Enable for more options"
-msgstr "Включить дополнительные параметры"
-
+#: resources/views/settings-le.phtml:43 resources/views/settings-le.phtml:44
 #, php-format
 msgid "Reset list item access level overwrites - %s"
 msgstr "Сбросить переопределения уровня доступа элементов списка — %s"
 
-msgid "with configured access level"
-msgstr "с настроенным уровнем доступа"
+#: resources/views/settings-wthb.phtml:412
+msgid "Reset routes to delivery status"
+msgstr "Сбросить маршруты до состояния поставки"
 
-#, fuzzy
-#| msgid "Per-tree overrides are available  in the control panel"
-msgid "Per-tree overrides are available in the control panel"
-msgstr "Переопределения для отдельных деревьев доступны на панели управления"
+#. I18N: JS enhanced link
+#: src/LinkEnhancerUtils.php:179
+msgid "Residents database - Family research in West Prussia"
+msgstr "База данных жителей — генеалогические исследования в Западной Пруссии"
 
-msgid "of which with this access level"
-msgstr "из них с этим уровнем доступа"
+#: src/Services/WthbService.php:150
+msgid "Routes imported"
+msgstr "Маршруты импортированы"
 
-msgid "JavaScript for additional link targets"
-msgstr "JavaScript для дополнительных целей ссылок"
+#: cron-jobs.php:127
+msgid "Run even if auto-update is disabled (HELP_MAPPING_AUTO_UPDATE=0)."
+msgstr ""
+
+#: cron-jobs.php:104
+msgid "Run even if auto-update is disabled (WTHB_TOC_AUTO_UPDATE=0)."
+msgstr ""
+
+#: resources/views/help-md.phtml:20 resources/views/help-md.phtml:52
+#: resources/views/help-md.phtml:62 resources/views/settings-le.phtml:132
+#: resources/views/settings-md.phtml:170 resources/views/settings.phtml:73
+msgid "See also"
+msgstr "См. также"
+
+#: resources/views/renumber-with-links.phtml:116
+msgid "Select a family tree"
+msgstr ""
+
+#: resources/views/help-wthb.phtml:14
+msgid "Select search engine"
+msgstr "Выбрать поисковую систему"
+
+#: resources/views/settings-wthb.phtml:194
+msgid ""
+"Selects which languages of the webtrees manual table of contents are "
+"downloaded and cached."
+msgstr ""
+
+#: resources/views/settings-wthb.phtml:423
+msgid "Separator"
+msgstr "Разделитель"
+
+#: src/Services/WthbService.php:572
+msgid "Separator is not set."
+msgstr "Разделитель не задан."
+
+#: resources/views/datafix-wt-type-options.phtml:21
+msgid "Set — add missing type letters"
+msgstr ""
+
+#: resources/views/settings-jscss.phtml:353
+#: resources/views/settings-jscss.phtml:358 resources/views/settings.phtml:43
+#: src/Services/ContentBuilder.php:109 src/Services/ContentBuilder.php:115
+msgid "Settings"
+msgstr "Настройки"
+
+#: resources/views/settings-main.phtml:75
+msgid "Show Help Link"
+msgstr "Показывать ссылку на справку"
+
+#: cron-jobs.php:137
+msgid "Show current state (applied hash, bundled hash, auto-update toggle)."
+msgstr ""
+
+#: resources/views/settings-md.phtml:428
+msgid "Single quotation marks"
+msgstr "Одинарные кавычки"
+
+#: resources/views/settings-main.phtml:92
+msgid "Site title as home link"
+msgstr "Название сайта как домашняя ссылка"
+
+#. I18N: wthb import skipped rows
+#: src/Services/WthbService.php:154
+msgid "Skipped"
+msgstr "Пропущено"
+
+#: src/LinkEnhancerModule.php:659
+msgid "Some settings could not be saved."
+msgstr ""
+
+#: resources/views/settings-wthb.phtml:58
+msgid "Split top menu item"
+msgstr "Разделить пункт верхнего меню"
+
+#. I18N: JS MDE ref dialog
+#: src/LinkEnhancerUtils.php:157
+msgid "Standard (URL)"
+msgstr ""
+
+#. I18N: Home link js
+#: resources/views/settings-home.phtml:54
+msgid "Standard CSS class name"
+msgstr "Стандартное имя класса CSS"
+
+#: resources/views/settings-wthb.phtml:369
+msgid "Standard Link to webtrees manual"
+msgstr "Стандартная ссылка на руководство webtrees"
+
+#: resources/views/settings-md.phtml:182
+msgid "Strikethrough"
+msgstr "Зачёркивание"
+
+#: resources/views/settings-wthb.phtml:240
+msgid "Structure"
+msgstr ""
+
+#: resources/views/settings-md.phtml:298
+msgid "Style"
+msgstr "Стиль"
+
+#. I18N: JS enhanced link
+#: src/LinkEnhancerUtils.php:181
+msgid "Syntax error"
+msgstr "Синтаксическая ошибка"
+
+#: src/LinkEnhancerModule.php:597
+msgid "TOC refresh failed"
+msgstr ""
+
+#: resources/views/settings-md.phtml:113
+msgid "Table cell height control"
+msgstr "Управление высотой ячеек таблицы"
+
+#: src/Services/WthbService.php:286
+msgid "Table for context help is missing - fallback to standard url"
+msgstr ""
+"Таблица для контекстной справки отсутствует — используется стандартный URL"
+
+#: src/Services/WthbService.php:510 src/Services/WthbService.php:545
+msgid "Table for context help is missing - nothing to do."
+msgstr "Таблица для контекстной справки отсутствует — нечего делать."
+
+#: resources/views/help-wthb.phtml:53 resources/views/md-toc-dropdown.phtml:15
+#: resources/views/settings-md.phtml:272 resources/views/settings-wthb.phtml:75
+#: resources/views/settings-wthb.phtml:136 src/LinkEnhancerUtils.php:211
+msgid "Table of contents"
+msgstr "Оглавление"
+
+#: src/LinkEnhancerModule.php:592
+#, php-format
+msgid "Table of contents data refreshed: %d file(s)."
+msgstr ""
+
+#: resources/views/settings-wthb.phtml:408
+msgid "Table truncate"
+msgstr "Очистка таблицы"
+
+#. I18N: MD img - sentence 2
+#: resources/views/help-md.phtml:86
+msgid ""
+"Technically the images are packed into a div container together with an "
+"image subtitle - which is also a link to the media data set for GEDCOM "
+"objects."
+msgstr ""
+"Технически изображения помещаются в контейнер div вместе с подписью к "
+"изображению, которая также является ссылкой на набор медиа-данных для "
+"объектов GEDCOM."
+
+#: src/LinkEnhancerUtils.php:297 src/LinkEnhancerUtils.php:299
+msgid "Term"
+msgstr "Термин"
+
+#: src/LinkEnhancerUtils.php:307 src/LinkEnhancerUtils.php:308
+msgid "Text with a footnote reference"
+msgstr "Текст со ссылкой на сноску"
 
 #. I18N: Enhanced Links js
+#: resources/views/settings-le.phtml:129
 msgid ""
 "The JavaScript object overwrites and supplements the predefined settings, "
 "which are taken from the following code excerpt and can also serve as a "
@@ -1183,265 +1595,25 @@ msgstr ""
 "взятые из следующего фрагмента кода; он также может служить справочным "
 "материалом для внесения изменений."
 
-#. I18N: Enhanced Links js
-msgid "Any CSS rules required are best added via the “CSS and JS” module."
-msgstr ""
-"Все необходимые правила CSS лучше всего добавлять с помощью модуля «CSS и "
-"JS»."
-
-#. I18N: Enhanced Links js
+#: resources/views/settings-md.phtml:390
 msgid ""
-"Only the definition of the icon as a background image is actually needed - "
-"referencing as data: URL."
+"The SmartPunctExtension intelligently converts ASCII quotes, dashes, and "
+"ellipses to their Unicode equivalents."
 msgstr ""
-"Фактически требуется только определение значка в качестве фонового "
-"изображения — со ссылкой в виде URL data:."
+"Расширение SmartPunct интеллектуально преобразует кавычки, тире и многоточия "
+"ASCII в соответствующие эквиваленты Unicode."
 
-msgid "Non-admin cross-reference overview"
-msgstr "Обзор перекрёстных ссылок для пользователей без прав администратора"
+#: cron-jobs.php:149
+msgid "The UID index is out of date."
+msgstr "Индекс UID устарел."
 
-msgid "Max rows"
-msgstr "Максимальное количество строк"
-
-#, fuzzy
-#| msgid "Classic cross-references"
-msgid "Record detail cross-references"
-msgstr "Классические перекрёстные ссылки"
-
-msgid "Include block references"
+#: resources/views/help-wt-helptext.phtml:115
+msgid "The context help topics provided by webtrees are listed below."
 msgstr ""
-
-msgid "Confirmation Prompt - Do you really want to perform this action?"
-msgstr "Запрос подтверждения — действительно выполнить это действие?"
-
-#. I18N: wthb link user setting prologue
-msgid ""
-"Please select whether you want to access the help page directly or via a "
-"translation service."
-msgstr ""
-"Выберите, хотите ли вы открыть страницу справки напрямую или через службу "
-"перевода."
-
-#. I18N: wthb link setting option
-msgid "Open webtrees manual URL with Google Translate?"
-msgstr "Открывать URL руководства webtrees с помощью Google Переводчика?"
-
-#. I18N: wthb link user setting epilogue 1
-msgid "This setting can be adjusted at any time."
-msgstr "Эту настройку можно изменить в любое время."
-
-msgid "Copy to clipboard"
-msgstr ""
-
-msgid "UID"
-msgstr ""
-
-#, fuzzy
-#| msgid "Cross-references"
-msgid "Outgoing references"
-msgstr "Перекрёстные ссылки"
-
-#, fuzzy
-#| msgid "Cross-references"
-msgid "Incoming references"
-msgstr "Перекрёстные ссылки"
-
-#, fuzzy
-#| msgid "Cross-references"
-msgid "No cross-references found."
-msgstr "Перекрёстные ссылки"
-
-#, php-format
-msgid ""
-"Note: the current setting \"%s\" is OFF. You should enable this option for "
-"the links to resolve correctly."
-msgstr ""
-
-#, php-format
-msgid ""
-"Note: the current setting \"%s\" is ON. After converting UIDs to XREFs, you "
-"can disable this option if the index is not used otherwise."
-msgstr ""
-
-msgid "Direction"
-msgstr ""
-
-msgid "XREF → UID"
-msgstr ""
-
-msgid "UID → XREF"
-msgstr ""
-
-#, fuzzy
-#| msgid "All Block records"
-msgid "Block modules"
-msgstr "Все записи блоков"
-
-msgid "Process block modules"
-msgstr ""
-
-msgid "checked"
-msgstr ""
-
-msgid "updated"
-msgstr ""
-
-#, fuzzy
-#| msgid "Skipped"
-msgid "skipped"
-msgstr "Пропущено"
-
-msgid "change(s)"
-msgstr ""
-
-msgid "Top menu"
-msgstr "Верхнее меню"
-
-msgid ""
-"An entry is added to the top menu, which provides access to a context-"
-"sensitive help link for the current page."
-msgstr ""
-"В верхнее меню добавляется пункт, обеспечивающий доступ к контекстной ссылке "
-"на справку для текущей страницы."
-
-msgid "Precede the top menu link with an icon"
-msgstr "Предварять ссылку в верхнем меню значком"
-
-msgid "Split top menu item"
-msgstr "Разделить пункт верхнего меню"
-
-msgid ""
-"This option controls whether the help link is located in the submenu or can "
-"be clicked directly, opening the submenu via a separate link."
-msgstr ""
-"Эта опция определяет, будет ли ссылка на справку находиться в подменю или "
-"доступна для непосредственного нажатия с открытием подменю через отдельную "
-"ссылку."
-
-msgid "Additional help links"
-msgstr "Дополнительные ссылки на справку"
-
-msgid "Auto-update"
-msgstr ""
-
-msgid ""
-"When disabled, only locally cached data is served (no downloads). The admin "
-"force-refresh button and CLI with --force still work. Tip: refresh data "
-"before disabling to ensure the latest version is cached."
-msgstr ""
-
-msgid "download base URL"
-msgstr ""
-
-#. I18N: %s=list of filenames
-#, php-format
-msgid ""
-"Base URL of the table of contents data (%s). Leave empty to use the built-in "
-"default. Useful for testing against a local server."
-msgstr ""
-
-msgid "languages to download"
-msgstr ""
-
-msgid "All available languages"
-msgstr ""
-
-msgid "Active webtrees languages only"
-msgstr ""
-
-#, fuzzy
-#| msgid "Casualty lists"
-msgid "Custom list"
-msgstr "Списки погибших"
-
-msgid ""
-"Selects which languages of the webtrees manual table of contents are "
-"downloaded and cached."
-msgstr ""
-
-msgid "Custom languages (comma separated)"
-msgstr ""
-
-msgid "Active in webtrees"
-msgstr ""
-
-msgid "Force refresh data"
-msgstr ""
-
-msgid ""
-"Downloads the latest structure, translations and version info from the feed."
-msgstr ""
-
-msgid "Structure"
-msgstr ""
-
-msgid "entry"
-msgid_plural "entries"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-
-msgid "Translated"
-msgstr ""
-
-msgid "Coverage"
-msgstr ""
-
-msgid "No language data cached yet."
-msgstr ""
-
-#. I18N: %s=CLI scriptname
-#, php-format
-msgid ""
-"No table of contents data is cached yet. Run the \"%s\" command to download "
-"it."
-msgstr ""
-
-msgid "Help link for subcontext topics"
-msgstr "Ссылка на справку для подтем"
-
-msgid "Help link in the admin backend"
-msgstr "Ссылка на справку в административной части"
-
-msgid ""
-"Vesta modules override the admin layout view and provide a way to insert "
-"code through custom modules."
-msgstr ""
-"Модули Vesta переопределяют представление административного интерфейса и "
-"предоставляют возможность вставлять код с помощью пользовательских модулей."
-
-msgid "As they are frequently used, this module first attempts this approach."
-msgstr ""
-"Поскольку они часто используются, этот модуль сначала пытается применить "
-"такой подход."
-
-msgid "Fallback patch for admin layout view"
-msgstr "Запасное исправление для представления административного интерфейса"
-
-msgid "Link to GenWiki"
-msgstr "Ссылка на GenWiki"
-
-#. I18N: WTHB Link
-msgid ""
-"This is the base link that is combined with the relative context links from "
-"the database table."
-msgstr ""
-"Это базовая ссылка, объединяемая с относительными ссылками контекста из "
-"таблицы базы данных."
-
-msgid "Standard Link to webtrees manual"
-msgstr "Стандартная ссылка на руководство webtrees"
-
-#. I18N: WTHB Link
-msgid "This fallback link is used, when no specific context link was defined."
-msgstr ""
-"Эта резервная ссылка используется, если конкретная ссылка контекста не "
-"задана."
-
-msgid "Data table"
-msgstr "Таблица данных"
+"Ниже перечислены разделы контекстной справки, предоставляемые webtrees."
 
 #. I18N: WTHB Link table
+#: resources/views/settings-wthb.phtml:388
 msgid ""
 "The context is established by assigning the routes used in webtrees to the "
 "corresponding sections in the manual."
@@ -1450,116 +1622,62 @@ msgstr ""
 "webtrees, с соответствующими разделами руководства."
 
 #. I18N: WTHB Link table
+#: resources/views/settings-wthb.phtml:390
 msgid "The data is stored in the database table"
 msgstr "Данные хранятся в таблице базы данных"
 
-#. I18N: WTHB Link table rows
-msgid "Data rows"
-msgstr "Строки данных"
-
-#. I18N: WTHB Link table rows assigned/total
-#, php-format
-msgid "%1$s of %2$s assigned"
-msgstr "Назначено: %1$s из %2$s"
-
-msgid "Last written"
-msgstr ""
-
-msgid "truncate table before import routes or csv file"
-msgstr "очистить таблицу перед импортом маршрутов или CSV-файла"
-
-msgid "Table truncate"
-msgstr "Очистка таблицы"
-
-msgid "Reset routes to delivery status"
-msgstr "Сбросить маршруты до состояния поставки"
-
-msgid "Separator"
-msgstr "Разделитель"
-
-msgid "CSV-Export"
-msgstr "Экспорт CSV"
-
-msgid "CSV import file"
-msgstr "Файл импорта CSV"
-
-msgid "Automatically refresh data table when module is updated"
-msgstr "Автоматически обновлять таблицу данных при обновлении модуля"
-
-#. I18N: %s=list of filenames
-#, php-format
+#. I18N: MD img - sentence 3
+#: resources/views/help-md.phtml:87
 msgid ""
-"Base URL of the help-mapping data (%s). Leave empty to use the built-in "
-"default. Useful for testing against a local server."
+"The display can be customized as required using the following standard CSS "
+"classes or additional CSS classes."
 msgstr ""
+"Отображение можно настроить по мере необходимости с помощью следующих "
+"стандартных классов CSS или дополнительных классов CSS."
 
-msgid "Downloads the latest route→help-URL mapping from the docs site."
-msgstr ""
-
-msgid "Feed version"
-msgstr ""
-
-msgid "Matches the bundled version."
-msgstr ""
-
-#, php-format
-msgid "Newer than the bundled version (bundled: %s)."
-msgstr ""
-
-msgid "No feed data cached yet. Use the button above to download it."
-msgstr ""
-
+#. I18N: Enhanced Links
+#: resources/views/help-md.phtml:78
 msgid ""
-"This renumbers the records whose XREF collides with another family tree, and "
-"keeps the linkenhancer links and the le_* index in sync."
+"The existence of the linked data records is not checked in advance. Errors "
+"only appear when the link is clicked."
 msgstr ""
+"Существование связанных записей данных заранее не проверяется. Ошибки "
+"появляются только при переходе по ссылке."
 
-msgid ""
-"The time limit was reached. Partial progress saved — run again to continue."
+#: resources/views/help-md.phtml:24
+msgid "The following overview only briefly lists common formatting options"
 msgstr ""
+"В следующем обзоре кратко перечислены распространённые параметры "
+"форматирования"
 
-msgid "Renumber completed successfully."
-msgstr ""
+#. I18N: Enhanced Links code
+#: resources/views/help-md.phtml:76
+msgid "The following parameters can be used"
+msgstr "Можно использовать следующие параметры"
 
-msgid "XREF mapping"
-msgstr ""
-
+#: src/Http/RequestHandlers/RenumberActionHandler.php:161
 #, fuzzy
-#| msgid "XREF"
-msgid "Old XREF"
-msgstr "XREF"
+#| msgid "The link index is out of date."
+msgid "The le_* index was updated inline."
+msgstr "Индекс ссылок устарел."
 
-#, fuzzy
-#| msgid "XREF"
-msgid "New XREF"
-msgstr "XREF"
-
-msgid "Select a family tree"
+#: src/Http/RequestHandlers/RenumberActionHandler.php:160
+msgid "The le_* index will be refreshed by the cron job."
 msgstr ""
 
+#: cron-jobs.php:148
+msgid "The link index is out of date."
+msgstr "Индекс ссылок устарел."
+
+#: resources/views/renumber-with-links.phtml:138
 #, php-format
 msgid ""
 "The link index was last fully scanned at %s. Some linkenhancer links may not "
 "be detected in this pass."
 msgstr ""
 
-#, php-format
-msgid "%s inbound link"
-msgid_plural "%s inbound links"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-
-msgid "After the renumber the le_* index will be refreshed by the cron job."
-msgstr ""
-
-msgid "After the renumber the le_* index will be updated inline."
-msgstr ""
-
-msgid "reset to default"
-msgstr "сбросить по умолчанию"
-
 #. I18N: Settings - prologue sentence 1
+#: resources/views/settings.phtml:68
 msgid ""
 "The main purpose of this module is to make links to data records stored in "
 "family trees more convenient."
@@ -1567,15 +1685,8 @@ msgstr ""
 "Основная цель этого модуля — сделать ссылки на записи данных, хранящиеся в "
 "родословных деревьях, более удобными."
 
-#. I18N: Settings - prologue sentence 2
-msgid ""
-"This avoids having to store fully qualified links, which impairs the "
-"portability of Gedcom data."
-msgstr ""
-"Это позволяет не хранить полностью определённые ссылки, что ухудшает "
-"переносимость данных Gedcom."
-
 #. I18N: Settings - prologue sentence 4
+#: resources/views/settings.phtml:71
 msgid ""
 "The option of embedding the images already inserted in the family tree in "
 "the notes rounds off this approach."
@@ -1583,24 +1694,710 @@ msgstr ""
 "Возможность встраивать изображения, уже добавленные в родословное дерево, в "
 "заметки завершает этот подход."
 
-#. I18N: Settings - section title
-msgid "Activate Support"
-msgstr "Активировать поддержку"
+#. I18N: Enhanced Links
+#: resources/views/help-md.phtml:77
+msgid "The parameter definitions will be inserted by a javascript routine"
+msgstr "Определения параметров будут вставлены процедурой JavaScript"
 
-#. I18N: Settings - section title
-msgid "More options"
-msgstr "Дополнительные параметры"
+#. I18N: MDE
+#: resources/views/help-md.phtml:61
+msgid ""
+"The project “TinyMDE - A tiny, dependency-free embeddable HTML/JavaScript "
+"Markdown editor” is used"
+msgstr ""
+"Используется проект «TinyMDE — небольшой встраиваемый редактор Markdown на "
+"HTML/JavaScript без зависимостей»"
 
-msgid "Output of debug information on the JS console"
-msgstr "Вывод отладочной информации в консоль JS"
+#. I18N: MD img error public folder
+#: src/CommonMark/LeImageRenderer.php:238
+msgid "The public folder does not exist."
+msgstr "Общедоступная папка не существует."
 
-msgid "Enable PHP debug log output"
+#: resources/views/settings-md.phtml:394
+msgid ""
+"The quotation marks are automatically replaced in accordance with the "
+"conventions of the selected language."
+msgstr ""
+"Кавычки автоматически заменяются в соответствии с правилами выбранного языка."
+
+#: resources/views/xref-overview-list.phtml:116
+#: resources/views/xref-overview.phtml:143
+msgid "The target type differs from the declaration"
+msgstr "Тип цели отличается от объявления"
+
+#: resources/views/renumber-with-links.phtml:75
+msgid ""
+"The time limit was reached. Partial progress saved — run again to continue."
 msgstr ""
 
-msgid "Also enabled per-request with ?debug=1 (non-sensitive info only)"
+#: src/Http/RequestHandlers/RenumberActionHandler.php:150
+msgid "The time limit was reached; no changes were made."
 msgstr ""
 
+#. I18N: Enhanced Links target order hint wt
+#: resources/views/settings-le.phtml:150
+msgid ""
+"The webtrees cross-reference target “wt” is always rendered first and cannot "
+"be moved."
+msgstr ""
+
+#. I18N: MD img error crossreference
+#: src/CommonMark/LeImageRenderer.php:214
+msgid "There is no image file available for display."
+msgstr "Нет доступного файла изображения для отображения."
+
+#. I18N: Settings - prologue sentence 2
+#: resources/views/settings.phtml:69
+msgid ""
+"This avoids having to store fully qualified links, which impairs the "
+"portability of Gedcom data."
+msgstr ""
+"Это позволяет не хранить полностью определённые ссылки, что ухудшает "
+"переносимость данных Gedcom."
+
+#. I18N: WTHB Link
+#: resources/views/settings-wthb.phtml:375
+msgid "This fallback link is used, when no specific context link was defined."
+msgstr ""
+"Эта резервная ссылка используется, если конкретная ссылка контекста не "
+"задана."
+
+#: src/DataFix/Handlers/AmbiguousUidFix.php:41
+msgid ""
+"This fix reports UID targets that resolve to multiple records (ambiguous). "
+"No changes are made (report-only)."
+msgstr ""
+
+#: src/DataFix/Handlers/DuplicateUidFix.php:32
+msgid ""
+"This fix reports UIDs that are assigned to multiple records in the UID "
+"index. No changes are made (report-only)."
+msgstr ""
+
+#: src/DataFix/Handlers/DanglingLinksFix.php:41
+msgid ""
+"This fix reports linkenhancer links whose target record does not exist. No "
+"changes are made (report-only)."
+msgstr ""
+
+#. I18N: Enhanced Links
+#: resources/views/settings-main.phtml:36
+msgid ""
+"This function is implemented via Javascript and only affects links in notes "
+"and HTML blocks on the client side."
+msgstr ""
+"Эта функция реализована с помощью JavaScript и влияет только на ссылки в "
+"заметках и HTML-блоках на стороне клиента."
+
+#. I18N: WTHB Link
+#: resources/views/settings-wthb.phtml:362
+msgid ""
+"This is the base link that is combined with the relative context links from "
+"the database table."
+msgstr ""
+"Это базовая ссылка, объединяемая с относительными ссылками контекста из "
+"таблицы базы данных."
+
+#. I18N: MD img - sentence 1
+#: resources/views/help-md.phtml:84
+msgid ""
+"This option allows you to easily embed images from GEDCOM media records or "
+"from the public directory into notes."
+msgstr ""
+"Эта опция позволяет легко вставлять в заметки изображения из медиа-записей "
+"GEDCOM или из общедоступного каталога."
+
+#: resources/views/settings-wthb.phtml:64
+msgid ""
+"This option controls whether the help link is located in the submenu or can "
+"be clicked directly, opening the submenu via a separate link."
+msgstr ""
+"Эта опция определяет, будет ли ссылка на справку находиться в подменю или "
+"доступна для непосредственного нажатия с открытием подменю через отдельную "
+"ссылку."
+
+#: resources/views/renumber-with-links.phtml:63
+#: resources/views/settings.phtml:96
+msgid ""
+"This renumbers the records whose XREF collides with another family tree, and "
+"keeps the linkenhancer links and the le_* index in sync."
+msgstr ""
+
+#. I18N: wthb link user setting epilogue 1
+#: resources/views/wthb-modal.phtml:34
+msgid "This setting can be adjusted at any time."
+msgstr "Эту настройку можно изменить в любое время."
+
+#: resources/views/settings-md.phtml:127
+msgid ""
+"Toggle checkbox in order to set max-height and make longer content scrollable"
+msgstr ""
+"Установите флажок, чтобы задать максимальную высоту и сделать более длинное "
+"содержимое прокручиваемым"
+
+#: resources/views/settings-wthb.phtml:31
+msgid "Top menu"
+msgstr "Верхнее меню"
+
+#: resources/views/settings-wthb.phtml:249
+msgid "Translated"
+msgstr ""
+
+#: resources/views/datafix-index-status.phtml:54
+msgid "Trigger UID index rebuild"
+msgstr ""
+
+#: resources/views/datafix-index-status.phtml:39
+msgid "Trigger link index rebuild"
+msgstr ""
+
+#: resources/views/xref-detail-tab.phtml:29
+msgid "UID"
+msgstr ""
+
+#: src/Http/RequestHandlers/GotoUidAction.php:88
+#, php-format
+msgid "UID %s was found in another tree."
+msgstr "UID %s найден в другом дереве."
+
+#: resources/views/datafix-index-status.phtml:48
+#, fuzzy, php-format
+#| msgid "Index status: %1$s rows, last built: %2$s"
+msgid "UID index: %1$s rows, last built: %2$s"
+msgstr "Состояние индекса: строк: %1$s, последнее построение: %2$s"
+
+#: resources/views/datafix-xref-uid-swap-options.phtml:27
+#: resources/views/datafix-xref-uid-swap-options.phtml:31
+#: resources/views/settings-main.phtml:114
+msgid "UID lookup"
+msgstr "Поиск UID"
+
+#. I18N: MD img error uid disabled
+#: src/CommonMark/LeImageRenderer.php:176
+msgid "UID lookup is disabled - reference the media by its XREF instead"
+msgstr ""
+
+#: src/DataFix/Handlers/DanglingLinksFix.php:84
+#, fuzzy, php-format
+#| msgid "UID %s was found in another tree."
+msgid "UID not found in tree \"%s\""
+msgstr "UID %s найден в другом дереве."
+
+#: resources/views/datafix-xref-uid-swap-options.phtml:41
+msgid "UID → XREF"
+msgstr ""
+
+#. I18N: JS MDE
+#: src/LinkEnhancerUtils.php:134
+msgid "Undo"
+msgstr "Отменить"
+
+#. I18N: JS enhanced link
+#: src/LinkEnhancerUtils.php:182
+msgid "Unknown parameter keys"
+msgstr "Неизвестные ключи параметров"
+
+#: src/LinkEnhancerModule.php:1143
+#, fuzzy, php-format
+#| msgid "Unknown parameter keys"
+msgid "Unknown target keys: %s"
+msgstr "Неизвестные ключи параметров"
+
+#: cron-jobs.php:48
 #, fuzzy
-#~| msgid "available"
-#~ msgid "Available"
-#~ msgstr "доступно"
+#| msgid "Update the link index"
+msgid "Update help mapping data"
+msgstr "Обновить индекс ссылок"
+
+#: cron-jobs.php:25
+msgid "Update the UID index"
+msgstr "Обновить индекс UID"
+
+#: cron-jobs.php:12
+msgid "Update the link index"
+msgstr "Обновить индекс ссылок"
+
+#: cron-jobs.php:122
+msgid ""
+"Update the route→help-URL mapping from the wt-modules docs site. Hash-based "
+"change detection; only downloads and imports when the data changed."
+msgstr ""
+
+#: cron-jobs.php:116
+msgid "Validate locally cached WTHB TOC data: schema check + coverage report."
+msgstr ""
+
+#: resources/views/settings-wthb.phtml:329
+msgid ""
+"Vesta modules override the admin layout view and provide a way to insert "
+"code through custom modules."
+msgstr ""
+"Модули Vesta переопределяют представление административного интерфейса и "
+"предоставляют возможность вставлять код с помощью пользовательских модулей."
+
+#: resources/views/settings-md.phtml:162
+msgid "Warning"
+msgstr "Предупреждение"
+
+#. I18N: Settings - section title
+#: resources/views/help-wt-helptext.phtml:16 resources/views/settings.phtml:189
+#: src/Http/RequestHandlers/HelpWthbAction.php:49 src/LinkEnhancerUtils.php:208
+#: src/Services/WthbService.php:115 src/Services/WthbService.php:150
+#: src/Services/WthbService.php:286
+msgid "Webtrees manual"
+msgstr "Руководство webtrees"
+
+#. I18N: wthb link user setting title
+#: resources/views/wthb-modal.phtml:12 src/LinkEnhancerUtils.php:210
+msgid "Webtrees manual link - user setting"
+msgstr "ссылка на руководство webtrees — пользовательская настройка"
+
+#: resources/views/help-md.phtml:19
+msgid ""
+"Webtrees uses a CommonMark implementation and supports a subset of the markup"
+msgstr ""
+"Webtrees использует реализацию CommonMark и поддерживает подмножество "
+"разметки"
+
+#: resources/views/settings-wthb.phtml:155
+#: resources/views/settings-wthb.phtml:485
+msgid ""
+"When disabled, only locally cached data is served (no downloads). The admin "
+"force-refresh button and CLI with --force still work. Tip: refresh data "
+"before disabling to ensure the latest version is cached."
+msgstr ""
+
+#. I18N: JS MDE ref dialog
+#: src/LinkEnhancerUtils.php:159
+msgid "Width"
+msgstr ""
+
+#: resources/views/xref-detail-tab.phtml:22
+#: resources/views/xref-overview-list.phtml:146
+#: resources/views/xref-overview.phtml:178
+msgid "XREF"
+msgstr "XREF"
+
+#: resources/views/renumber-with-links.phtml:82
+msgid "XREF mapping"
+msgstr ""
+
+#: resources/views/datafix-xref-uid-swap-options.phtml:40
+msgid "XREF → UID"
+msgstr ""
+
+#: src/DataFix/Handlers/XrefUidSwapFix.php:68
+msgid "XREF ⇄ UID reference swap"
+msgstr ""
+
+#: resources/views/settings-md.phtml:399
+msgid ""
+"You can specify replacement characters for the beginning and end of the "
+"quoted text."
+msgstr "Можно указать символы, заменяющие начало и конец цитируемого текста."
+
+#: src/Http/RequestHandlers/RenumberActionHandler.php:119
+msgid "You need to accept or reject all pending changes before renumbering."
+msgstr ""
+
+#: src/Factories/CustomMarkdownFactory.php:85
+#: src/Factories/CustomMarkdownFactory.php:86
+msgid "a flat, single-level list"
+msgstr "плоский одноуровневый список"
+
+#. I18N: JS enhanced link wp5 - address by revision id
+#: src/LinkEnhancerUtils.php:195
+msgid "address the article by revision ID (freezes a given state)"
+msgstr ""
+
+#. I18N: JS enhanced link wp4 - address by stable page id
+#: src/LinkEnhancerUtils.php:194
+msgid "address the page by its stable page ID (survives renaming)"
+msgstr ""
+
+#. I18N: MD img code example 1
+#: resources/views/help-md.phtml:100
+msgid "alternate text for gedcom object"
+msgstr "альтернативный текст для объекта gedcom"
+
+#. I18N: MD img code example 2
+#: resources/views/help-md.phtml:102
+msgid "alternate text for picture in public folder"
+msgstr "альтернативный текст для изображения в общедоступной папке"
+
+#: src/LinkEnhancerUtils.php:282
+#, php-format
+msgid "and so on until level %s"
+msgstr "и так далее до уровня %s"
+
+#: src/Factories/CustomMarkdownFactory.php:84
+msgid "applies nesting, but handles edge cases"
+msgstr "применяет вложенность, но обрабатывает особые случаи"
+
+#: src/LinkEnhancerUtils.php:102 src/LinkEnhancerUtils.php:104
+msgid "ask a question (account necessary)"
+msgstr "задать вопрос (необходима учётная запись)"
+
+#. I18N:
+#: resources/views/settings-md.phtml:121 resources/views/settings-md.phtml:122
+#: resources/views/settings-wthb.phtml:208
+msgid "available"
+msgstr "доступно"
+
+#. I18N: JS MDE
+#: src/LinkEnhancerUtils.php:120 src/LinkEnhancerUtils.php:250
+#: src/LinkEnhancerUtils.php:251
+msgid "bold"
+msgstr "полужирный"
+
+#: resources/views/datafix-options.phtml:106
+msgid "change(s)"
+msgstr ""
+
+#: resources/views/datafix-options.phtml:97
+msgid "checked"
+msgstr ""
+
+#: resources/views/settings-md.phtml:121
+msgid "disabled"
+msgstr "отключено"
+
+#: resources/views/settings-wthb.phtml:163
+#: resources/views/settings-wthb.phtml:491
+msgid "download base URL"
+msgstr ""
+
+#. I18N: csv import
+#: src/Services/WthbService.php:130
+msgid "empty rows"
+msgstr "пустые строки"
+
+#: cron-jobs.php:68 cron-jobs.php:78
+msgid "empty the index and exit"
+msgstr "очистить индекс и завершить работу"
+
+#: resources/views/settings-wthb.phtml:242
+msgid "entry"
+msgid_plural "entries"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#: src/Services/LinkRenderer.php:147
+#, php-format
+msgid "expected %1$s, is %2$s"
+msgstr "ожидалось %1$s, получено %2$s"
+
+#. I18N: target order fixed marker
+#: resources/views/settings-le.phtml:154
+msgid "fixed, first"
+msgstr ""
+
+#: cron-jobs.php:67 cron-jobs.php:77
+msgid "force a full rebuild"
+msgstr "принудительно выполнить полную перестройку"
+
+#. I18N: JS MDE
+#: src/LinkEnhancerUtils.php:123 src/LinkEnhancerUtils.php:254
+#: src/LinkEnhancerUtils.php:255
+msgid "format as code"
+msgstr "форматировать как код"
+
+#. I18N: JS MDE
+#: src/LinkEnhancerUtils.php:124 src/LinkEnhancerUtils.php:270
+#: src/LinkEnhancerUtils.php:271
+msgid "highlight"
+msgstr "выделение"
+
+#. I18N: home link
+#: resources/views/settings-main.phtml:100
+msgid "home page of the current tree"
+msgstr "домашняя страница текущего дерева"
+
+#: src/Factories/CustomMarkdownFactory.php:86
+msgid "inline"
+msgstr "встроенный"
+
+#. I18N: JS MDE
+#: src/LinkEnhancerUtils.php:121 src/LinkEnhancerUtils.php:246
+#: src/LinkEnhancerUtils.php:247
+msgid "italic"
+msgstr "курсив"
+
+#: resources/views/settings-wthb.phtml:180
+msgid "languages to download"
+msgstr ""
+
+#. I18N: JS enhanced link ofb1
+#: src/LinkEnhancerUtils.php:190
+msgid "link to Online Local heritage book at CompGen with given uid"
+msgstr "ссылка на онлайн-книгу местной истории на CompGen с указанным uid"
+
+#. I18N: JS enhanced link wt2
+#: src/LinkEnhancerUtils.php:184
+msgid ""
+"link to record type individual with XREF from \"othertree\" and also link to"
+msgstr ""
+"ссылка на запись типа «персона» с XREF из \"othertree\" и также ссылка на"
+
+#. I18N: JS enhanced link wt3
+#: src/LinkEnhancerUtils.php:185
+msgid "link to record without given record type - access via redirect url"
+msgstr ""
+"ссылка на запись без указанного типа записи — доступ через URL "
+"перенаправления"
+
+#: resources/views/xref-overview-list.phtml:105
+#: resources/views/xref-overview.phtml:132
+msgid "links per class"
+msgstr "ссылок на класс"
+
+#: src/Factories/CustomMarkdownFactory.php:74
+msgid "list without marker"
+msgstr "список без маркера"
+
+#: cron-jobs.php:65 cron-jobs.php:75
+msgid "max records per run"
+msgstr "максимальное количество записей за один запуск"
+
+#. I18N: home link
+#: resources/views/settings-main.phtml:101
+msgid "my page of the registered user"
+msgstr "моя страница зарегистрированного пользователя"
+
+#: src/Factories/CustomMarkdownFactory.php:87
+msgid "nesting exactly as headings occur within the document"
+msgstr "вложенность точно соответствует расположению заголовков в документе"
+
+#. I18N: 1=xref, 2=tree name
+#: src/DataFix/Handlers/DanglingLinksFix.php:83
+#, fuzzy, php-format
+#| msgid "UID %s was found in another tree."
+msgid "no record %1$s in tree \"%2$s\""
+msgstr "UID %s найден в другом дереве."
+
+#: resources/views/help-md.phtml:91 resources/views/help-md.phtml:94
+msgid "not defined"
+msgstr "не определено"
+
+#: cron-jobs.php:66 cron-jobs.php:76
+msgid "number of the tree to be scanned - all if not set"
+msgstr "номер дерева для сканирования — все деревья, если не задано"
+
+#: resources/views/settings-le.phtml:88
+msgid "of which with this access level"
+msgstr "из них с этим уровнем доступа"
+
+#. I18N: JS enhanced link
+#: src/LinkEnhancerUtils.php:198
+#, fuzzy
+#| msgid "open person record with UID"
+msgid "open a person record"
+msgstr "открыть запись персоны по UID"
+
+#. I18N: JS enhanced link gov1
+#: src/LinkEnhancerUtils.php:203
+msgid "open object record"
+msgstr ""
+
+#. I18N: JS enhanced link gedbas2
+#. I18N: JS enhanced link gedbas3
+#: src/LinkEnhancerUtils.php:200 src/LinkEnhancerUtils.php:201
+msgid "open person record with UID"
+msgstr "открыть запись персоны по UID"
+
+#. I18N: JS enhanced link gedbas1
+#: src/LinkEnhancerUtils.php:199
+msgid "open person record with given number"
+msgstr "открыть запись персоны с указанным номером"
+
+#. I18N: JS enhanced link ak1
+#: src/LinkEnhancerUtils.php:204
+#, fuzzy
+#| msgid "open the article in the german wikipedia"
+msgid "open the article in the Altes Köln Wiki"
+msgstr "открыть статью в немецкой Википедии"
+
+#. I18N: JS enhanced link gw1
+#: src/LinkEnhancerUtils.php:197
+#, fuzzy
+#| msgid "open the article in the german wikipedia"
+msgid "open the article in the GenWiki"
+msgstr "открыть статью в немецкой Википедии"
+
+#. I18N: JS enhanced link wp1
+#: src/LinkEnhancerUtils.php:191
+msgid "open the article in the german wikipedia"
+msgstr "открыть статью в немецкой Википедии"
+
+#. I18N: JS enhanced link wp2
+#: src/LinkEnhancerUtils.php:192
+msgid "open the english version of the article"
+msgstr "открыть английскую версию статьи"
+
+#: resources/views/settings-home.phtml:45 resources/views/settings-le.phtml:124
+#, fuzzy
+#| msgid "Position"
+msgid "optional"
+msgstr "Положение"
+
+#. I18N: MD img code example 3
+#: resources/views/help-md.phtml:104
+msgid "picture with defined height, width and additional css class"
+msgstr "изображение с заданной высотой, шириной и дополнительным классом CSS"
+
+#: resources/views/datafix-index-status.phtml:77
+#: resources/views/datafix-options.phtml:130
+msgid "queued"
+msgstr ""
+
+#. I18N: JS MDE blockquote
+#: src/LinkEnhancerUtils.php:128 src/LinkEnhancerUtils.php:332
+#: src/LinkEnhancerUtils.php:333
+msgid "quote"
+msgstr "цитата"
+
+#: resources/views/xref-overview-list.phtml:79
+#: resources/views/xref-overview.phtml:97
+msgid "referencing XREF"
+msgstr "ссылающийся XREF"
+
+#: resources/views/settings.phtml:47
+msgid "reset to default"
+msgstr "сбросить по умолчанию"
+
+#. I18N: data import with seeder
+#: src/Services/WthbService.php:132
+msgid "rows in which at least one required field is not set"
+msgstr "строки, в которых хотя бы одно обязательное поле не задано"
+
+#. I18N: data import with seeder
+#: src/Services/WthbService.php:133
+msgid "rows in which the maximum field value length has been exceeded"
+msgstr "строки, в которых превышена максимальная длина значения поля"
+
+#. I18N: csv import
+#: src/Services/WthbService.php:131
+msgid "rows whose number of fields differs from the header row"
+msgstr "строки, в которых количество полей отличается от строки заголовка"
+
+#. I18N: JS enhanced link osm2
+#: src/LinkEnhancerUtils.php:187
+msgid "same as before with additional marker"
+msgstr "то же, что и ранее, с дополнительным маркером"
+
+#. I18N: JS enhanced link wp6 - show a diff
+#: src/LinkEnhancerUtils.php:196
+msgid "show a diff (one revision vs. its predecessor, or two revisions)"
+msgstr ""
+
+#. I18N: JS enhanced link osm4
+#: src/LinkEnhancerUtils.php:189
+msgid "show also node/way/relation - alternative notation"
+msgstr "также отображать узел/путь/связь — альтернативная запись"
+
+#. I18N: JS enhanced link osm3
+#: src/LinkEnhancerUtils.php:188
+msgid "show also node/way/relation, see also"
+msgstr "также отображать узел/путь/связь, см. также"
+
+#: resources/views/datafix-options.phtml:99
+#, fuzzy
+#| msgid "Skipped"
+msgid "skipped"
+msgstr "Пропущено"
+
+#: resources/views/datafix-index-status.phtml:21
+#: resources/views/datafix-index-status.phtml:27
+#: resources/views/datafix-options.phtml:28
+#: resources/views/datafix-options.phtml:32
+msgid "stale"
+msgstr ""
+
+#. I18N: JS enhanced link wt1 - %s=rectypes
+#: src/LinkEnhancerUtils.php:183
+#, php-format
+msgid ""
+"standard link to note (available record types: %s) with XREF in active tree"
+msgstr ""
+"стандартная ссылка на заметку (доступные типы записей: %s) с XREF в активном "
+"дереве"
+
+#: src/LinkEnhancerUtils.php:213
+msgid "start page"
+msgstr "начальная страница"
+
+#. I18N: JS MDE
+#: src/LinkEnhancerUtils.php:122 src/LinkEnhancerUtils.php:261
+#: src/LinkEnhancerUtils.php:262
+msgid "strikethrough"
+msgstr "зачёркивание"
+
+#: resources/views/xref-overview-list.phtml:115
+#: resources/views/xref-overview.phtml:142 src/Services/LinkRenderer.php:137
+msgid "target not found"
+msgstr "цель не найдена"
+
+#: resources/views/xref-overview-list.phtml:117
+#: resources/views/xref-overview.phtml:144 src/Services/LinkRenderer.php:167
+msgid "target not unique"
+msgstr "цель не уникальна"
+
+#: resources/views/settings-wthb.phtml:406
+msgid "truncate table before import routes or csv file"
+msgstr "очистить таблицу перед импортом маршрутов или CSV-файла"
+
+#: resources/views/datafix-options.phtml:98
+#: resources/views/settings-wthb.phtml:523
+msgid "updated"
+msgstr ""
+
+#. I18N:
+#. I18N: wthb translate
+#. I18N:
+#: resources/views/settings-main.phtml:102
+#: resources/views/settings-md.phtml:384
+#: resources/views/settings-wthb.phtml:107
+#: resources/views/settings-wthb.phtml:300 resources/views/settings.phtml:161
+msgid "user defined"
+msgstr "определяется пользователем"
+
+#: src/LinkEnhancerUtils.php:100
+msgid "webtrees FAQ"
+msgstr "Часто задаваемые вопросы webtrees"
+
+#: src/LinkEnhancerUtils.php:101 src/LinkEnhancerUtils.php:102
+msgid "webtrees Forum"
+msgstr "Форум webtrees"
+
+#: resources/views/settings-wthb.phtml:87
+#: src/Http/RequestHandlers/HelpWtCoreAction.php:50
+#: src/LinkEnhancerUtils.php:212
+msgid "webtrees help topics (included)"
+msgstr "разделы справки webtrees (включены)"
+
+#. I18N: JS enhanced link
+#: src/LinkEnhancerUtils.php:178
+msgid "wer-wir-waren.at"
+msgstr "wer-wir-waren.at"
+
+#: resources/views/settings-le.phtml:44
+msgid "with configured access level"
+msgstr "с настроенным уровнем доступа"
+
+#: src/LinkEnhancerUtils.php:201
+msgid "without database number"
+msgstr "без номера базы данных"
+
+#. I18N: JS enhanced link wp3
+#: src/LinkEnhancerUtils.php:193
+msgid "you can address every subdomain instance of wikipedia.org"
+msgstr "можно обращаться к любому экземпляру поддомена wikipedia.org"
+
+#. I18N: JS enhanced link osm1
+#: src/LinkEnhancerUtils.php:186
+msgid "zoom/lat/lon for locating map"
+msgstr "масштаб/широта/долгота для определения местоположения на карте"
+
+#~ msgid "enabled"
+#~ msgstr "включено"

@@ -35,7 +35,7 @@ for PO_FILE in "$LANG_DIR"/*.po; do
 
   if [[ -f "$PO_FILE" ]]; then
     echo "🔄 Update existing PO-file for [$lang]"
-    msgmerge --update --backup=none "$PO_FILE" "$POT_FILE"
+    msgmerge --update --previous --backup=none "$PO_FILE" "$POT_FILE"
   else
     echo "🆕 Create new PO-file for [$lang]"
     msginit --input="$POT_FILE" --locale="$lang" --output-file="$PO_FILE" --no-translator
