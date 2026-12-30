@@ -18,8 +18,26 @@ export const initHelp = (document, window, bootstrap, cfg, searchengines) => {
 
     const tocfilter = document.getElementById("wthbtocfilter");
     if (tocfilter) {
-        tocfilter.addEventListener("input", function () {
-            const text = this.value.toLowerCase();
+        tocfilter.setAttribute('placeholder', cfg.i18n('tocFilter') || 'Search…');
+
+        /* "Leeren"-Button RECHTS INNEN im Feld: per JS in einen Wrapper
+           (.wthbtoc-filterbox) legen, damit das generierte HTML
+           (gen_toc.py) unveraendet bleibt. */
+        var filterBox = document.createElement('span');
+        filterBox.className = 'wthbtoc-filterbox';
+        tocfilter.parentNode.replaceChild(filterBox, tocfilter);
+        filterBox.appendChild(tocfilter);
+        var clearBtn = document.createElement('button');
+        clearBtn.type = 'button';
+        clearBtn.id = 'wthbtocfilterclear';
+        clearBtn.setAttribute('aria-label', cfg.i18n('tocFilterClear') || 'Filter leeren');
+        clearBtn.title = cfg.i18n('tocFilterClear') || 'Filter leeren';
+        clearBtn.textContent = '✕';
+        clearBtn.hidden = true;
+        filterBox.appendChild(clearBtn);
+
+        function applyFilter() {
+            const text = tocfilter.value.toLowerCase();
             let visible = 0;
 
             tocitems.forEach((el) => {
@@ -29,7 +47,24 @@ export const initHelp = (document, window, bootstrap, cfg, searchengines) => {
             });
 
             updateFilterCount(visible, tocitems.length);
+            clearBtn.hidden = tocfilter.value === '';
+        };
+        function clearFilter() {
+            tocfilter.value = '';
+            applyFilter();
+            tocfilter.focus();
+        }
+        
+        tocfilter.addEventListener("input", applyFilter);
+        tocfilter.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                event.stopPropagation();
+
+                clearFilter();
+            }
         });
+        clearBtn.addEventListener('click', clearFilter);
     }
 
     // prepare wt manual links - prepend base url and bind click handler

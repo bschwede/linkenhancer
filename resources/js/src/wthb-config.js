@@ -9,6 +9,8 @@ export const getDefaultConfig = () => ({
         tocnsearch: 'Full-text search / Table of contents',
         wtcorehelp: 'webtrees help topics (included)',
         startpage: 'start page',
+        tocFilter: 'Search…',
+        tocFilterClear: 'Clear filter',
     },
 
     help_url: '#',
