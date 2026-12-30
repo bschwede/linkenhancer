@@ -22,6 +22,42 @@
 .wthbtoc h2 { border-bottom: 1px solid gray; font-size:1.2em; margin-top:0.4em; margin-right:0.1em;}
 p:has(> #wthbtocfilter) { float: left; padding-right: 3.0em; }
 p:has(+ .wthbtoc), #wthbtocfiltercnt { color: gray; font-size: 0.8em;}
+#wthbtocfilter {
+    padding-right: 2rem;
+}
+.wthbtoc-filterbox {
+    position: relative;
+    display: inline-block;
+}
+/* Chrome nativen Clear-Button (type=search) unterdruecken – wir haben unseren eigenen */
+#wthbtocfilter::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+#wthbtocfilterclear {
+    position: absolute;
+    top: 50%;
+    right: 0.3rem;
+    transform: translateY(-50%);
+    width: 1.6rem;
+    height: 1.6rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: 1rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+#wthbtocfilterclear:focus-visible {
+    outline: 2px solid gray;
+    outline-offset: 1px;
+}
+
+#wthbtocfilterclear[hidden] {
+    display: none;
+}
 .helpsection { border-bottom: 2px solid gray; margin-top:1.0em; margin-bottom: 0.7em;}
 .helpsection:nth-child(n+2) { margin-top: 1.8em; }
 .helpsection .linkicon { /* .linkicon is also defined in index-le.css - redundant definition just in case le component is not active */

@@ -211,6 +211,8 @@ class LinkEnhancerUtils { // misc helper functions
                     'tocnsearch'        => I18N::translate("Full-text search") . ' / ' . I18N::translate('Table of contents'),
                     'wtcorehelp'        => I18N::translate("webtrees help topics (included)"),
                     'startpage'         => I18N::translate("start page"),
+                    'tocFilter'         => I18N::translate("Search…"),
+                    'tocFilterClear'    => I18N::translate("Clear filter"),
                 ],
             
             'img' => [
